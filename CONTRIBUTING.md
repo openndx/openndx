@@ -8,6 +8,14 @@ This guide explains how to set up a development environment, how to run the test
 
 This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold it. Please report unacceptable behavior to [contact@opensource.lk](mailto:contact@opensource.lk).
 
+## Contributor License Agreement
+
+Before your first pull request to this repository can be merged, you need to sign the [Lanka Software Foundation Contributor License Agreement](https://cla-assistant.io/openndx/openndx-core). It grants Lanka Software Foundation a license to your contributions, and you keep the copyright. Read it before you sign. If your employer may own what you write, read section 4 of the agreement first.
+
+If you haven't signed yet, the CLA Assistant bot comments on your pull request with a link to sign, and the `license/cla` check blocks the merge until every author of the pull request's commits has signed. Signatures are kept per repository, so each OpenNDX repository you contribute to asks you to sign.
+
+The bot matches each commit to a GitHub account by its author email. If the bot can't match a commit, add that email to your account under **Settings → Emails** and use the recheck link in the bot comment, or amend the commits to use an email that is on your account and push them again.
+
 ## Before You Start
 
 - Search the [existing issues](https://github.com/openndx/openndx/issues?q=is%3Aissue) and [pull requests](https://github.com/openndx/openndx/pulls) to make sure that nobody is already working on the same change.
@@ -319,10 +327,13 @@ The Version Check workflow also runs on every pull request. A pull request that 
 
 Dependabot opens pull requests on Mondays to update the Go modules, the portals' packages, the GitHub Actions and the Docker base images, as [`.github/dependabot.yml`](.github/dependabot.yml) sets out. Minor and patch updates arrive grouped, one pull request per ecosystem, and each major update arrives on its own. It leaves the paused Admin and Member Portals alone.
 
+CLA Assistant, rather than a workflow, reports the `license/cla` check on every pull request. It passes once every commit author has signed the [Contributor License Agreement](#contributor-license-agreement).
+
 ### Review and Merge
 
 The `main` branch requires:
 
+- a passing `license/cla` check, so every commit author must have signed the [Contributor License Agreement](#contributor-license-agreement);
 - at least one approving review;
 - approval of the latest push by someone other than the person who pushed it, so a push made after an approval needs a new approval;
 - the resolution of every review conversation.
