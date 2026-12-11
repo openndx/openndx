@@ -31,6 +31,8 @@ make lint LINT_FLAGS=--new-from-rev=HEAD   # only issues in uncommitted changes
 make help                               # every target
 make docs-check                         # markdownlint, lychee and Vale on the Markdown (lychee and Vale need Docker)
 make mdlint-fix                         # fix the Markdown lint findings and align the tables
+make docs-site                          # build the docs site (website/); fails on a broken link or anchor
+make docs-site-serve                    # preview it at http://localhost:3000/openndx-core/
 ```
 
 - `make lint` and `make check` lint the whole module and fail on any issue; CI reports only issues on changed lines. `git fetch upstream && make lint LINT_FLAGS=--new-from-merge-base=upstream/main` shows what CI will report. The pre-commit hook can be skipped with `git commit --no-verify`.
@@ -66,6 +68,7 @@ A consumer sends one GraphQL query to the **Orchestration Engine**. The OE plans
 - Only a release PR changes `version.txt` and `CHANGELOG.md`, and it changes nothing else: merging it tags and releases that version (`docs/RELEASE.md`). The `draft-changelog` skill drafts the two. In any other PR, put what deployers must do under the PR template's Deployment Notes, which the release's CHANGELOG section is written from.
 - Every source file starts with the SPDX header from `.github/license-header.tmpl`, in the file type's comment syntax (Helm templates use a `{{- /* */ -}}` template comment). `make license` adds it to new files; CI fails on a file without it. `scripts/license-headers.sh` lists the exclusions.
 - Each service has an `openapi.yaml` and README in `cmd/<svc>`. Keep the `openapi.yaml` current: any change to a route, request or response body, query parameter, status code, error code, required scope or validation rule updates the spec in the same PR.
+- The docs site (`website/`, Docusaurus) publishes the Markdown files that `docs/README.md` lists, where they are, and builds its sidebar from the index. A new doc is on the site only once the index lists it; links to other files open on GitHub.
 - Docs, specs and comments follow these rules, which `CONTRIBUTING.md` also lists under Writing Documentation; change both together:
   - Describe the code exactly as it is now: what it does and why. Check each statement against the code; where the code is wrong, file an issue rather than documenting the intended behaviour as if it shipped.
   - Leave out history (what it used to do, what was removed or renamed, which PR changed it) and time words such as "currently", "new" and "no longer". Commit messages, PRs and release notes keep the history.
