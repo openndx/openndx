@@ -236,7 +236,7 @@ A page can show one of the site's components with a marker comment, which GitHub
 ## Making Changes
 
 - Keep each pull request focused on a single issue. If a change is large, consider splitting it into a series of smaller pull requests.
-- Add or update tests for any behavior that you add or change.
+- Write code, configuration and tests as [Code Rules](#code-rules) describes.
 - Update the documentation that your change affects, including the component's README, as [Writing Documentation](#writing-documentation) describes.
 - Each service describes its API in `cmd/<svc>/openapi.yaml`. Any change to a route, a request or response body, a query parameter, a status code, an error code, a required scope or a validation rule must update the specification in the same pull request.
 - The Admin and Member portals are paused prototypes. Please do not change them.
@@ -282,6 +282,24 @@ Draw a diagram in draw.io only when Mermaid can't lay it out legibly, such as an
 - Write alt text that says what it shows, and keep its facts in the prose too, since search doesn't read images.
 
 A diagram shows only what exists today.
+
+### Code Rules
+
+These rules cover code, configuration and tests. Reviewers, including CodeRabbit, check pull requests against them.
+
+- **Fix the root cause.** Change what causes a problem, not its symptom: no special case for one input, no retry or sleep that hides a race, and no ignored error. If the cause can't be fixed in the same pull request, file an issue and link it.
+- **No hacks.** No commented-out or dead code, copied logic, magic values or global mutable state. A `//nolint`, a skipped test or a disabled check needs a comment that says why.
+- **Keep concerns separate.** Handlers deal with HTTP, services hold the rules, and models hold storage. A bounded context uses another only through an interface it declares, as the PDP's `decision` package does, and `cmd/<svc>/main.go` wires them together. Code for a specific vendor, such as the ThunderID client, stays behind an interface.
+- **Configure, don't hardcode.** Read anything that can differ between deployments, such as a URL, port, timeout, credential or identifier, from the service's configuration, with its default documented.
+- **Stay country-agnostic.** Code, configuration, tests and docs use no real country's names, ID formats, currencies, laws or other terms. Examples and sample data use Farajaland, a fictional country. The copyright holder's name in the license header is fine.
+- **Fail closed.** When authentication, authorization or a consent check fails or errors, deny the request.
+- **Validate input at the edge.** Reject a malformed or incomplete request with 400 before anything is written. Take the caller's identity from the verified token, not from the request.
+- **Protect personal data.** Keep personal data, tokens, secrets and provider data out of logs, audit records and error messages. Ask for and store only the fields a feature needs.
+- **Handle every error.** Wrap it with context (`fmt.Errorf("…: %w", err)`), return it, and map it to the right HTTP status. Don't panic in a request path or drop an error.
+- **Test the change.** Add or update tests for any behavior that you add or change, and give a bug fix a test that fails without the fix. Tests don't sleep, depend on map order or read the clock directly.
+- **Bound calls to other services.** Pass the request's `context.Context`, and set a timeout.
+- **Grant the least privilege.** A new scope, role or workflow permission grants only what the change needs.
+- **Add a dependency only when it's needed**, with a license compatible with Apache-2.0.
 
 ### License Headers
 
