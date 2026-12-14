@@ -206,9 +206,11 @@ const config: Config = {
           signalColor: '#64748b',
         },
         flowchart: {nodeSpacing: 40, rankSpacing: 48, padding: 12},
-        // Sequence diagrams have font settings of their own. Wrapping long
-        // messages and drawing each participant once keep them narrow enough
-        // to read without being scaled down.
+        // Sequence diagrams have font settings of their own. Drawing each
+        // participant once, closer together, keeps them narrow enough to read
+        // without being scaled down. They don't wrap text: a diagram breaks
+        // its own long lines, as GitHub needs too, and wrapping squeezes a
+        // note over one participant into that participant's width.
         sequence: {
           actorFontFamily: DIAGRAM_FONT,
           messageFontFamily: DIAGRAM_FONT,
@@ -223,7 +225,6 @@ const config: Config = {
           noteMargin: 10,
           messageMargin: 32,
           mirrorActors: false,
-          wrap: true,
         },
       },
     },
