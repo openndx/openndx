@@ -4,7 +4,7 @@ The data-exchange gateway. A data consumer sends one GraphQL query; the OE check
 
 ## Overview
 
-![The Orchestration Engine's neighbours: the consumer gets a token from ThunderID and posts its query to the OE, which verifies it with ThunderID's cached signing keys, reads schema.graphql at startup, asks the Policy Decision Point and then the Consent Engine, fans out sub-queries to the data providers, and sends audit records to an OpenTelemetry backend.](context.svg)
+![The Orchestration Engine's neighbours: the consumer gets a token from ThunderID and posts its query to the OE, which verifies it with ThunderID's cached signing keys, reads schema.graphql at startup, asks the Policy Decision Point and then the Consent Engine, fans out sub-queries to the data providers, and sends audit records to an OpenTelemetry backend.](../../docs/diagrams/oe-context.svg)
 
 The OE splits a consumer query into one sub-query per provider using `@sourceInfo` directives in its GraphQL schema, so consumers never see which provider holds which field. It reads that schema from a file at startup and keeps no database. The only callers are data consumers (machine clients).
 
