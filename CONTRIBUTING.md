@@ -257,25 +257,22 @@ Draw a diagram in Mermaid, in a ```` ```mermaid ```` block. GitHub renders it, a
 
 - Draw a flowchart top-down (`flowchart TD`), with short labels and one scenario. GitHub scales a wide diagram down to fit the page, which makes its text small.
 - Number the messages of a sequence diagram with `autonumber`, and put a step inside one component in a `Note over` it.
-- Give each box the class for its role, and add the `classDef` lines for the classes the diagram uses:
+- Colour a box by where it sits, not by which component it is. Add the `classDef` lines for the classes the diagram uses:
 
   ```text
-  classDef consumer stroke:#2563eb,stroke-width:2px
-  classDef oe fill:#0f172a,color:#ffffff,stroke:#2563eb,stroke-width:2px
-  classDef policy stroke:#dc2626,stroke-width:2px
-  classDef consent stroke:#ea580c,stroke-width:2px
-  classDef provider stroke:#16a34a,stroke-width:2px
-  classDef control stroke:#0d9488,stroke-width:2px
-  classDef shared stroke:#64748b,stroke-width:2px
+  classDef accent fill:#0f172a,color:#ffffff,stroke:#64748b,stroke-width:2px
+  classDef exchange stroke:#2563eb,stroke-width:2px
+  classDef management stroke:#0d9488,stroke-width:2px
   ```
 
-  `consumer` is for data consumers, `oe` for the Orchestration Engine, `policy` for the PDP, `consent` for the Consent Engine, the Consent Portal and citizens, `provider` for data providers, `control` for the Portal Backend, `ondx` and operators, and `shared` for ThunderID, PostgreSQL and the OpenTelemetry backend. Only the borders take the colour, besides the Orchestration Engine's fill, so the boxes read in light and dark mode.
+  `accent` is for the diagram's subject, `exchange` for the rest of OpenNDX's data-exchange path (the Orchestration Engine, the PDP, the Consent Engine and the Consent Portal), and `management` for the Portal Backend and `ondx`. A box outside OpenNDX, such as a consumer app, a citizen, a data provider, ThunderID or PostgreSQL, gets no class. Only the borders take the colour, besides the subject's fill, so the boxes read in light and dark mode.
+- Draw a request as a solid arrow (`-->`), and identity or audit traffic, such as tokens, keys and audit records, as a dotted one (`-.->`). The labels and line styles must say everything the colours do, so a reader who can't see colour misses nothing.
 - Describe the diagram in an `accDescr:` line, for screen readers.
 
 Draw a diagram in draw.io only when Mermaid can't lay it out legibly, such as an architecture with many labelled connections:
 
 - Keep its source, a `.drawio` file, in `docs/diagrams/`, and show the `.svg` that `make diagrams` exports next to it. Edit the `.drawio` file in draw.io or its VS Code extension, then run `make diagrams` and commit both files; CI fails when an `.svg` is out of date.
-- Give it a white background, so it looks the same in dark mode, and plain-text labels (Formatted Text off), so the SVG holds real text. Use the role colours above.
+- Give it a white background, so it looks the same in dark mode, and plain-text labels (Formatted Text off), so the SVG holds real text. Use the colours above, a dashed line for identity or audit traffic, and a legend for both.
 - Write alt text that says what it shows, and keep its facts in the prose too, since search doesn't read images.
 
 A diagram shows only what exists today.
