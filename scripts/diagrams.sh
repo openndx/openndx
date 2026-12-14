@@ -40,15 +40,16 @@ while IFS= read -r -d '' f; do
     if [ -f "$f" ]; then SOURCES+=("$f"); fi
 done < <(git ls-files -z --cached --others --exclude-standard -- '*.drawio')
 
-# The comment an SVG starts with: its source's name and Git blob hash.
+# The comment an SVG starts with, holding the Git blob hash $1 of the source it
+# was exported from. It names no file: the source is the .drawio beside the SVG,
+# and a file name containing "--" would make the comment invalid XML.
 note() {
-    printf '<!-- Exported from %s (Git blob %s) by make diagrams; edit that file, not this one. -->' \
-        "$(basename "$1")" "$(git hash-object "$1")"
+    printf '<!-- Exported by make diagrams from the .drawio file beside it (Git blob %s); edit that file, not this one. -->' "$1"
 }
 
 # Whether the SVG $2 was exported from the .drawio file $1 as it is now.
 current() {
-    [ -f "$2" ] && grep -qF -- "$(note "$1")" "$2"
+    [ -f "$2" ] && grep -qF -- "$(note "$(git hash-object "$1")")" "$2"
 }
 
 if [ "$MODE" = export ]; then
@@ -58,20 +59,31 @@ if [ "$MODE" = export ]; then
         exit 1
     fi
     TMP="$(mktemp -d)"
-    trap 'rm -rf "$TMP"' EXIT
+    PENDING=""
+    trap 'rm -rf "$TMP"; if [ -n "$PENDING" ]; then rm -f "$PENDING"; fi' EXIT
     exported=0
     for src in ${SOURCES[@]+"${SOURCES[@]}"}; do
         svg="${src%.drawio}.svg"
         if current "$src" "$svg"; then continue; fi
+        # Export a snapshot and stamp the snapshot's hash, so an edit saved
+        # during the export leaves the SVG out of date instead of stamped current.
+        cp "$src" "$TMP/source.drawio"
+        stamp="$(note "$(git hash-object --path="$src" "$TMP/source.drawio")")"
         # The light theme fixes the colours, so dark mode doesn't change them.
-        "${DRAWIO_CMD[@]}" --export --format svg --svg-theme light --border 16 --output "$TMP/out.svg" "$src" >/dev/null
-        if [ ! -s "$TMP/out.svg" ]; then
-            echo "draw.io exported nothing for $src" >&2
+        "${DRAWIO_CMD[@]}" --export --format svg --svg-theme light --border 16 --output "$TMP/out.svg" "$TMP/source.drawio" >/dev/null
+        if ! tail -c 64 "$TMP/out.svg" 2>/dev/null | grep -qF '</svg>'; then
+            echo "draw.io exported no complete SVG for $src" >&2
             exit 1
         fi
-        # The note goes after the XML declaration; awk ends the file with a newline.
-        awk -v note="$(note "$src")" 'NR == 1 && /^<[?]xml/ { print; print note; next } NR == 1 { print note } { print }' \
-            "$TMP/out.svg" >"$svg"
+        # Write the stamped SVG beside the old one, then rename it over that one,
+        # so a failed write leaves the old export in place, out of date. The
+        # note goes after the XML declaration; awk ends the file with a newline.
+        PENDING="$(mktemp "$svg.XXXXXX")"
+        awk -v note="$stamp" 'NR == 1 && /^<[?]xml/ { print; print note; next } NR == 1 { print note } { print }' \
+            "$TMP/out.svg" >"$PENDING"
+        chmod 644 "$PENDING"
+        mv -f "$PENDING" "$svg"
+        PENDING=""
         rm -f "$TMP/out.svg"
         echo "exported $svg"
         exported=$((exported + 1))
@@ -97,7 +109,7 @@ while IFS= read -r -d '' svg; do
         echo "$svg has no ${svg%.svg}.drawio"
         status=1
     fi
-done < <(git grep -lzF 'by make diagrams; edit that file' -- '*.svg' || true)
+done < <(git grep -lzF 'Exported by make diagrams from the .drawio file beside it' -- '*.svg' || true)
 if [ "$status" -ne 0 ]; then
     echo "Run make diagrams, which needs the draw.io desktop app, and commit the result." >&2
 fi
