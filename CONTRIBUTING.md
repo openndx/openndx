@@ -174,7 +174,7 @@ Every Go target works on the whole module. For the full list of commands, run `m
 | `make prose`            | Checks spelling and term casing in the Markdown files with Vale. Needs Docker.                                                   |
 | `make docs-check`       | Runs `make mdlint`, `make linkcheck` and `make prose`                                                                            |
 | `make docs-site`        | Builds the [documentation site](#documentation-site) into `website/build`. It fails on a broken link or anchor.                  |
-| `make docs-site-serve`  | Serves the documentation site at <http://localhost:3000/openndx-core/>, and reloads it when a page changes                       |
+| `make docs-site-serve`  | Serves the documentation site at <http://localhost:3000/openndx/>, and reloads it when a page changes                       |
 | `make docs-site-test`   | Typechecks the documentation site's code and runs its unit tests                                                                 |
 | `make clean`            | Removes `bin/` and the coverage files                                                                                            |
 
@@ -223,7 +223,7 @@ The Markdown files are also published as a website on GitHub Pages, built with [
 
 The site has a version for each release line from 0.8, built from the line's newest release tag, and serves `main`'s docs beside them. `make docs-site` and `make docs-site-serve` build the versions from the tags in your clone, so run `git fetch --tags` first to see them; CI builds them from the published releases instead (`DOCS_VERSIONS_SOURCE=releases`).
 
-To preview your changes, run `make docs-site-serve` and open <http://localhost:3000/openndx-core/>. Once a release has docs, that address shows the release, and your changes are the `main (unreleased)` version, at <http://localhost:3000/openndx-core/next/>. The server reloads when you change a page, but reads `docs/README.md` only at startup, so restart it after you change the index. Search works only in a full build: run `make docs-site`, then `pnpm serve` in `website/`, and open the same address.
+To preview your changes, run `make docs-site-serve` and open <http://localhost:3000/openndx/>. Once a release has docs, that address shows the release, and your changes are the `main (unreleased)` version, at <http://localhost:3000/openndx/next/>. The server reloads when you change a page, but reads `docs/README.md` only at startup, so restart it after you change the index. Search works only in a full build: run `make docs-site`, then `pnpm serve` in `website/`, and open the same address.
 
 ## Making Changes
 

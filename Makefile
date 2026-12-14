@@ -123,7 +123,7 @@ docs-check: mdlint linkcheck prose ## Run the docs checks: mdlint, linkcheck, pr
 docs-site: ## Build the documentation site into website/build (versions come from the release tags)
 	cd website && pnpm install --frozen-lockfile && pnpm build
 
-docs-site-serve: ## Serve the documentation site at http://localhost:3000/openndx-core/, reloading on changes
+docs-site-serve: ## Serve the documentation site at http://localhost:3000/openndx/, reloading on changes
 	cd website && pnpm install --frozen-lockfile && pnpm start
 
 docs-site-test: ## Typecheck the documentation site's code and run its unit tests

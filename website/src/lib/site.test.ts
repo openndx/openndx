@@ -35,7 +35,7 @@ describe('pagePathOf', () => {
 
 describe('githubUrl', () => {
   it('links a file with blob and a folder with tree, at the ref', () => {
-    assert.equal(githubUrl('main', 'cmd/oe/config.example.yaml'), 'https://github.com/openndx/openndx-core/blob/main/cmd/oe/config.example.yaml');
-    assert.equal(githubUrl('v0.8.0', 'internal/oe', 'tree'), 'https://github.com/openndx/openndx-core/tree/v0.8.0/internal/oe');
+    assert.equal(githubUrl('main', 'cmd/oe/config.example.yaml'), 'https://github.com/openndx/openndx/blob/main/cmd/oe/config.example.yaml');
+    assert.equal(githubUrl('v0.8.0', 'internal/oe', 'tree'), 'https://github.com/openndx/openndx/tree/v0.8.0/internal/oe');
   });
 });

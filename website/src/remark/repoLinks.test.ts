@@ -12,8 +12,8 @@ import {visit} from 'unist-util-visit';
 import {treeOf} from '../lib/versions.ts';
 import {rewriteLink, rewriteLinks} from './repoLinks.ts';
 
-const BLOB = 'https://github.com/openndx/openndx-core/blob/v0.8.0';
-const TREE = 'https://github.com/openndx/openndx-core/tree/v0.8.0';
+const BLOB = 'https://github.com/openndx/openndx/blob/v0.8.0';
+const TREE = 'https://github.com/openndx/openndx/tree/v0.8.0';
 
 const version = {
   ref: 'v0.8.0',

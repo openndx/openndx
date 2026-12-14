@@ -28,7 +28,7 @@ If you're new, start with the [walkthrough](../dev/WALKTHROUGH.md).
 | \`ondx\` CLI         | [README](../cmd/ondx/README.md) | [Configuration](../cmd/ondx/README.md#configuration) | n/a                                  |
 
 - [Architecture](ARCHITECTURE.md)
-- [Discussions](https://github.com/openndx/openndx-core/discussions)
+- [Discussions](https://github.com/openndx/openndx/discussions)
 `;
 
 describe('parseDocsIndex', () => {
@@ -82,7 +82,7 @@ describe('parseDocsIndex', () => {
 
   it('keeps an absolute URL as it is', () => {
     const last = sections[1].entries.at(-1);
-    assert.deepEqual(last, {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx-core/discussions', hash: ''}});
+    assert.deepEqual(last, {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', hash: ''}});
   });
 });
 
@@ -136,7 +136,7 @@ describe('urlOf', () => {
   const urls: IndexUrls = {
     pages: new Set(['cmd/oe/README.md']),
     pagePath: (repoPath) => `/next/${repoPath.replace('/README.md', '')}/`,
-    githubUrl: (repoPath) => `https://github.com/openndx/openndx-core/blob/main/${repoPath}`,
+    githubUrl: (repoPath) => `https://github.com/openndx/openndx/blob/main/${repoPath}`,
   };
 
   it("gives a page its URL in the version, keeping the fragment", () => {
@@ -144,7 +144,7 @@ describe('urlOf', () => {
   });
 
   it('sends a file that is not a page to GitHub, and keeps an absolute URL', () => {
-    assert.equal(urlOf({label: 'Spec', target: 'cmd/oe/openapi.yaml', hash: ''}, urls), 'https://github.com/openndx/openndx-core/blob/main/cmd/oe/openapi.yaml');
+    assert.equal(urlOf({label: 'Spec', target: 'cmd/oe/openapi.yaml', hash: ''}, urls), 'https://github.com/openndx/openndx/blob/main/cmd/oe/openapi.yaml');
     assert.equal(urlOf({label: 'Site', target: 'https://example.com/', hash: ''}, urls), 'https://example.com/');
   });
 });

@@ -32,7 +32,7 @@ make help                               # every target
 make docs-check                         # markdownlint, lychee and Vale on the Markdown (lychee and Vale need Docker)
 make mdlint-fix                         # fix the Markdown lint findings and align the tables
 make docs-site                          # build the docs site (website/); fails on a broken link or anchor
-make docs-site-serve                    # preview it at http://localhost:3000/openndx-core/
+make docs-site-serve                    # preview it at http://localhost:3000/openndx/
 make docs-site-test                     # typecheck the site's code and run its unit tests
 ```
 

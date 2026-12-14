@@ -38,7 +38,7 @@ const SECTIONS: IndexSection[] = [
           {column: 'Configuration', link: {label: 'Configuration', target: 'cmd/pdp/README.md', hash: 'configuration'}},
         ],
       },
-      {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx-core/discussions', hash: ''}},
+      {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', hash: ''}},
     ],
   },
 ];
@@ -71,7 +71,7 @@ describe('buildSidebar', () => {
     assert.ok(understand.type === 'category');
     assert.deepEqual(
       understand.items.map((item) => (item.type === 'doc' ? `doc ${item.id}` : item.type === 'link' ? `link ${item.href}` : item.type)),
-      ['doc docs/ARCHITECTURE', 'link /next/cmd/oe/#how-it-works', 'link https://github.com/openndx/openndx-core/blob/main/AGENTS.md'],
+      ['doc docs/ARCHITECTURE', 'link /next/cmd/oe/#how-it-works', 'link https://github.com/openndx/openndx/blob/main/AGENTS.md'],
     );
   });
 
@@ -84,11 +84,11 @@ describe('buildSidebar', () => {
       engine.items.map((item) => [item.label, item.type === 'doc' ? item.id : item.type === 'link' ? item.href : '']),
       [
         ['Overview', 'cmd/oe/README'],
-        ['HTTP API', 'https://github.com/openndx/openndx-core/blob/main/cmd/oe/openapi.yaml'],
+        ['HTTP API', 'https://github.com/openndx/openndx/blob/main/cmd/oe/openapi.yaml'],
       ],
     );
     assert.deepEqual(pdp.items[1], {type: 'link', href: '/next/cmd/pdp/#configuration', label: 'Configuration', key: 'reference/policy-decision-point/configuration'});
-    assert.deepEqual(discussions, {type: 'link', href: 'https://github.com/openndx/openndx-core/discussions', label: 'Discussions', key: 'reference/discussions'});
+    assert.deepEqual(discussions, {type: 'link', href: 'https://github.com/openndx/openndx/discussions', label: 'Discussions', key: 'reference/discussions'});
   });
 
   it('gives every item a unique key, though labels repeat', () => {
@@ -101,7 +101,7 @@ describe('buildSidebar', () => {
     assert.ok(released.type === 'category');
     assert.deepEqual(
       released.items.slice(1).map((item) => item.type === 'link' && item.href),
-      ['/0.8/cmd/oe/#how-it-works', 'https://github.com/openndx/openndx-core/blob/v0.8.0/AGENTS.md'],
+      ['/0.8/cmd/oe/#how-it-works', 'https://github.com/openndx/openndx/blob/v0.8.0/AGENTS.md'],
     );
   });
 });

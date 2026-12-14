@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Lanka Software Foundation
 
 # Builds the documentation site from the repository's Markdown (website/) and
-# deploys it to GitHub Pages, at https://openndx.github.io/openndx-core/.
+# deploys it to GitHub Pages, at https://openndx.github.io/openndx/.
 #
 # It runs on every push to main that changes a Markdown file or the site, which
 # updates main's docs. release.yml dispatches it once a release is published,
@@ -32,7 +32,7 @@ jobs:
   build:
     name: Build
     # Forks don't deploy, and only main is deployed.
-    if: github.repository == 'openndx/openndx-core' && github.ref == 'refs/heads/main'
+    if: github.repository_owner == 'openndx' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -73,7 +73,7 @@ jobs:
   deploy:
     name: Deploy
     needs: build
-    if: github.repository == 'openndx/openndx-core' && github.ref == 'refs/heads/main'
+    if: github.repository_owner == 'openndx' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -10,7 +10,11 @@
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const REPOSITORY = 'openndx/openndx-core';
+// The GitHub repository. GitHub Pages serves the site at
+// https://<ORGANIZATION>.github.io/<PROJECT>/.
+export const ORGANIZATION = 'openndx';
+export const PROJECT = 'openndx';
+export const REPOSITORY = `${ORGANIZATION}/${PROJECT}`;
 export const REPOSITORY_URL = `https://github.com/${REPOSITORY}`;
 
 /** The website/ folder. */

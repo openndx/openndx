@@ -13,7 +13,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 import type {Config} from '@docusaurus/types';
 import {themes as prismThemes} from 'prism-react-renderer';
 import {homeSections} from './src/lib/home.ts';
-import {OVERVIEW_PATH, pagePathOf, REPOSITORY_URL, slugOf} from './src/lib/site.ts';
+import {ORGANIZATION, OVERVIEW_PATH, pagePathOf, PROJECT, REPOSITORY_URL, slugOf} from './src/lib/site.ts';
 import {includedFiles, locateDoc, readIndex, readVersionsMeta, rootVersion, urlsOf} from './src/lib/versions.ts';
 import repoLinks from './src/remark/repoLinks.ts';
 
@@ -29,12 +29,12 @@ const config: Config = {
   tagline:
     "One query to the data that organizations hold, with the consumer's access checked and the data owner's consent obtained where required.",
   favicon: 'img/favicon.svg',
-  url: 'https://openndx.github.io',
-  baseUrl: '/openndx-core/',
+  url: `https://${ORGANIZATION}.github.io`,
+  baseUrl: `/${PROJECT}/`,
   // GitHub Pages redirects a folder's URL without the slash to the one with it.
   trailingSlash: true,
-  organizationName: 'openndx',
-  projectName: 'openndx-core',
+  organizationName: ORGANIZATION,
+  projectName: PROJECT,
 
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
