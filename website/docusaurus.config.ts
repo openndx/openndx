@@ -28,7 +28,6 @@ const config: Config = {
   title: 'OpenNDX',
   tagline:
     "One query to the data that organizations hold, with the consumer's access checked and the data owner's consent obtained where required.",
-  favicon: 'img/favicon.svg',
   url: `https://${ORGANIZATION}.github.io`,
   baseUrl: `/${PROJECT}/`,
   // GitHub Pages redirects a folder's URL without the slash to the one with it.
