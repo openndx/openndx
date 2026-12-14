@@ -6,6 +6,7 @@ How the Consent Engine creates, decides and expires consents. The service overvi
 
 ```mermaid
 stateDiagram-v2
+    accDescr: A consent is created pending. The owner approves or rejects it, it expires when nobody decides before the pending timeout, and it's revoked when a request with different fields replaces it. An approved consent is revoked when the owner revokes it or a request replaces it, and expires when the grant duration ends.
     [*] --> pending: create
     pending --> approved: owner approves
     pending --> rejected: owner rejects

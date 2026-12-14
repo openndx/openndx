@@ -257,6 +257,7 @@ Draw a diagram in Mermaid, in a ```` ```mermaid ```` block. GitHub renders it, a
 
 - Draw a flowchart top-down (`flowchart TD`), with short labels and one scenario. GitHub scales a wide diagram down to fit the page, which makes its text small.
 - Number the messages of a sequence diagram with `autonumber`, and put a step inside one component in a `Note over` it.
+- Break a long label, message or note over lines with `<br/>`. GitHub doesn't wrap them, and one long line widens the whole diagram.
 - Colour a box by where it sits, not by which component it is. Add the `classDef` lines for the classes the diagram uses:
 
   ```text

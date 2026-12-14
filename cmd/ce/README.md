@@ -5,11 +5,14 @@ Records data-owner consent for data access requests and runs the consent lifecyc
 ## Overview
 
 ```mermaid
-flowchart LR
-    OE[Orchestration Engine] -->|create consent<br/>internal API, no auth| CE
-    CP[Consent Portal] -->|list, view, decide<br/>portal API, JWT| CE
+flowchart TD
+    accDescr: The Orchestration Engine creates consents through the Consent Engine's internal API, without authentication, and the Consent Portal lists, shows and decides them through the portal API with the citizen's JWT. The Consent Engine keeps consents in its PostgreSQL database, consent_engine, and fetches ThunderID's signing keys.
+    OE[Orchestration Engine]:::exchange -->|create consent<br/>internal API, no auth| CE[Consent Engine]:::accent
+    CP[Consent Portal]:::exchange -->|list, view, decide<br/>portal API, JWT| CE
     CE --> DB[(PostgreSQL: consent_engine)]
     CE -.->|fetch signing keys| IDP[ThunderID]
+    classDef accent fill:#0f172a,color:#ffffff,stroke:#64748b,stroke-width:2px
+    classDef exchange stroke:#2563eb,stroke-width:2px
 ```
 
 | Caller                                                                        | Uses                                                                                                             |

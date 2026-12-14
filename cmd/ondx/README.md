@@ -5,9 +5,12 @@ The OpenNDX command-line tool for operators. It logs you in through your browser
 ## Overview
 
 ```mermaid
-flowchart LR
-    ondx -->|browser login: OAuth2 code + PKCE| IDP[Identity provider]
-    ondx -->|REST, Bearer token| PB[Portal Backend]
+flowchart TD
+    accDescr: ondx signs the operator in through the identity provider in a browser, with the OAuth2 authorization code flow and PKCE, then calls the Portal Backend's REST API with the bearer token.
+    ondx[ondx CLI]:::accent -.->|browser login:<br/>OAuth2 code + PKCE| IDP[Identity provider]
+    ondx -->|REST, Bearer token| PB[Portal Backend]:::management
+    classDef accent fill:#0f172a,color:#ffffff,stroke:#64748b,stroke-width:2px
+    classDef management stroke:#0d9488,stroke-width:2px
 ```
 
 `ondx` talks to two systems only: the identity provider, for login, and the Portal Backend. It does not call the Orchestration Engine, Policy Decision Point or Consent Engine directly; the Portal Backend updates the policy service for you. It logs in with standard OIDC to the identity provider its profile or `--issuer` names. The built-in `local` profile targets ThunderID (Embedded IdP), in the repository's Docker Compose stack.

@@ -7,10 +7,14 @@ Stores field policies and per-application access grants, and answers one questio
 The PDP is a leaf service. It calls nothing else and stores everything in its own PostgreSQL database (`pdp`).
 
 ```mermaid
-flowchart LR
-    OE[Orchestration Engine] -->|POST /policy/decide| PDP
-    PB[Portal Backend] -->|field policies and access grants| PDP
+flowchart TD
+    accDescr: The Orchestration Engine asks the Policy Decision Point for decisions, and the Portal Backend writes its field policies and access grants. The PDP keeps them in its PostgreSQL database, pdp.
+    OE[Orchestration Engine]:::exchange -->|POST /api/v1/policy/decide| PDP[Policy Decision Point]:::accent
+    PB[Portal Backend]:::management -->|field policies and<br/>access grants| PDP
     PDP --> DB[(PostgreSQL: pdp)]
+    classDef accent fill:#0f172a,color:#ffffff,stroke:#64748b,stroke-width:2px
+    classDef exchange stroke:#2563eb,stroke-width:2px
+    classDef management stroke:#0d9488,stroke-width:2px
 ```
 
 | Caller               | Uses                                                                                          |

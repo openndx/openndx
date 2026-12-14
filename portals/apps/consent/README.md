@@ -6,6 +6,8 @@ The citizen-facing web app where data owners approve, reject or revoke requests 
 
 ```mermaid
 sequenceDiagram
+    accDescr: The data consumer sends a query that needs consent. The Orchestration Engine creates a pending consent and returns CE_NOT_APPROVED with the consent portal URL. The consumer sends the citizen to that URL, where the citizen signs in with ThunderID and views and decides the consent with a bearer token. The consumer then retries the query.
+    autonumber
     participant C as Data consumer
     participant OE as Orchestration Engine
     participant CE as Consent Engine
@@ -13,11 +15,11 @@ sequenceDiagram
     participant IDP as ThunderID
     C->>OE: query needing consent
     OE->>CE: create consent
-    CE-->>OE: pending, consentPortalUrl
-    OE-->>C: CE_NOT_APPROVED + consentPortalUrl
+    CE-->>OE: pending,<br/>consentPortalUrl
+    OE-->>C: CE_NOT_APPROVED +<br/>consentPortalUrl
     C->>U: send citizen to consentPortalUrl
     U->>IDP: sign in (OIDC, PKCE)
-    U->>CE: view and decide (Bearer token)
+    U->>CE: view and decide<br/>(Bearer token)
     C->>OE: retry the query
 ```
 

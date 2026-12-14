@@ -5,13 +5,17 @@ The management REST API of OpenNDX: members, provider schemas, consumer applicat
 ## Overview
 
 ```mermaid
-flowchart LR
-    CLI[ondx CLI] -->|REST, Bearer token| PB
+flowchart TD
+    accDescr: The ondx CLI calls the Portal Backend's REST API with a bearer token. The Portal Backend keeps its data in its PostgreSQL database, portal_backend, writes field policies and access grants to the Policy Decision Point, creates and deletes application clients in ThunderID, verifies tokens with ThunderID's signing keys, and sends audit records to an OpenTelemetry backend over OTLP.
+    CLI[ondx CLI]:::management -->|REST, Bearer token| PB[Portal Backend]:::accent
     PB --> DB[(PostgreSQL: portal_backend)]
-    PB -->|field policies and access grants| PDP[Policy Decision Point]
-    PB -->|create and delete app clients| IDP[ThunderID]
-    PB -.->|verify tokens: JWKS| IDP
-    PB -.->|audit records, OTLP| A[OpenTelemetry backend]
+    PB -->|field policies and<br/>access grants| PDP[Policy Decision Point]:::exchange
+    PB -->|create and delete<br/>app clients| IDP[ThunderID]
+    PB -.->|verify tokens:<br/>JWKS| IDP
+    PB -.->|audit records,<br/>OTLP| A[OpenTelemetry backend]
+    classDef accent fill:#0f172a,color:#ffffff,stroke:#64748b,stroke-width:2px
+    classDef exchange stroke:#2563eb,stroke-width:2px
+    classDef management stroke:#0d9488,stroke-width:2px
 ```
 
 PB remains an actively maintained management API, used through the [`ondx` CLI](../ondx/README.md) or direct authenticated API calls. The [Admin and Member Portals](../../portals/README.md) are paused, unsupported prototypes and do not provide a supported management interface. The Consent Portal does not use it. PB never calls the Orchestration Engine or Consent Engine.
@@ -84,17 +88,26 @@ Creating an application touches three systems, so PB undoes earlier steps if a l
 
 ```mermaid
 sequenceDiagram
+    accDescr: The caller posts the application. The Portal Backend creates an M2M client for it in ThunderID, in the member's organization unit, and gets its client ID and secret. It inserts the application into PostgreSQL, and deletes the client if that fails. It then grants the client ID access to the fields in the PDP for 30 days, and deletes the application and the client if that fails. It returns the application with the client secret, which is shown only once.
+    autonumber
     participant C as Caller
-    participant PB
+    participant PB as Portal Backend
     participant IDP as ThunderID
     participant DB as PostgreSQL
     participant PDP
     C->>PB: POST /api/v1/applications
-    PB->>IDP: create M2M client in the member's organization unit, assign role
+    PB->>IDP: create an M2M client<br/>in the member's<br/>organization unit,<br/>assign role
     IDP-->>PB: client_id and client_secret
-    PB->>DB: insert application
-    PB->>PDP: grant client_id access to the fields (30 days)
-    PB-->>C: application and idpClientSecret (shown once)
+    PB->>DB: insert the application
+    break the insert fails
+        PB->>IDP: delete the client
+    end
+    PB->>PDP: grant client_id access<br/>to the fields (30 days)
+    break the grant fails
+        PB->>DB: delete the application
+        PB->>IDP: delete the client
+    end
+    PB-->>C: the application and<br/>idpClientSecret<br/>(shown once)
 ```
 
 - PDP access grants are keyed by the IdP `client_id`, which is the identity the Orchestration Engine reads from consumer tokens. The `allowList` in field policy responses lists the applications with an active grant.
