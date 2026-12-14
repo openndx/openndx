@@ -174,7 +174,7 @@ Every Go target works on the whole module. For the full list of commands, run `m
 | `make prose`            | Checks spelling and term casing in the Markdown files with Vale. Needs Docker.                                                   |
 | `make docs-check`       | Runs `make mdlint`, `make linkcheck` and `make prose`                                                                            |
 | `make docs-site`        | Builds the [documentation site](#documentation-site) into `website/build`. It fails on a broken link or anchor.                  |
-| `make docs-site-serve`  | Serves the documentation site at <http://localhost:3000/openndx/>, and reloads it when a page changes                       |
+| `make docs-site-serve`  | Serves the documentation site at <http://localhost:3000/openndx/>, and reloads it when a page changes                            |
 | `make docs-site-test`   | Typechecks the documentation site's code and runs its unit tests                                                                 |
 | `make clean`            | Removes `bin/` and the coverage files                                                                                            |
 
