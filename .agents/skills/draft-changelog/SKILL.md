@@ -11,17 +11,17 @@ Drafts the next release's section of `CHANGELOG.md`. Deployers read that section
 
 - **Edit `CHANGELOG.md` and `version.txt` only, and stop at a draft.** Never create a tag, push, merge, or publish a release. Merging the release PR tags and publishes images for every deployer; that is the maintainers' call, made after review. The release PR changes nothing but these two files: the **Release version** check fails one that does.
 - **Back every statement with evidence** — a PR, its Deployment Notes, or a diff from the collector. When a PR looks like it needs an upgrade step but nothing says what, read its diff; if it is still unclear, list it for the user as an open question instead of guessing. A wrong upgrade note does more harm than a missing one.
-- **Use absolute links** (`https://github.com/openndx/openndx-core/...`). The section is copied into the GitHub Release, where relative links break.
+- **Use absolute links** (`https://github.com/openndx/openndx/...`). The section is copied into the GitHub Release, where relative links break.
 - **Write for the people who run OpenNDX and call it, not its developers.** Say what changes for a running deployment, or for a member or integrator calling its APIs or the `ondx` CLI, and what to do about it. Leave out refactors, tests, CI and internal renames unless one of them would notice.
 - **Spell out schema changes.** OpenNDX has no versioned migrations: a schema change goes straight into `cmd/<svc>/schema.sql`, which is safe to re-run but only creates what is missing. For every `schema.sql` change, the upgrade note gives the SQL that brings an existing database up to date, or says that re-applying `schema.sql` is enough because the change only adds tables or indexes. If you can't tell which, list it as an open question.
 
 ## Preflight
 
 1. `gh auth status` — if it fails, tell the user and stop.
-2. Find the remote for `openndx/openndx-core` and fetch it with its tags. A contributor's `origin` is usually a fork; if no remote points at the upstream repository, ask the user to add one.
+2. Find the remote for `openndx/openndx` and fetch it with its tags. A contributor's `origin` is usually a fork; if no remote points at the upstream repository, ask the user to add one.
 
    ```bash
-   remote=$(git remote -v | awk '$2 ~ /github\.com[:\/]openndx\/openndx-core(\.git)?$/ && $3 == "(fetch)" { print $1; exit }')
+   remote=$(git remote -v | awk '$2 ~ /github\.com[:\/]openndx\/openndx(\.git)?$/ && $3 == "(fetch)" { print $1; exit }')
    git fetch "$remote" --tags
    ```
 
@@ -61,9 +61,9 @@ If `CHANGELOG.md` doesn't exist yet, create it with this header. Keep the line a
 ```markdown
 # Changelog
 
-All notable changes to OpenNDX Core are recorded here for the people who deploy and run it, and for the members and integrators who call its APIs and CLI. Each GitHub Release repeats its section from this file, then adds the image digests and the list of pull requests merged since the previous release.
+All notable changes to OpenNDX are recorded here for the people who deploy and run it, and for the members and integrators who call its APIs and CLI. Each GitHub Release repeats its section from this file, then adds the image digests and the list of pull requests merged since the previous release.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0, a minor release (0.x.0) may contain breaking changes; they are always listed under **Upgrade notes**. Release dates are the day of release in UTC. Releases 0.7.0 and earlier are described on [GitHub Releases](https://github.com/openndx/openndx-core/releases).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0, a minor release (0.x.0) may contain breaking changes; they are always listed under **Upgrade notes**. Release dates are the day of release in UTC. Releases 0.7.0 and earlier are described on [GitHub Releases](https://github.com/openndx/openndx/releases).
 
 ## [Unreleased]
 ```
@@ -74,11 +74,11 @@ Put the section directly under `## [Unreleased]` — moving in anything already 
 - `### Upgrade notes` — what a deployer must do or know when moving from the previous version: schema changes with the SQL to apply; configuration keys that are new, renamed or removed (with defaults); API changes that break callers, such as a route, field or required scope; changes to the consumer schema or the provider configuration; ThunderID changes (resource servers, scopes, clients, roles); Helm values changes; and everything labelled `breaking change`. Say what to change, not only that something changed. When there are several, group them under `####` headings by who acts, such as every deployment, Helm, ThunderID, or members and integrators.
 - `### Added`, `### Changed`, `### Fixed` — the changes a deployer, member or integrator would notice, one line each with the PR linked. Fold related PRs into one line. Don't list every PR; the release page already does.
 - `### Security` — fixes and hardening worth knowing about.
-- `### Known issues` — the previous section's known issues that still hold, plus new ones. For the first section in a new `CHANGELOG.md`, start from the Known Issues in the previous release's notes on GitHub (`gh release view "$prev" --repo openndx/openndx-core`), and keep the ones that still hold.
+- `### Known issues` — the previous section's known issues that still hold, plus new ones. For the first section in a new `CHANGELOG.md`, start from the Known Issues in the previous release's notes on GitHub (`gh release view "$prev" --repo openndx/openndx`), and keep the ones that still hold.
 
 The difference between a deployer's line and a restated PR title:
 
-- Deployer's line: "The Orchestration Engine reads the owner ID argument from `consentEngine.ownerIdArgName`: move the top-level `foundationalIdArgName` there, under its new name. ([#794](https://github.com/openndx/openndx-core/pull/794))"
+- Deployer's line: "The Orchestration Engine reads the owner ID argument from `consentEngine.ownerIdArgName`: move the top-level `foundationalIdArgName` there, under its new name. ([#794](https://github.com/openndx/openndx/pull/794))"
 - Restated title (avoid): "feat(oe)!: read the owner ID only for consent and configure it as consentEngine.ownerIdArgName (#794)"
 
 ### Keep it short and plain
@@ -96,8 +96,8 @@ Set `version.txt` to `vX.Y.Z`, the tag name; the CHANGELOG heading stays `X.Y.Z`
 Finally, update the link references at the foot of the file:
 
 ```markdown
-[Unreleased]: https://github.com/openndx/openndx-core/compare/vX.Y.Z...HEAD
-[X.Y.Z]: https://github.com/openndx/openndx-core/compare/vPREV...vX.Y.Z
+[Unreleased]: https://github.com/openndx/openndx/compare/vX.Y.Z...HEAD
+[X.Y.Z]: https://github.com/openndx/openndx/compare/vPREV...vX.Y.Z
 ```
 
 ## Check

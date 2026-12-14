@@ -11,11 +11,11 @@
 # Usage: collect.sh --from <ref> [--to <ref>]     --to defaults to the upstream main
 set -euo pipefail
 
-REPO=openndx/openndx-core
+REPO=openndx/openndx
 usage() { echo "usage: collect.sh --from <ref> [--to <ref>]" >&2; exit 2; }
 
-# The remote for openndx/openndx-core: a contributor's origin is usually a fork.
-remote=$(git remote -v | awk '$2 ~ /github\.com[:\/]openndx\/openndx-core(\.git)?$/ && $3 == "(fetch)" { print $1; exit }')
+# The remote for openndx/openndx: a contributor's origin is usually a fork.
+remote=$(git remote -v | awk '$2 ~ /github\.com[:\/]openndx\/openndx(\.git)?$/ && $3 == "(fetch)" { print $1; exit }')
 
 from="" to="${remote:+${remote}/main}"
 while [ $# -gt 0 ]; do

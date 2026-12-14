@@ -257,7 +257,7 @@ From outside the cluster, the `/internal` API is kept off by the ingress itself:
 
 The Orchestration Engine, PDP, Consent Engine and Portal Backend meet the Kubernetes Pod Security Standards "restricted" profile by default: they run as a non-root user, with privilege escalation off, every capability dropped, and the `RuntimeDefault` seccomp profile.
 
-The Consent Portal doesn't yet. Its image runs nginx as root on port 80 and writes `config.js` into its own filesystem at startup, so the chart sets only `seccompProfile: RuntimeDefault` for it. In a namespace that enforces "restricted", its pod is rejected; enforce `baseline` there instead (`pod-security.kubernetes.io/enforce: baseline`), which it meets. This lasts until the image runs unprivileged ([#767](https://github.com/openndx/openndx-core/issues/767)).
+The Consent Portal doesn't yet. Its image runs nginx as root on port 80 and writes `config.js` into its own filesystem at startup, so the chart sets only `seccompProfile: RuntimeDefault` for it. In a namespace that enforces "restricted", its pod is rejected; enforce `baseline` there instead (`pod-security.kubernetes.io/enforce: baseline`), which it meets. This lasts until the image runs unprivileged ([#767](https://github.com/openndx/openndx/issues/767)).
 
 ## Scaling
 
@@ -265,7 +265,7 @@ Each component runs `replicaCount` pods (default 1). To scale one on CPU instead
 
 ## Usage
 
-Each OpenNDX release publishes this chart at the release's version, as `oci://ghcr.io/openndx/charts/openndx`. Chart X.Y.Z deploys the X.Y.Z images unless an `image.tag` says otherwise. The [releases page](https://github.com/openndx/openndx-core/releases) lists the versions.
+Each OpenNDX release publishes this chart at the release's version, as `oci://ghcr.io/openndx/charts/openndx`. Chart X.Y.Z deploys the X.Y.Z images unless an `image.tag` says otherwise. The [releases page](https://github.com/openndx/openndx/releases) lists the versions.
 
 ### Deploy the full OpenNDX stack
 

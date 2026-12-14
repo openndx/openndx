@@ -5,12 +5,12 @@
 
 # Install the ondx CLI from GitHub Releases on Windows.
 #
-#   irm https://raw.githubusercontent.com/openndx/openndx-core/main/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/openndx/openndx/main/scripts/install.ps1 | iex
 #
 # Environment:
 #   ONDX_VERSION      Release tag to install (e.g. v0.3.0). Default: latest.
 #   ONDX_REPO         GitHub repo to download releases from, for forks/mirrors.
-#                     Default: openndx/openndx-core.
+#                     Default: openndx/openndx.
 #   ONDX_INSTALL_DIR  Where to put ondx.exe. Default: %LOCALAPPDATA%\Programs\ondx.
 #                     Added to the user PATH if it isn't there already.
 #
@@ -22,11 +22,11 @@
     # Invoke-WebRequest is much slower with the progress bar on Windows PowerShell 5.1.
     $ProgressPreference = 'SilentlyContinue'
 
-    $repo = if ($env:ONDX_REPO) { $env:ONDX_REPO } else { 'openndx/openndx-core' }
+    $repo = if ($env:ONDX_REPO) { $env:ONDX_REPO } else { 'openndx/openndx' }
     $version = if ($env:ONDX_VERSION) { $env:ONDX_VERSION } else { 'latest' }
 
     if ($PSVersionTable.PSEdition -eq 'Core' -and -not $IsWindows) {
-        throw 'install.ps1 is for Windows; on macOS/Linux use: curl -fsSL https://raw.githubusercontent.com/openndx/openndx-core/main/scripts/install.sh | sh'
+        throw 'install.ps1 is for Windows; on macOS/Linux use: curl -fsSL https://raw.githubusercontent.com/openndx/openndx/main/scripts/install.sh | sh'
     }
 
     # Windows PowerShell 5.1 may default to TLS 1.0, which GitHub rejects.

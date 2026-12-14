@@ -4,17 +4,17 @@
 
 # Install the ondx CLI from GitHub Releases.
 #
-#   curl -fsSL https://raw.githubusercontent.com/openndx/openndx-core/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/openndx/openndx/main/scripts/install.sh | sh
 #
 # Environment:
 #   ONDX_VERSION      Release tag to install (e.g. v0.3.0). Default: latest.
 #   ONDX_REPO         GitHub repo to download releases from, for forks/mirrors.
-#                     Default: openndx/openndx-core.
+#                     Default: openndx/openndx.
 #   ONDX_INSTALL_DIR  Where to put the binary. Default: /usr/local/bin if
 #                     writable, otherwise $HOME/.local/bin.
 set -eu
 
-REPO="${ONDX_REPO:-openndx/openndx-core}"
+REPO="${ONDX_REPO:-openndx/openndx}"
 VERSION="${ONDX_VERSION:-latest}"
 
 err() {

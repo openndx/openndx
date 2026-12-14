@@ -35,7 +35,7 @@ A tag pushed by hand also starts `release.yml`, but it releases only if `version
 3. **Tag Images** runs once every image has passed its scan, so a failed scan leaves no image carrying a version that didn't ship. It tags each scanned digest with the version (`0.8.0`) and its minor line (`0.8`). Only the highest release also gets `latest`, and from 1.0 the major version (`1`). A pre-release, such as `0.8.0-rc.1`, gets only its version. A version tag never moves: once `0.8.0` points at an image, a later run that built a different one fails here rather than re-point it.
 4. **Publish Helm Chart** packages the [chart](../deploy/helm/openndx/README.md) at the release's version, with `appVersion` set to it, and pushes it to `oci://ghcr.io/openndx/charts/openndx`. Chart 0.8.0 therefore deploys the 0.8.0 images by default. `Chart.yaml` holds placeholder versions, so don't bump them by hand; a change to the chart alone ships in the next release.
 5. **Publish the CLI and the GitHub Release** runs GoReleaser, which:
-   - builds the `ondx` archives and publishes them on the GitHub Release, with build provenance attestations that `gh attestation verify <archive> --repo openndx/openndx-core` checks;
+   - builds the `ondx` archives and publishes them on the GitHub Release, with build provenance attestations that `gh attestation verify <archive> --repo openndx/openndx` checks;
    - creates the GitHub Release, titled `OpenNDX vX.Y.Z`. Its notes open with the version's `CHANGELOG.md` section, then list the images with their digests, the commands that install the chart and the CLI, and GitHub's list of the pull requests merged since the previous release, grouped by their [release-notes labels](../CONTRIBUTING.md#release-notes-labels);
    - updates the Homebrew tap, `openndx/homebrew-tap`, when the release is the highest and the `TAP_TOKEN` secret is set.
 
@@ -51,7 +51,7 @@ When a change to a service reaches `main`, that service's publish workflow build
 - **If `auto-tag.yml` pushed the tag but couldn't start `release.yml`**, start it on the tag yourself. Re-running `auto-tag.yml` finds the tag and stops.
 
   ```bash
-  gh workflow run release.yml --repo openndx/openndx-core --ref vX.Y.Z
+  gh workflow run release.yml --repo openndx/openndx --ref vX.Y.Z
   ```
 
 ## Image CVEs
@@ -82,5 +82,5 @@ Use the `ondx` CLI or the Portal Backend API for management. The Consent Portal 
 docker pull ghcr.io/openndx/portal-backend:0.8.0
 docker buildx imagetools inspect ghcr.io/openndx/portal-backend:0.8.0   # its platforms
 helm show chart oci://ghcr.io/openndx/charts/openndx --version 0.8.0
-gh attestation verify ondx_linux_amd64.tar.gz --repo openndx/openndx-core
+gh attestation verify ondx_linux_amd64.tar.gz --repo openndx/openndx
 ```

@@ -4,10 +4,10 @@
 
 OpenNDX is before version 1.0. Security fixes are made on `main` and released in the next version. Earlier releases don't receive backported fixes.
 
-| Version                                                                       | Supported |
-| ----------------------------------------------------------------------------- | --------- |
-| The [latest release](https://github.com/openndx/openndx-core/releases/latest) | Yes       |
-| Earlier releases                                                              | No        |
+| Version                                                                  | Supported |
+| ------------------------------------------------------------------------ | --------- |
+| The [latest release](https://github.com/openndx/openndx/releases/latest) | Yes       |
+| Earlier releases                                                         | No        |
 
 ## Reporting a Vulnerability
 
@@ -15,7 +15,7 @@ OpenNDX is before version 1.0. Security fixes are made on `main` and released in
 
 Report them privately, in either of these ways:
 
-- **GitHub private vulnerability reporting:** use the [report form](https://github.com/openndx/openndx-core/security/advisories/new), also reachable through **Report a vulnerability** on the repository's Security tab.
+- **GitHub private vulnerability reporting:** use the [report form](https://github.com/openndx/openndx/security/advisories/new), also reachable through **Report a vulnerability** on the repository's Security tab.
 - **Email:** write to [security@opensource.lk](mailto:security@opensource.lk).
 
 ### What to Include

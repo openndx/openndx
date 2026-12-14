@@ -1,8 +1,8 @@
 # OpenNDX
 
-[![License](https://img.shields.io/github/license/openndx/openndx-core)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/openndx/openndx-core)](https://github.com/openndx/openndx-core/releases/latest)
-[![Integration Tests](https://github.com/openndx/openndx-core/actions/workflows/integration-tests.yml/badge.svg?branch=main)](https://github.com/openndx/openndx-core/actions/workflows/integration-tests.yml)
+[![License](https://img.shields.io/github/license/openndx/openndx)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/openndx/openndx)](https://github.com/openndx/openndx/releases/latest)
+[![Integration Tests](https://github.com/openndx/openndx/actions/workflows/integration-tests.yml/badge.svg?branch=main)](https://github.com/openndx/openndx/actions/workflows/integration-tests.yml)
 
 Open National Data Exchange (OpenNDX) is an open-source data exchange platform by Lanka Software Foundation. A data consumer sends one query, and OpenNDX checks the consumer's access, gets the data owner's consent where required, fetches the data from the organizations that hold it, and returns one merged answer.
 
@@ -24,7 +24,7 @@ Open National Data Exchange (OpenNDX) is an open-source data exchange platform b
 
 ## Status
 
-OpenNDX is in initial development, before version 1.0, so a release can include breaking changes. Commit titles mark them with `!`, and the notes for each [release](https://github.com/openndx/openndx-core/releases) list the pull requests it includes.
+OpenNDX is in initial development, before version 1.0, so a release can include breaking changes. Commit titles mark them with `!`, and the notes for each [release](https://github.com/openndx/openndx/releases) list the pull requests it includes.
 
 ## Architecture
 
@@ -66,8 +66,8 @@ Providers, schemas, applications and their access are set up beforehand through 
 You need Docker with Compose.
 
 ```bash
-git clone https://github.com/openndx/openndx-core.git
-cd openndx-core
+git clone https://github.com/openndx/openndx.git
+cd openndx
 docker compose up --build
 ```
 
@@ -77,7 +77,7 @@ The [end-to-end walkthrough](dev/WALKTHROUGH.md) takes it from there: mock provi
 
 ## Deploy
 
-The [Helm chart](deploy/helm/openndx/README.md) installs the four services and the Consent Portal on Kubernetes, from the container images that each release publishes as `ghcr.io/openndx/<service>`. Each release publishes the chart too, at the same version, as `oci://ghcr.io/openndx/charts/openndx`. PostgreSQL, ThunderID, the data providers and the OpenTelemetry endpoint that receives audit records run outside the chart; its README lists what each needs. The [releases page](https://github.com/openndx/openndx-core/releases) lists each release's images, and the `ondx` CLI [installs](cmd/ondx/README.md#install) with Homebrew, an install script or `go install`.
+The [Helm chart](deploy/helm/openndx/README.md) installs the four services and the Consent Portal on Kubernetes, from the container images that each release publishes as `ghcr.io/openndx/<service>`. Each release publishes the chart too, at the same version, as `oci://ghcr.io/openndx/charts/openndx`. PostgreSQL, ThunderID, the data providers and the OpenTelemetry endpoint that receives audit records run outside the chart; its README lists what each needs. The [releases page](https://github.com/openndx/openndx/releases) lists each release's images, and the `ondx` CLI [installs](cmd/ondx/README.md#install) with Homebrew, an install script or `go install`.
 
 ## Documentation
 
@@ -85,8 +85,8 @@ The [documentation index](docs/README.md) lists every guide and reference, group
 
 ## Get help
 
-- Ask questions and discuss ideas in [GitHub Discussions](https://github.com/openndx/openndx-core/discussions).
-- Report bugs and suggest improvements with the [issue forms](https://github.com/openndx/openndx-core/issues/new/choose).
+- Ask questions and discuss ideas in [GitHub Discussions](https://github.com/openndx/openndx/discussions).
+- Report bugs and suggest improvements with the [issue forms](https://github.com/openndx/openndx/issues/new/choose).
 - Report security vulnerabilities as described in [SECURITY.md](SECURITY.md), not in public issues.
 
 ## Contributing

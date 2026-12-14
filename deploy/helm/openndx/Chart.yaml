@@ -11,9 +11,9 @@ type: application
 # these by hand.
 version: 0.0.0
 appVersion: "0.0.0"
-home: https://github.com/openndx/openndx-core
+home: https://github.com/openndx/openndx
 sources:
-  - https://github.com/openndx/openndx-core
+  - https://github.com/openndx/openndx
 keywords:
   - openndx
   - data-exchange

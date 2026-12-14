@@ -20,8 +20,8 @@ exclude = [
   '^https?://([^/]*\.)?example\.(com|org)',
   # This repository's release tags. A release PR's CHANGELOG section links to
   # the tag it is about to create, which exists only once the PR merges.
-  '^https://github\.com/openndx/openndx-core/(blob|tree)/v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?/',
-  '^https://github\.com/openndx/openndx-core/compare/v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?\.\.\.',
+  '^https://github\.com/openndx/openndx/(blob|tree)/v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?/',
+  '^https://github\.com/openndx/openndx/compare/v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?\.\.\.',
   # Pull requests, issues and commits on GitHub. They don't move once they
   # exist, and checking them on every pull request fails on GitHub's
   # occasional 502s and 503s. A release PR checks the ones its CHANGELOG
@@ -41,7 +41,7 @@ exclude_path = ['(^|/)tmp/', '(^|/)node_modules/', '^portals/apps/(admin|member)
 # cmd/ondx/README.md, are checked against the files checked out at /input
 # (`make linkcheck` mounts the repository there). That checks the branch being
 # changed, and avoids GitHub's 503s for many requests in a row.
-remap = ['^https://github\.com/openndx/openndx-core/(?:blob|tree)/main/(.*)$ file:///input/$1']
+remap = ['^https://github\.com/openndx/openndx/(?:blob|tree)/main/(.*)$ file:///input/$1']
 
 # Rate-limited responses mean the link exists.
 accept = ["100..=103", "200..=299", "429"]

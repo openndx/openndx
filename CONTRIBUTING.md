@@ -1,6 +1,6 @@
-# Contributing to OpenNDX Core
+# Contributing to OpenNDX
 
-Thank you for your interest in contributing to OpenNDX Core. We welcome contributions from everyone, whether you are fixing a bug, improving the documentation, or proposing a new feature.
+Thank you for your interest in contributing to OpenNDX. We welcome contributions from everyone, whether you are fixing a bug, improving the documentation, or proposing a new feature.
 
 This guide explains how to set up a development environment, how to run the tests and quality checks, and how to submit your changes for review.
 
@@ -10,9 +10,9 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 
 ## Before You Start
 
-- Search the [existing issues](https://github.com/openndx/openndx-core/issues?q=is%3Aissue) and [pull requests](https://github.com/openndx/openndx-core/pulls) to make sure that nobody is already working on the same change.
+- Search the [existing issues](https://github.com/openndx/openndx/issues?q=is%3Aissue) and [pull requests](https://github.com/openndx/openndx/pulls) to make sure that nobody is already working on the same change.
 - For a significant change, open an issue first, so that the approach can be agreed on before you invest time in it.
-- If you are new to the project, issues labeled [`good first issue`](https://github.com/openndx/openndx-core/labels/good%20first%20issue) are a good place to begin.
+- If you are new to the project, issues labeled [`good first issue`](https://github.com/openndx/openndx/labels/good%20first%20issue) are a good place to begin.
 - The [README](README.md) introduces the components. Each component has its own README beside its code, such as [`cmd/pdp/README.md`](cmd/pdp/README.md), which explains how to run and configure it.
 
 ## Prerequisites
@@ -40,7 +40,7 @@ golangci-lint needs no installing. `GOLANGCI_LINT_VERSION` in the [`Makefile`](M
 Fork the repository and clone your fork. Then, from the repository root, add the main repository as a remote named `upstream`, which later steps fetch from, and set up your clone:
 
 ```bash
-git remote add upstream https://github.com/openndx/openndx-core.git
+git remote add upstream https://github.com/openndx/openndx.git
 make setup
 ```
 
@@ -264,7 +264,7 @@ The `main` branch accepts only squash merges, so each pull request lands on `mai
 
 ## Submitting a Pull Request
 
-Work on a fork, and open your pull request against the `main` branch of `openndx/openndx-core`:
+Work on a fork, and open your pull request against the `main` branch of `openndx/openndx`:
 
 ```bash
 git fetch upstream
@@ -333,7 +333,7 @@ Once these requirements are met, the pull request is squash-merged into `main` a
 
 ## Reporting Issues
 
-Before you open an issue, search the [existing issues](https://github.com/openndx/openndx-core/issues?q=is%3Aissue) to see whether it has already been reported. To open a new issue, use one of the [issue forms](https://github.com/openndx/openndx-core/issues/new/choose): Report a Bug, Improvement Request or New Feature Request. Blank issues are disabled.
+Before you open an issue, search the [existing issues](https://github.com/openndx/openndx/issues?q=is%3Aissue) to see whether it has already been reported. To open a new issue, use one of the [issue forms](https://github.com/openndx/openndx/issues/new/choose): Report a Bug, Improvement Request or New Feature Request. Blank issues are disabled.
 
 ## Reporting Security Vulnerabilities
 
@@ -341,8 +341,8 @@ Please do not report security vulnerabilities through public issues or pull requ
 
 ## Getting Help
 
-If you have a question, or would like to discuss an idea before opening an issue, start a conversation in [GitHub Discussions](https://github.com/openndx/openndx-core/discussions).
+If you have a question, or would like to discuss an idea before opening an issue, start a conversation in [GitHub Discussions](https://github.com/openndx/openndx/discussions).
 
 ## Recognition
 
-The release notes for each version credit the author of every pull request they list. Thank you for helping to make OpenNDX Core better.
+The release notes for each version credit the author of every pull request they list. Thank you for helping to make OpenNDX better.

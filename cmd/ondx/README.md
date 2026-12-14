@@ -1,6 +1,6 @@
 # ondx CLI
 
-The OpenNDX command-line tool for operators. It logs you in through your browser and manages members, schemas, applications and access policy through the [Portal Backend](https://github.com/openndx/openndx-core/blob/main/cmd/pb/README.md) API.
+The OpenNDX command-line tool for operators. It logs you in through your browser and manages members, schemas, applications and access policy through the [Portal Backend](https://github.com/openndx/openndx/blob/main/cmd/pb/README.md) API.
 
 ## Overview
 
@@ -16,7 +16,7 @@ After `ondx login` the token is cached in `~/.openndx/` and refreshed automatica
 
 ## Install
 
-Prebuilt binaries for Linux, macOS and Windows, on amd64 and arm64, are attached to each [GitHub Release](https://github.com/openndx/openndx-core/releases), together with a `checksums.txt`. After installing, `ondx version` shows which build you have.
+Prebuilt binaries for Linux, macOS and Windows, on amd64 and arm64, are attached to each [GitHub Release](https://github.com/openndx/openndx/releases), together with a `checksums.txt`. After installing, `ondx version` shows which build you have.
 
 ### Homebrew
 
@@ -29,15 +29,15 @@ Run `brew upgrade ondx` to update it.
 ### Install script (Linux and macOS)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/openndx/openndx-core/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/openndx/openndx/main/scripts/install.sh | sh
 ```
 
-The script downloads the archive for your operating system and CPU from the latest release, checks it against the release's `checksums.txt`, and installs `ondx` to `/usr/local/bin` if that directory is writable, or to `~/.local/bin` otherwise. Set `ONDX_VERSION` to install a specific release, for example `ONDX_VERSION=v0.7.0`, `ONDX_INSTALL_DIR` to choose the directory, or `ONDX_REPO` to download from a fork or mirror instead of `openndx/openndx-core`.
+The script downloads the archive for your operating system and CPU from the latest release, checks it against the release's `checksums.txt`, and installs `ondx` to `/usr/local/bin` if that directory is writable, or to `~/.local/bin` otherwise. Set `ONDX_VERSION` to install a specific release, for example `ONDX_VERSION=v0.7.0`, `ONDX_INSTALL_DIR` to choose the directory, or `ONDX_REPO` to download from a fork or mirror instead of `openndx/openndx`.
 
 ### Install script (Windows)
 
 ```powershell
-irm https://raw.githubusercontent.com/openndx/openndx-core/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/openndx/openndx/main/scripts/install.ps1 | iex
 ```
 
 The script downloads the amd64 or arm64 build, checks it against the release's `checksums.txt`, installs `ondx.exe` to `%LOCALAPPDATA%\Programs\ondx`, and adds that directory to your user `PATH`. Open a new terminal afterwards. Set `$env:ONDX_VERSION` to install a specific release, `$env:ONDX_INSTALL_DIR` to choose the directory, or `$env:ONDX_REPO` to download from a fork or mirror. Run the script again to upgrade.
@@ -47,7 +47,7 @@ The script downloads the amd64 or arm64 build, checks it against the release's `
 Download `ondx_<os>_<arch>.tar.gz`, or `ondx_windows_<arch>.zip` on Windows, from the release page. Each archive has a build provenance attestation, which you can verify with the GitHub CLI:
 
 ```bash
-gh attestation verify ondx_linux_amd64.tar.gz --repo openndx/openndx-core
+gh attestation verify ondx_linux_amd64.tar.gz --repo openndx/openndx
 ```
 
 The binaries are not code-signed, so Windows SmartScreen may show a warning the first time you run one downloaded through a browser.
@@ -71,11 +71,11 @@ ondx login          # opens your browser; the built-in local profile needs no fl
 ondx members list
 ```
 
-For a complete first run against a local stack, including providers, a consumer application, policy and citizen consent, follow the [end-to-end walkthrough](https://github.com/openndx/openndx-core/blob/main/dev/WALKTHROUGH.md).
+For a complete first run against a local stack, including providers, a consumer application, policy and citizen consent, follow the [end-to-end walkthrough](https://github.com/openndx/openndx/blob/main/dev/WALKTHROUGH.md).
 
 ## Commands
 
-Every Portal Backend route checks an OAuth2 scope (see [authorization](https://github.com/openndx/openndx-core/blob/main/cmd/pb/AUTHORIZATION.md)). The login must request the scopes a command needs; the `local` profile requests all of them, and the identity provider grants only those your roles hold. Where a command shows a second scope, it is needed to act on other members' records and not only your own.
+Every Portal Backend route checks an OAuth2 scope (see [authorization](https://github.com/openndx/openndx/blob/main/cmd/pb/AUTHORIZATION.md)). The login must request the scopes a command needs; the `local` profile requests all of them, and the identity provider grants only those your roles hold. Where a command shows a second scope, it is needed to act on other members' records and not only your own.
 
 | Command                                         | Purpose                                 | Scope                                           | `--json` |
 | ----------------------------------------------- | --------------------------------------- | ----------------------------------------------- | -------- |
@@ -115,7 +115,7 @@ Every command that logs in or calls the Portal Backend accepts `--profile`, `--c
 
 ### `ondx schemas`
 
-- `create`: requires `--name`, `--endpoint` (the provider's GraphQL URL), `--member-id` and at least one `--field fieldName:requirements:source`. `requirements` is what the PDP requires before an application reads the field: `allowlist` (an access grant), `consent` (the owner's consent), `allowlist+consent` (both) or `none` (public; see [POLICY_MODEL.md](https://github.com/openndx/openndx-core/blob/main/cmd/pdp/POLICY_MODEL.md)); `source` is `primary` or `fallback`. Optional `--schema-id` (3 to 64 lowercase letters, digits, `.`, `_` or `-`; defaults to a generated UUID; cannot change later; a taken ID fails with `409`) and `--description`. Use the ID that the Orchestration Engine's `@sourceInfo(schemaId: ...)` names. Prints each field as `schemaId:fieldName`, the form `applications create` expects.
+- `create`: requires `--name`, `--endpoint` (the provider's GraphQL URL), `--member-id` and at least one `--field fieldName:requirements:source`. `requirements` is what the PDP requires before an application reads the field: `allowlist` (an access grant), `consent` (the owner's consent), `allowlist+consent` (both) or `none` (public; see [POLICY_MODEL.md](https://github.com/openndx/openndx/blob/main/cmd/pdp/POLICY_MODEL.md)); `source` is `primary` or `fallback`. Optional `--schema-id` (3 to 64 lowercase letters, digits, `.`, `_` or `-`; defaults to a generated UUID; cannot change later; a taken ID fails with `409`) and `--description`. Use the ID that the Orchestration Engine's `@sourceInfo(schemaId: ...)` names. Prints each field as `schemaId:fieldName`, the form `applications create` expects.
 - `list`: `--member-id` filters to one member.
 - `get`: `--schema-id` (required). Prints the fields as `schemaId:fieldName`.
 
@@ -194,5 +194,5 @@ The local ThunderID serves plain HTTP, so `--insecure` has no effect there. It s
 
 ## More docs
 
-- [End-to-end walkthrough](https://github.com/openndx/openndx-core/blob/main/dev/WALKTHROUGH.md)
-- [Portal Backend](https://github.com/openndx/openndx-core/blob/main/cmd/pb/README.md) and its [authorization model](https://github.com/openndx/openndx-core/blob/main/cmd/pb/AUTHORIZATION.md)
+- [End-to-end walkthrough](https://github.com/openndx/openndx/blob/main/dev/WALKTHROUGH.md)
+- [Portal Backend](https://github.com/openndx/openndx/blob/main/cmd/pb/README.md) and its [authorization model](https://github.com/openndx/openndx/blob/main/cmd/pb/AUTHORIZATION.md)

@@ -62,7 +62,7 @@ A consumer sends one GraphQL query to the **Orchestration Engine**. The OE plans
 ## Conventions
 
 - Commit and PR titles are conventional commits with a scope, `!` for breaking changes, e.g. `refactor(pdp,pb)!: ...`. PR bodies use `.github/pull_request_template.md` with every section kept.
-- Branches are `<type>/<issue#>-<slug>`, and release branches are `chore/release-vX.Y.Z`. Work happens on forks; PRs target `openndx/openndx-core` `main`.
+- Branches are `<type>/<issue#>-<slug>`, and release branches are `chore/release-vX.Y.Z`. Work happens on forks; PRs target `openndx/openndx` `main`.
 - Only a release PR changes `version.txt` and `CHANGELOG.md`, and it changes nothing else: merging it tags and releases that version (`docs/RELEASE.md`). The `draft-changelog` skill drafts the two. In any other PR, put what deployers must do under the PR template's Deployment Notes, which the release's CHANGELOG section is written from.
 - Every source file starts with the SPDX header from `.github/license-header.tmpl`, in the file type's comment syntax (Helm templates use a `{{- /* */ -}}` template comment). `make license` adds it to new files; CI fails on a file without it. `scripts/license-headers.sh` lists the exclusions.
 - Each service has an `openapi.yaml` and README in `cmd/<svc>`. Keep the `openapi.yaml` current: any change to a route, request or response body, query parameter, status code, error code, required scope or validation rule updates the spec in the same PR.
