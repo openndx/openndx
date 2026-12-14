@@ -63,7 +63,27 @@ Every key with its default, and the error codes: [CONFIGURATION.md](CONFIGURATIO
 
 ## How it works
 
-![The request sequence: the consumer posts its query; the OE validates the token and query, normalizes it and plans one sub-query per provider; it asks the PDP whether the application is authorized and whether consent is needed; when consent is required it creates a consent with the Consent Engine; it sends the sub-queries to the providers in parallel and returns the merged response.](request-flow.svg)
+```mermaid
+sequenceDiagram
+    accDescr: The consumer posts its query. The OE validates the token and query, normalizes the query and plans one sub-query per provider. It asks the PDP whether the application is authorized and whether consent is needed, and when the owner's consent is required, it creates a consent with the Consent Engine. It then sends the sub-queries to the providers in parallel and returns the merged response.
+    autonumber
+    participant C as Consumer
+    participant OE as Orchestration Engine
+    participant PDP
+    participant CE as Consent Engine
+    participant P as Providers
+    C->>OE: POST /public/graphql
+    Note over OE: validate the token and query,<br/>normalize it, then plan one sub-query<br/>per provider from @sourceInfo
+    OE->>PDP: POST /api/v1/policy/decide
+    PDP-->>OE: authorized? consent needed?
+    opt when the owner's consent is required
+        OE->>CE: POST /internal/api/v1/consents
+        CE-->>OE: pending or approved
+    end
+    OE->>P: one sub-query per provider, in parallel
+    P-->>OE: provider data
+    OE-->>C: merged response
+```
 
 - The consumer's identity is the token's `client_id`. It is sent to the PDP as `applicationId`.
 - Each selected leaf field's `providerField` and `schemaId` become the `(schemaId, fieldName)` the PDP looks up, so every field must have a field policy registered. Fields skipped with `@skip`/`@include` aren't sent.
