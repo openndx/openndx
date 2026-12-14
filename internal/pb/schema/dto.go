@@ -3,7 +3,7 @@
 
 package schema
 
-import "github.com/openndx/openndx-core/internal/pb/policy"
+import "github.com/openndx/openndx/internal/pb/policy"
 
 // CreateSchemaSubmissionRequest Provider Schema Submission DTOs
 type CreateSchemaSubmissionRequest struct {

@@ -18,7 +18,7 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/openndx/openndx-core/internal/authn"
+	"github.com/openndx/openndx/internal/authn"
 )
 
 type transport func(*http.Request) (*http.Response, error)

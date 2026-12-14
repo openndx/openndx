@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openndx/openndx-core/internal/logging"
+	"github.com/openndx/openndx/internal/logging"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -11,9 +11,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/openndx/openndx-core/internal/oe/federator/operation"
-	"github.com/openndx/openndx-core/internal/oe/pkg/graphql"
-	"github.com/openndx/openndx-core/internal/oe/policy"
+	"github.com/openndx/openndx/internal/oe/federator/operation"
+	"github.com/openndx/openndx/internal/oe/pkg/graphql"
+	"github.com/openndx/openndx/internal/oe/policy"
 	"github.com/vektah/gqlparser/v2/ast"
 	"github.com/vektah/gqlparser/v2/formatter"
 	"github.com/vektah/gqlparser/v2/parser"

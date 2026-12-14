@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/openndx/openndx-core/internal/pdp/decision"
+	"github.com/openndx/openndx/internal/pdp/decision"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

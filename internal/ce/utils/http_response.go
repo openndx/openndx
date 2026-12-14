@@ -8,7 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/openndx/openndx-core/internal/ce/models"
+	"github.com/openndx/openndx/internal/ce/models"
 )
 
 // ErrorResponse represents a standardized error response

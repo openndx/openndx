@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents working with code in this reposi
 
 ## Commands
 
-One Go module at the repo root (`github.com/openndx/openndx-core`) holds every service; `tests/integration` is a **separate module**. Make targets work on the whole module. Each service's entrypoint is `cmd/<svc>` and its code is `internal/<svc>`, so test both paths:
+One Go module at the repo root (`github.com/openndx/openndx`) holds every service; `tests/integration` is a **separate module**. Make targets work on the whole module. Each service's entrypoint is `cmd/<svc>` and its code is `internal/<svc>`, so test both paths:
 
 | Service               | Go packages                                              |
 | --------------------- | -------------------------------------------------------- |

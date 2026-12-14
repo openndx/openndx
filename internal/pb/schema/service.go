@@ -11,9 +11,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/openndx/openndx-core/internal/pb/kernel"
-	"github.com/openndx/openndx-core/internal/pb/member"
-	"github.com/openndx/openndx-core/internal/pb/policy"
+	"github.com/openndx/openndx/internal/pb/kernel"
+	"github.com/openndx/openndx/internal/pb/member"
+	"github.com/openndx/openndx/internal/pb/policy"
 	"gorm.io/gorm"
 )
 

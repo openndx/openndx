@@ -14,9 +14,9 @@ import (
 	"github.com/OpenNSW/core/database"
 	"github.com/OpenNSW/core/shared/validation"
 	"github.com/OpenNSW/core/telemetry"
-	"github.com/openndx/openndx-core/internal/authn"
-	"github.com/openndx/openndx-core/internal/logging"
-	"github.com/openndx/openndx-core/internal/pb/idp/thunderid"
+	"github.com/openndx/openndx/internal/authn"
+	"github.com/openndx/openndx/internal/logging"
+	"github.com/openndx/openndx/internal/pb/idp/thunderid"
 )
 
 // defaultConfigPath is used when neither -config nor CONFIG_PATH is set.

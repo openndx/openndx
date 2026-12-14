@@ -10,9 +10,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/openndx/openndx-core/internal/ce/models"
-	"github.com/openndx/openndx-core/internal/ce/services"
-	"github.com/openndx/openndx-core/internal/ce/utils"
+	"github.com/openndx/openndx/internal/ce/models"
+	"github.com/openndx/openndx/internal/ce/services"
+	"github.com/openndx/openndx/internal/ce/utils"
 )
 
 // InternalHandler handles internal API requests (no authentication required)

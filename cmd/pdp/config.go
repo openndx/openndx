@@ -11,7 +11,7 @@ import (
 
 	"github.com/OpenNSW/core/configyaml"
 	"github.com/OpenNSW/core/database"
-	"github.com/openndx/openndx-core/internal/logging"
+	"github.com/openndx/openndx/internal/logging"
 )
 
 // defaultConfigPath is used when neither -config nor CONFIG_PATH is set.

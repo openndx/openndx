@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/openndx/openndx-core/internal/pdp/decision"
-	"github.com/openndx/openndx-core/internal/pdp/fieldpolicy"
-	"github.com/openndx/openndx-core/internal/pdp/grant"
+	"github.com/openndx/openndx/internal/pdp/decision"
+	"github.com/openndx/openndx/internal/pdp/fieldpolicy"
+	"github.com/openndx/openndx/internal/pdp/grant"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"

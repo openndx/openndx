@@ -15,16 +15,16 @@ import (
 	"time"
 
 	"github.com/OpenNSW/core/telemetry"
-	"github.com/openndx/openndx-core/internal/audit"
-	"github.com/openndx/openndx-core/internal/authn"
-	"github.com/openndx/openndx-core/internal/logging"
-	"github.com/openndx/openndx-core/internal/oe/consent"
-	"github.com/openndx/openndx-core/internal/oe/federator"
-	"github.com/openndx/openndx-core/internal/oe/federator/schema"
-	"github.com/openndx/openndx-core/internal/oe/middleware"
-	"github.com/openndx/openndx-core/internal/oe/policy"
-	"github.com/openndx/openndx-core/internal/oe/provider"
-	"github.com/openndx/openndx-core/internal/utils"
+	"github.com/openndx/openndx/internal/audit"
+	"github.com/openndx/openndx/internal/authn"
+	"github.com/openndx/openndx/internal/logging"
+	"github.com/openndx/openndx/internal/oe/consent"
+	"github.com/openndx/openndx/internal/oe/federator"
+	"github.com/openndx/openndx/internal/oe/federator/schema"
+	"github.com/openndx/openndx/internal/oe/middleware"
+	"github.com/openndx/openndx/internal/oe/policy"
+	"github.com/openndx/openndx/internal/oe/provider"
+	"github.com/openndx/openndx/internal/utils"
 )
 
 // Build information - set during build

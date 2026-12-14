@@ -10,10 +10,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/openndx/openndx-core/internal/pdp/decision"
-	"github.com/openndx/openndx-core/internal/pdp/fieldpolicy"
-	"github.com/openndx/openndx-core/internal/pdp/grant"
-	"github.com/openndx/openndx-core/internal/pdp/pdptest"
+	"github.com/openndx/openndx/internal/pdp/decision"
+	"github.com/openndx/openndx/internal/pdp/fieldpolicy"
+	"github.com/openndx/openndx/internal/pdp/grant"
+	"github.com/openndx/openndx/internal/pdp/pdptest"
 	"github.com/stretchr/testify/assert"
 	"gorm.io/gorm"
 )

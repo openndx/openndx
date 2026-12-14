@@ -13,8 +13,8 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/openndx/openndx-core/internal/pb/caller/callertest"
-	"github.com/openndx/openndx-core/internal/pb/policy"
+	"github.com/openndx/openndx/internal/pb/caller/callertest"
+	"github.com/openndx/openndx/internal/pb/policy"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"

@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/openndx/openndx-core/internal/pb/idp"
+	"github.com/openndx/openndx/internal/pb/idp"
 )
 
 // TestMock_CallsConfiguredFuncs checks that every Mock method delegates to its

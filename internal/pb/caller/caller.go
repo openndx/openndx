@@ -12,7 +12,7 @@ import (
 	"slices"
 
 	"github.com/OpenNSW/core/authz"
-	"github.com/openndx/openndx-core/internal/authn"
+	"github.com/openndx/openndx/internal/authn"
 )
 
 type memberIDKey struct{}

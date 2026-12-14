@@ -55,7 +55,7 @@ The binaries are not code-signed, so Windows SmartScreen may show a warning the 
 ### Go
 
 ```bash
-go install github.com/openndx/openndx-core/cmd/ondx@latest
+go install github.com/openndx/openndx/cmd/ondx@latest
 ```
 
 This needs Go 1.27.4 or later. It installs `ondx` to `GOBIN`, or to `$(go env GOPATH)/bin` if `GOBIN` is not set, so make sure that directory is on your `PATH`.

@@ -9,7 +9,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/openndx/openndx-core/internal/ce/models"
+	"github.com/openndx/openndx/internal/ce/models"
 	"github.com/stretchr/testify/assert"
 )
 

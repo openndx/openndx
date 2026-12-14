@@ -13,10 +13,10 @@ import (
 	"github.com/OpenNSW/core/configyaml"
 	"github.com/OpenNSW/core/shared/validation"
 	"github.com/OpenNSW/core/telemetry"
-	"github.com/openndx/openndx-core/internal/authn"
-	"github.com/openndx/openndx-core/internal/logging"
-	"github.com/openndx/openndx-core/internal/oe/pkg/graphql"
-	"github.com/openndx/openndx-core/internal/oe/provider"
+	"github.com/openndx/openndx/internal/authn"
+	"github.com/openndx/openndx/internal/logging"
+	"github.com/openndx/openndx/internal/oe/pkg/graphql"
+	"github.com/openndx/openndx/internal/oe/provider"
 )
 
 // defaultConfigPath is used when neither -config nor CONFIG_PATH is set.

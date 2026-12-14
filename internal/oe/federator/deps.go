@@ -8,10 +8,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/openndx/openndx-core/internal/oe/consent"
-	"github.com/openndx/openndx-core/internal/oe/federator/schema"
-	"github.com/openndx/openndx-core/internal/oe/pkg/graphql"
-	"github.com/openndx/openndx-core/internal/oe/policy"
+	"github.com/openndx/openndx/internal/oe/consent"
+	"github.com/openndx/openndx/internal/oe/federator/schema"
+	"github.com/openndx/openndx/internal/oe/pkg/graphql"
+	"github.com/openndx/openndx/internal/oe/policy"
 )
 
 // SchemaSource supplies the active consumer schema.

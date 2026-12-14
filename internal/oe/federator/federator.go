@@ -9,11 +9,11 @@ import (
 	"log/slog"
 
 	"github.com/google/uuid"
-	"github.com/openndx/openndx-core/internal/monitoring"
-	"github.com/openndx/openndx-core/internal/oe/auth"
-	"github.com/openndx/openndx-core/internal/oe/federator/operation"
-	"github.com/openndx/openndx-core/internal/oe/internals/errors"
-	"github.com/openndx/openndx-core/internal/oe/pkg/graphql"
+	"github.com/openndx/openndx/internal/monitoring"
+	"github.com/openndx/openndx/internal/oe/auth"
+	"github.com/openndx/openndx/internal/oe/federator/operation"
+	"github.com/openndx/openndx/internal/oe/internals/errors"
+	"github.com/openndx/openndx/internal/oe/pkg/graphql"
 	"github.com/vektah/gqlparser/v2/ast"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 )

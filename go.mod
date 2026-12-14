@@ -1,4 +1,4 @@
-module github.com/openndx/openndx-core
+module github.com/openndx/openndx
 
 go 1.27.4
 

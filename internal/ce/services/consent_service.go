@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/openndx/openndx-core/internal/ce/models"
+	"github.com/openndx/openndx/internal/ce/models"
 	"gorm.io/gorm"
 )
 

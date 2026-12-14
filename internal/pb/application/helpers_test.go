@@ -9,9 +9,9 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/openndx/openndx-core/internal/pb/database/dbtest"
-	"github.com/openndx/openndx-core/internal/pb/member"
-	"github.com/openndx/openndx-core/internal/pb/schema"
+	"github.com/openndx/openndx/internal/pb/database/dbtest"
+	"github.com/openndx/openndx/internal/pb/member"
+	"github.com/openndx/openndx/internal/pb/schema"
 	"gorm.io/gorm"
 )
 

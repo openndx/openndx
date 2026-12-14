@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/openndx/openndx-core/internal/utils"
+	"github.com/openndx/openndx/internal/utils"
 )
 
 // Handler handles the policy decision HTTP API.

@@ -8,8 +8,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/openndx/openndx-core/internal/audit"
-	"github.com/openndx/openndx-core/internal/pb/caller/callertest"
+	"github.com/openndx/openndx/internal/audit"
+	"github.com/openndx/openndx/internal/pb/caller/callertest"
 )
 
 // onlyRecord returns the single record sink received.

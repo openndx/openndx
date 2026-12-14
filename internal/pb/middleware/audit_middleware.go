@@ -7,9 +7,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/openndx/openndx-core/internal/audit"
-	"github.com/openndx/openndx-core/internal/authn"
-	"github.com/openndx/openndx-core/internal/pb/caller"
+	"github.com/openndx/openndx/internal/audit"
+	"github.com/openndx/openndx/internal/authn"
+	"github.com/openndx/openndx/internal/pb/caller"
 )
 
 // auditSink receives the Portal Backend's audit records. main sets it once with

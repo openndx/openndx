@@ -13,9 +13,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/openndx/openndx-core/internal/ce/middleware"
-	"github.com/openndx/openndx-core/internal/ce/models"
-	"github.com/openndx/openndx-core/internal/ce/services"
+	"github.com/openndx/openndx/internal/ce/middleware"
+	"github.com/openndx/openndx/internal/ce/models"
+	"github.com/openndx/openndx/internal/ce/services"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/driver/sqlite"

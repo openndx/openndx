@@ -7,10 +7,10 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/openndx/openndx-core/internal/pb/caller"
-	"github.com/openndx/openndx-core/internal/pb/kernel"
-	"github.com/openndx/openndx-core/internal/pb/middleware"
-	"github.com/openndx/openndx-core/internal/utils"
+	"github.com/openndx/openndx/internal/pb/caller"
+	"github.com/openndx/openndx/internal/pb/kernel"
+	"github.com/openndx/openndx/internal/pb/middleware"
+	"github.com/openndx/openndx/internal/utils"
 )
 
 // Handler handles the application and application submission HTTP API

@@ -11,9 +11,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/openndx/openndx-core/internal/authn"
-	"github.com/openndx/openndx-core/internal/authn/authntest"
-	"github.com/openndx/openndx-core/internal/pb/caller"
+	"github.com/openndx/openndx/internal/authn"
+	"github.com/openndx/openndx/internal/authn/authntest"
+	"github.com/openndx/openndx/internal/pb/caller"
 )
 
 // TestUser is an authenticated caller with the scopes its token was granted

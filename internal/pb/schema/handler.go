@@ -9,11 +9,11 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/openndx/openndx-core/internal/pb/caller"
-	"github.com/openndx/openndx-core/internal/pb/kernel"
-	"github.com/openndx/openndx-core/internal/pb/middleware"
-	"github.com/openndx/openndx-core/internal/pb/policy"
-	"github.com/openndx/openndx-core/internal/utils"
+	"github.com/openndx/openndx/internal/pb/caller"
+	"github.com/openndx/openndx/internal/pb/kernel"
+	"github.com/openndx/openndx/internal/pb/middleware"
+	"github.com/openndx/openndx/internal/pb/policy"
+	"github.com/openndx/openndx/internal/utils"
 )
 
 // Handler handles the schema, schema submission and schema field policy HTTP API

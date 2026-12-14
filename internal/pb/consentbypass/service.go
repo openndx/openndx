@@ -17,8 +17,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/openndx/openndx-core/internal/pb/application"
-	"github.com/openndx/openndx-core/internal/pb/policy"
+	"github.com/openndx/openndx/internal/pb/application"
+	"github.com/openndx/openndx/internal/pb/policy"
 	"gorm.io/gorm"
 )
 

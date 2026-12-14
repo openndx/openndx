@@ -6,8 +6,8 @@
 package schema
 
 import (
-	"github.com/openndx/openndx-core/internal/pb/kernel"
-	"github.com/openndx/openndx-core/internal/pb/member"
+	"github.com/openndx/openndx/internal/pb/kernel"
+	"github.com/openndx/openndx/internal/pb/member"
 )
 
 // Schema represents the provider_schemas table

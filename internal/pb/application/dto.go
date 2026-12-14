@@ -3,7 +3,7 @@
 
 package application
 
-import "github.com/openndx/openndx-core/internal/pb/policy"
+import "github.com/openndx/openndx/internal/pb/policy"
 
 // Request/Response DTOs for V1 API endpoints
 

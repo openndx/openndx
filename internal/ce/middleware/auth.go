@@ -8,9 +8,9 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/openndx/openndx-core/internal/authn"
-	"github.com/openndx/openndx-core/internal/ce/models"
-	"github.com/openndx/openndx-core/internal/ce/utils"
+	"github.com/openndx/openndx/internal/authn"
+	"github.com/openndx/openndx/internal/ce/models"
+	"github.com/openndx/openndx/internal/ce/utils"
 )
 
 // contextKey is a custom type for context keys used with context.WithValue.

@@ -7,11 +7,11 @@ import (
 	"context"
 	"testing"
 
-	"github.com/openndx/openndx-core/internal/oe/consent"
-	"github.com/openndx/openndx-core/internal/oe/federator/schema"
-	"github.com/openndx/openndx-core/internal/oe/pkg/graphql"
-	"github.com/openndx/openndx-core/internal/oe/policy"
-	"github.com/openndx/openndx-core/internal/oe/provider"
+	"github.com/openndx/openndx/internal/oe/consent"
+	"github.com/openndx/openndx/internal/oe/federator/schema"
+	"github.com/openndx/openndx/internal/oe/pkg/graphql"
+	"github.com/openndx/openndx/internal/oe/policy"
+	"github.com/openndx/openndx/internal/oe/provider"
 	"github.com/stretchr/testify/require"
 )
 

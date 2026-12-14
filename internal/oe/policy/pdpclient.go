@@ -12,7 +12,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/openndx/openndx-core/internal/monitoring"
+	"github.com/openndx/openndx/internal/monitoring"
 )
 
 // PdpClient represents a client to interact with the Policy Decision Point service

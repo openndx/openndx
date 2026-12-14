@@ -8,7 +8,7 @@ package idptest
 import (
 	"context"
 
-	"github.com/openndx/openndx-core/internal/pb/idp"
+	"github.com/openndx/openndx/internal/pb/idp"
 )
 
 // Mock is a fake identity provider for testing. Each method calls the matching

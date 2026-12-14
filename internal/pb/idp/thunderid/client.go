@@ -20,7 +20,7 @@ import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/clientcredentials"
 
-	"github.com/openndx/openndx-core/internal/pb/idp"
+	"github.com/openndx/openndx/internal/pb/idp"
 )
 
 const (

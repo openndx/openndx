@@ -5,7 +5,7 @@
 // organizations, their link to the IdP, and the member API.
 package member
 
-import "github.com/openndx/openndx-core/internal/pb/kernel"
+import "github.com/openndx/openndx/internal/pb/kernel"
 
 // Member represents a member organization. Its users live in the IdP, under
 // the ThunderID organization unit identified by OuID. Email and PhoneNumber

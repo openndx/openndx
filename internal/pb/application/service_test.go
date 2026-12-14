@@ -12,11 +12,11 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/openndx/openndx-core/internal/pb/database/dbtest"
-	"github.com/openndx/openndx-core/internal/pb/idp"
-	"github.com/openndx/openndx-core/internal/pb/idp/idptest"
-	"github.com/openndx/openndx-core/internal/pb/kernel"
-	"github.com/openndx/openndx-core/internal/pb/policy"
+	"github.com/openndx/openndx/internal/pb/database/dbtest"
+	"github.com/openndx/openndx/internal/pb/idp"
+	"github.com/openndx/openndx/internal/pb/idp/idptest"
+	"github.com/openndx/openndx/internal/pb/kernel"
+	"github.com/openndx/openndx/internal/pb/policy"
 	"github.com/stretchr/testify/assert"
 	"gorm.io/gorm"
 )

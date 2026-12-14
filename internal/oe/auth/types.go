@@ -6,7 +6,7 @@ package auth
 import (
 	"context"
 
-	"github.com/openndx/openndx-core/internal/authn"
+	"github.com/openndx/openndx/internal/authn"
 )
 
 // ConsumerAssertion identifies the data consumer that sent a query.

@@ -14,7 +14,7 @@ import (
 
 	"github.com/OpenNSW/core/remote"
 	"github.com/OpenNSW/core/shared/validation"
-	"github.com/openndx/openndx-core/internal/oe/pkg/graphql"
+	"github.com/openndx/openndx/internal/oe/pkg/graphql"
 )
 
 // DefaultTimeout bounds a provider call when Config.Timeout is unset.

@@ -5,7 +5,7 @@ JWT-based authentication. Validates tokens against a JWKS endpoint, extracts ide
 ## Configuration
 
 ```go
-import "github.com/openndx/openndx-core/internal/authn"
+import "github.com/openndx/openndx/internal/authn"
 
 manager, err := authn.NewManager(authn.Config{
     JWKSURL:  "https://idp.example.com/.well-known/jwks.json",

@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/openndx/openndx-core/internal/pb/policy"
+	"github.com/openndx/openndx/internal/pb/policy"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

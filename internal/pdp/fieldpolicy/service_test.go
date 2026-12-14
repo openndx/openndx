@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/openndx/openndx-core/internal/pdp/decision"
-	"github.com/openndx/openndx-core/internal/pdp/pdptest"
+	"github.com/openndx/openndx/internal/pdp/decision"
+	"github.com/openndx/openndx/internal/pdp/pdptest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"

@@ -15,14 +15,14 @@ import (
 	"time"
 
 	"github.com/OpenNSW/core/cors"
-	"github.com/openndx/openndx-core/internal/authn"
-	"github.com/openndx/openndx-core/internal/ce/handlers"
-	"github.com/openndx/openndx-core/internal/ce/middleware"
-	"github.com/openndx/openndx-core/internal/ce/services"
-	"github.com/openndx/openndx-core/internal/database"
-	"github.com/openndx/openndx-core/internal/logging"
-	"github.com/openndx/openndx-core/internal/monitoring"
-	"github.com/openndx/openndx-core/internal/utils"
+	"github.com/openndx/openndx/internal/authn"
+	"github.com/openndx/openndx/internal/ce/handlers"
+	"github.com/openndx/openndx/internal/ce/middleware"
+	"github.com/openndx/openndx/internal/ce/services"
+	"github.com/openndx/openndx/internal/database"
+	"github.com/openndx/openndx/internal/logging"
+	"github.com/openndx/openndx/internal/monitoring"
+	"github.com/openndx/openndx/internal/utils"
 )
 
 // Build information - set during build

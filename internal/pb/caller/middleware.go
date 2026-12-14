@@ -8,7 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/openndx/openndx-core/internal/utils"
+	"github.com/openndx/openndx/internal/utils"
 )
 
 // MemberLookup returns the ID of the member linked to an organization unit,

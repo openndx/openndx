@@ -10,8 +10,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/openndx/openndx-core/internal/pb/caller"
-	"github.com/openndx/openndx-core/internal/pb/caller/callertest"
+	"github.com/openndx/openndx/internal/pb/caller"
+	"github.com/openndx/openndx/internal/pb/caller/callertest"
 	"github.com/stretchr/testify/assert"
 )
 

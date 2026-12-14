@@ -6,8 +6,8 @@ package application
 import (
 	"testing"
 
-	"github.com/openndx/openndx-core/internal/pb/idp/idptest"
-	"github.com/openndx/openndx-core/internal/pb/policy"
+	"github.com/openndx/openndx/internal/pb/idp/idptest"
+	"github.com/openndx/openndx/internal/pb/policy"
 	"github.com/stretchr/testify/assert"
 )
 

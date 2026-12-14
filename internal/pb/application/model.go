@@ -7,8 +7,8 @@
 package application
 
 import (
-	"github.com/openndx/openndx-core/internal/pb/kernel"
-	"github.com/openndx/openndx-core/internal/pb/member"
+	"github.com/openndx/openndx/internal/pb/kernel"
+	"github.com/openndx/openndx/internal/pb/member"
 )
 
 // IDP Application Constants

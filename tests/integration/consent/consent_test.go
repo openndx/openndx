@@ -12,7 +12,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/openndx/openndx-core/tests/integration/testutils"
+	"github.com/openndx/openndx/tests/integration/testutils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -7,8 +7,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/openndx/openndx-core/internal/authn"
-	"github.com/openndx/openndx-core/internal/authn/authntest"
+	"github.com/openndx/openndx/internal/authn"
+	"github.com/openndx/openndx/internal/authn/authntest"
 	"github.com/stretchr/testify/assert"
 )
 

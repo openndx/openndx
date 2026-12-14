@@ -14,12 +14,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/openndx/openndx-core/internal/database"
-	"github.com/openndx/openndx-core/internal/logging"
-	"github.com/openndx/openndx-core/internal/pdp/decision"
-	"github.com/openndx/openndx-core/internal/pdp/fieldpolicy"
-	"github.com/openndx/openndx-core/internal/pdp/grant"
-	"github.com/openndx/openndx-core/internal/utils"
+	"github.com/openndx/openndx/internal/database"
+	"github.com/openndx/openndx/internal/logging"
+	"github.com/openndx/openndx/internal/pdp/decision"
+	"github.com/openndx/openndx/internal/pdp/fieldpolicy"
+	"github.com/openndx/openndx/internal/pdp/grant"
+	"github.com/openndx/openndx/internal/utils"
 )
 
 // Build information - set during build

@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/OpenNSW/core/cors"
-	"github.com/openndx/openndx-core/internal/authn"
-	"github.com/openndx/openndx-core/internal/logging"
+	"github.com/openndx/openndx/internal/authn"
+	"github.com/openndx/openndx/internal/logging"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

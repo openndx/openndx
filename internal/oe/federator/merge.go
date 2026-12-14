@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/openndx/openndx-core/internal/oe/federator/operation"
-	"github.com/openndx/openndx-core/internal/oe/internals/errors"
-	"github.com/openndx/openndx-core/internal/oe/pkg/graphql"
+	"github.com/openndx/openndx/internal/oe/federator/operation"
+	"github.com/openndx/openndx/internal/oe/internals/errors"
+	"github.com/openndx/openndx/internal/oe/pkg/graphql"
 )
 
 // merge builds the consumer response for op from the results of p's fetches.

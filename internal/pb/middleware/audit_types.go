@@ -3,7 +3,7 @@
 
 package middleware
 
-import "github.com/openndx/openndx-core/internal/audit"
+import "github.com/openndx/openndx/internal/audit"
 
 // AuditStatus represents the status of audit events
 type AuditStatus string

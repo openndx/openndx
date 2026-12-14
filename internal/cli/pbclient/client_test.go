@@ -10,10 +10,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/openndx/openndx-core/internal/pb/application"
-	"github.com/openndx/openndx-core/internal/pb/member"
-	"github.com/openndx/openndx-core/internal/pb/policy"
-	"github.com/openndx/openndx-core/internal/pb/schema"
+	"github.com/openndx/openndx/internal/pb/application"
+	"github.com/openndx/openndx/internal/pb/member"
+	"github.com/openndx/openndx/internal/pb/policy"
+	"github.com/openndx/openndx/internal/pb/schema"
 	"github.com/stretchr/testify/assert"
 )
 

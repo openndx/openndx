@@ -17,7 +17,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	pbcaller "github.com/openndx/openndx-core/internal/pb/caller"
+	pbcaller "github.com/openndx/openndx/internal/pb/caller"
 )
 
 // DefaultName is the profile ondx falls back to when no config file exists

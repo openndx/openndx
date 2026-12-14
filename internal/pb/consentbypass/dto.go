@@ -3,7 +3,7 @@
 
 package consentbypass
 
-import "github.com/openndx/openndx-core/internal/pb/policy"
+import "github.com/openndx/openndx/internal/pb/policy"
 
 // GrantRequest grants an application consent bypass for fields: the
 // application reads them without the owner's consent.

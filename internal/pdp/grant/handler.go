@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/openndx/openndx-core/internal/utils"
+	"github.com/openndx/openndx/internal/utils"
 )
 
 // Handler handles the access grant HTTP API

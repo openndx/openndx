@@ -10,10 +10,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/openndx/openndx-core/internal/pb/kernel"
-	"github.com/openndx/openndx-core/internal/pb/middleware"
-	"github.com/openndx/openndx-core/internal/pb/policy"
-	"github.com/openndx/openndx-core/internal/utils"
+	"github.com/openndx/openndx/internal/pb/kernel"
+	"github.com/openndx/openndx/internal/pb/middleware"
+	"github.com/openndx/openndx/internal/pb/policy"
+	"github.com/openndx/openndx/internal/utils"
 	"gorm.io/gorm"
 )
 

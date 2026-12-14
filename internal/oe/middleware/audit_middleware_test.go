@@ -9,11 +9,11 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/openndx/openndx-core/internal/audit"
-	"github.com/openndx/openndx-core/internal/oe/consent"
-	"github.com/openndx/openndx-core/internal/oe/federator"
-	"github.com/openndx/openndx-core/internal/oe/pkg/graphql"
-	"github.com/openndx/openndx-core/internal/oe/policy"
+	"github.com/openndx/openndx/internal/audit"
+	"github.com/openndx/openndx/internal/oe/consent"
+	"github.com/openndx/openndx/internal/oe/federator"
+	"github.com/openndx/openndx/internal/oe/pkg/graphql"
+	"github.com/openndx/openndx/internal/oe/policy"
 )
 
 // onlyRecord returns the single record sink received.

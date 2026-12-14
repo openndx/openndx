@@ -1,4 +1,4 @@
-module github.com/openndx/openndx-core/tests/integration
+module github.com/openndx/openndx/tests/integration
 
 go 1.27.4
 

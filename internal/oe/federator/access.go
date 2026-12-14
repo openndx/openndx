@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/openndx/openndx-core/internal/oe/consent"
-	"github.com/openndx/openndx-core/internal/oe/federator/operation"
-	"github.com/openndx/openndx-core/internal/oe/internals/errors"
-	"github.com/openndx/openndx-core/internal/oe/pkg/graphql"
-	"github.com/openndx/openndx-core/internal/oe/policy"
+	"github.com/openndx/openndx/internal/oe/consent"
+	"github.com/openndx/openndx/internal/oe/federator/operation"
+	"github.com/openndx/openndx/internal/oe/internals/errors"
+	"github.com/openndx/openndx/internal/oe/pkg/graphql"
+	"github.com/openndx/openndx/internal/oe/policy"
 )
 
 // authorizeAccess decides whether appID may read fields of op. It asks the PDP,
