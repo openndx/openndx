@@ -24,6 +24,12 @@ const latest = released[0];
 const root = rootVersion();
 const home = homeSections(readIndex(root).sections, urlsOf(root));
 
+// Mermaid diagrams use the draw.io diagrams' fonts, so both kinds look alike.
+// Mermaid sizes each box by measuring its label before it renders, and a font
+// installed on the reader's machine is there to measure; the site's web font
+// may still be loading.
+const DIAGRAM_FONT = 'Inter, Helvetica, Arial, sans-serif';
+
 const config: Config = {
   title: 'OpenNDX',
   tagline:
@@ -185,7 +191,42 @@ const config: Config = {
       darkTheme: prismThemes.dracula,
       additionalLanguages: ['bash', 'powershell', 'nginx'],
     },
-    mermaid: {theme: {light: 'neutral', dark: 'dark'}},
+    mermaid: {
+      theme: {light: 'neutral', dark: 'dark'},
+      options: {
+        fontFamily: DIAGRAM_FONT,
+        // Mid-slate borders and lines read on light and dark backgrounds
+        // alike, and match the borders of the draw.io diagrams' grey boxes.
+        themeVariables: {
+          fontSize: '14px',
+          primaryBorderColor: '#64748b',
+          nodeBorder: '#64748b',
+          lineColor: '#64748b',
+          actorBorder: '#64748b',
+          signalColor: '#64748b',
+        },
+        flowchart: {nodeSpacing: 40, rankSpacing: 48, padding: 12},
+        // Sequence diagrams have font settings of their own. Wrapping long
+        // messages and drawing each participant once keep them narrow enough
+        // to read without being scaled down.
+        sequence: {
+          actorFontFamily: DIAGRAM_FONT,
+          messageFontFamily: DIAGRAM_FONT,
+          noteFontFamily: DIAGRAM_FONT,
+          actorFontSize: 14,
+          messageFontSize: 14,
+          noteFontSize: 13,
+          actorMargin: 32,
+          width: 120,
+          height: 44,
+          boxMargin: 8,
+          noteMargin: 10,
+          messageMargin: 32,
+          mirrorActors: false,
+          wrap: true,
+        },
+      },
+    },
   } satisfies Preset.ThemeConfig,
 };
 
