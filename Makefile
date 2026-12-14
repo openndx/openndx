@@ -64,7 +64,7 @@ VALE_IMAGE := jdkato/vale:v3.24.0
 MD_FILES = $(shell git ls-files "*.md" ":!portals/apps/admin" ":!portals/apps/member")
 
 .DEFAULT_GOAL := help
-.PHONY: help setup build test test-integration fmt lint license license-check check mdlint mdlint-fix linkcheck prose docs-check docs-site docs-site-serve docs-site-test deps up down clean
+.PHONY: help setup build test test-integration fmt lint license license-check check mdlint mdlint-fix linkcheck prose diagrams diagrams-check docs-check docs-site docs-site-serve docs-site-test deps up down clean
 
 help: ## List the targets
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z-]+:.*## / { printf "  %-17s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -118,7 +118,15 @@ linkcheck: ## Check the links and #anchors in the Markdown files with lychee (ne
 prose: ## Check spelling and term casing in the Markdown files with Vale (needs Docker)
 	docker run --rm -v "$(CURDIR):/docs" -w /docs $(VALE_IMAGE) $(MD_FILES)
 
-docs-check: mdlint linkcheck prose ## Run the docs checks: mdlint, linkcheck, prose
+# scripts/diagrams.sh exports each draw.io diagram (.drawio) to the .svg next
+# to it, and checks that each .svg is up to date.
+diagrams: ## Export each draw.io diagram whose .svg is out of date (needs the draw.io desktop app)
+	bash scripts/diagrams.sh export
+
+diagrams-check: ## List the diagrams whose .svg is out of date, and fail if any, as CI does
+	bash scripts/diagrams.sh check
+
+docs-check: mdlint linkcheck prose diagrams-check ## Run the docs checks: mdlint, linkcheck, prose, diagrams-check
 
 docs-site: ## Build the documentation site into website/build (versions come from the release tags)
 	cd website && pnpm install --frozen-lockfile && pnpm build

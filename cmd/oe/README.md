@@ -4,7 +4,7 @@ The data-exchange gateway. A data consumer sends one GraphQL query; the OE check
 
 ## Overview
 
-![The Orchestration Engine's neighbours: the consumer gets a token from ThunderID and posts its query to the OE, which verifies it with ThunderID's cached signing keys, reads schema.graphql at startup, asks the Policy Decision Point and then the Consent Engine, fans out sub-queries to the data providers, and sends audit records to an OpenTelemetry backend.](context.drawio.svg)
+![The Orchestration Engine's neighbours: the consumer gets a token from ThunderID and posts its query to the OE, which verifies it with ThunderID's cached signing keys, reads schema.graphql at startup, asks the Policy Decision Point and then the Consent Engine, fans out sub-queries to the data providers, and sends audit records to an OpenTelemetry backend.](context.svg)
 
 The OE splits a consumer query into one sub-query per provider using `@sourceInfo` directives in its GraphQL schema, so consumers never see which provider holds which field. It reads that schema from a file at startup and keeps no database. The only callers are data consumers (machine clients).
 
@@ -63,7 +63,7 @@ Every key with its default, and the error codes: [CONFIGURATION.md](CONFIGURATIO
 
 ## How it works
 
-![The request sequence: the consumer posts its query; the OE validates the token and query, normalizes it and plans one sub-query per provider; it asks the PDP whether the application is authorized and whether consent is needed; when consent is required it creates a consent with the Consent Engine; it sends the sub-queries to the providers in parallel and returns the merged response.](request-flow.drawio.svg)
+![The request sequence: the consumer posts its query; the OE validates the token and query, normalizes it and plans one sub-query per provider; it asks the PDP whether the application is authorized and whether consent is needed; when consent is required it creates a consent with the Consent Engine; it sends the sub-queries to the providers in parallel and returns the merged response.](request-flow.svg)
 
 - The consumer's identity is the token's `client_id`. It is sent to the PDP as `applicationId`.
 - Each selected leaf field's `providerField` and `schemaId` become the `(schemaId, fieldName)` the PDP looks up, so every field must have a field policy registered. Fields skipped with `@skip`/`@include` aren't sent.
