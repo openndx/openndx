@@ -28,18 +28,7 @@ OpenNDX is in initial development, before version 1.0, so a release can include 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Consumer[Data consumer app] -->|GraphQL| OE[Orchestration Engine]
-    OE -->|access decision| PDP[Policy Decision Point]
-    OE -->|consent| CE[Consent Engine]
-    OE -->|sub-queries| PR[Data providers]
-    Citizen --> CP[Consent Portal]
-    CP --> CE
-    Operator[Operators and member staff] --> CLI[ondx CLI]
-    CLI --> PB[Portal Backend]
-    PB -->|field policies, access grants| PDP
-```
+![A data consumer app sends one GraphQL query to the Orchestration Engine, which asks the Policy Decision Point for an access decision, then the Consent Engine for consent when required, and sends sub-queries to the data providers. Citizens decide in the Consent Portal, and operators manage OpenNDX with the ondx CLI and the Portal Backend.](docs/overview.drawio.svg)
 
 | Component                   | Role                                                        | Docs                                                   |
 | --------------------------- | ----------------------------------------------------------- | ------------------------------------------------------ |

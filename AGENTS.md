@@ -78,3 +78,4 @@ A consumer sends one GraphQL query to the **Orchestration Engine**. The OE plans
   - Write short sentences in plain words. Keep names, codes and values exact, and use one term per concept.
   - Mark planned features as planned, copy examples from a real run, and start each section with its point.
   - In comments, say why, not what; leave out a comment that only repeats the code.
+  - Draw diagrams in draw.io as `.drawio.svg` next to their doc, with a white background, plain-text labels and a light appearance (`drawio --export --format svg --svg-theme light --embed-diagram`). Use the existing diagrams' colours for each role, give each alt text, keep its facts in the prose, and show only what exists today.

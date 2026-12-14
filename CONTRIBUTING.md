@@ -247,6 +247,7 @@ These rules cover the Markdown docs, the OpenAPI specifications and code comment
 - **Copy examples from a real run**, so that commands, requests and queries work as written.
 - **Start each section with its point**, for the reader the document is for: someone who runs OpenNDX, integrates with it or contributes to it.
 - **In code comments, say why, not what.** Leave out a comment that only repeats the code.
+- **Draw diagrams in draw.io and save them as `.drawio.svg`** next to the doc that shows them. The one file is both the image and its editable source: open it in [diagrams.net](https://app.diagrams.net) or the Draw.io extension for VS Code. Give it a white background and plain-text labels, and keep its appearance light, so dark mode doesn't recolour it; from the command line, export with `drawio --export --format svg --svg-theme light --embed-diagram`. Use the colours the other diagrams use for each role, write alt text that says what it shows, and keep its facts in the prose too, since search doesn't read images. A diagram shows only what exists today.
 
 ### License Headers
 
