@@ -272,7 +272,7 @@ Draw a diagram in Mermaid, in a ```` ```mermaid ```` block. GitHub renders it, a
 Draw a diagram in draw.io only when Mermaid can't lay it out legibly, such as an architecture with many labelled connections:
 
 - Keep its source, a `.drawio` file, in `docs/diagrams/`, and show the `.svg` that `make diagrams` exports next to it. Edit the `.drawio` file in draw.io or its VS Code extension, then run `make diagrams` and commit both files; CI fails when an `.svg` is out of date.
-- Give it a white background, so it looks the same in dark mode, and plain-text labels (Formatted Text off), so the SVG holds real text. Use the colours above, a dashed line for identity or audit traffic, and a legend for both.
+- Give it a white background, so it looks the same in dark mode, and plain-text labels (Formatted Text off), so the SVG holds real text. Use the colours above, a dashed line for identity or audit traffic, and a legend for both. Draw a boundary, such as OpenNDX's, as a tinted area without an outline, so a dashed line always means identity or audit traffic, and give each connection a route of its own, so no two lines run on top of each other.
 - Write alt text that says what it shows, and keep its facts in the prose too, since search doesn't read images.
 
 A diagram shows only what exists today.

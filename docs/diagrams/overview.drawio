@@ -22,7 +22,7 @@
         <mxCell id="n3s" value="and member staff" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#475569;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n3">
           <mxGeometry x="0" y="38" width="180" height="21" as="geometry" />
         </mxCell>
-        <mxCell id="g4" value="OpenNDX" style="rounded=1;arcSize=3;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=none;dashed=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#64748b;fontSize=14;fontStyle=1;verticalAlign=top;align=center;spacingTop=6;" vertex="1" parent="1">
+        <mxCell id="g4" value="OpenNDX" style="rounded=1;arcSize=3;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#f1f5f9;strokeColor=none;fontColor=#475569;fontSize=14;fontStyle=1;verticalAlign=top;align=center;spacingTop=6;" vertex="1" parent="1">
           <mxGeometry x="230" y="40" width="530" height="699" as="geometry" />
         </mxCell>
         <mxCell id="n5" value="Orchestration Engine" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#0f172a;strokeColor=#64748b;strokeWidth=2;fontColor=#ffffff;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
