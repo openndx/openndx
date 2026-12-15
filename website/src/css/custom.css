@@ -38,6 +38,8 @@
   --ifm-font-family-base: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --ifm-heading-font-family: 'Space Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ifm-heading-font-weight: 700;
+  /* Infima leaves it transparent in light mode, and colours here use it. */
+  --ifm-background-color: #ffffff;
   --ifm-heading-color: #0f172a;
   --ifm-color-content: #334155;
   --ifm-color-content-secondary: #475569;

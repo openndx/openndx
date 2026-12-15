@@ -39,6 +39,13 @@
   gap: 0.75rem;
 }
 
+/* On navy, the main button turns light on hover, so it keeps its shape. */
+.hero :global(.button--primary:not(.button--outline)):hover {
+  --ifm-button-background-color: #f8fafc;
+  --ifm-button-border-color: #f8fafc;
+  --ifm-button-color: #0f172a;
+}
+
 /* The second button: an outline that reads on navy (3.7:1). */
 .ghost {
   --ifm-button-background-color: transparent;
