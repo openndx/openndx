@@ -4,7 +4,7 @@ How OpenNDX's components fit together, what they depend on and which standards t
 
 ## Components
 
-![The OpenNDX components, ThunderID (Embedded IdP) among them, and the services they depend on. The Orchestration Engine takes a consumer's GraphQL query, checks the Policy Decision Point and then the Consent Engine, and fans out sub-queries to the data providers. Citizens decide in the Consent Portal. Operators use the ondx CLI and the Portal Backend, which keeps the PDP's policies and grants and ThunderID's clients in step. ThunderID (Embedded IdP) issues every token. OpenNDX depends on PostgreSQL, which holds the PDP, Consent Engine and Portal Backend databases, and on an OpenTelemetry backend, to which the OE and Portal Backend send audit records.](diagrams/architecture.svg)
+![The OpenNDX components, ThunderID (Embedded IdP) among them, and the services they use. The Orchestration Engine takes a consumer's GraphQL query, checks the Policy Decision Point and then the Consent Engine, and fans out sub-queries to the data providers. Citizens decide in the Consent Portal. Operators use the ondx CLI and the Portal Backend, which keeps the PDP's policies and grants and ThunderID's clients in step. ThunderID (Embedded IdP) issues every token. PostgreSQL holds the PDP, Consent Engine and Portal Backend databases, and the OE and Portal Backend send audit records to an OpenTelemetry backend when one is configured.](diagrams/architecture.svg)
 
 The Policy Decision Point, Consent Engine and Portal Backend each keep their own PostgreSQL database; the Orchestration Engine has none.
 

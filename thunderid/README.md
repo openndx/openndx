@@ -1,6 +1,6 @@
 # ThunderID configuration
 
-[ThunderID](https://github.com/thunder-id/thunderid) is the identity provider OpenNDX embeds, so every deployment runs it. It issues the tokens that the Orchestration Engine, the Consent Engine and Portal Backend check, and Portal Backend creates each application's OAuth2 client through its management API, so no other OIDC provider can take its place. [compose.yml](../compose.yml) runs ThunderID 1.1.1 with the files in this folder, and the [Helm chart](../deploy/helm/openndx/README.md#embedded-identity-provider-thunderid) loads the same bootstrap files.
+[ThunderID](https://github.com/thunder-id/thunderid) is the identity provider OpenNDX embeds, so every deployment runs it. It issues the tokens that the Orchestration Engine, the Consent Engine and Portal Backend check, and Portal Backend creates applications' OAuth2 clients through its management API, unless a request supplies an existing client's IDs, so no other OIDC provider can take its place. [compose.yml](../compose.yml) runs ThunderID with the files in this folder. On Kubernetes, the procedure in the [Helm README](../deploy/helm/openndx/README.md#embedded-identity-provider-thunderid) loads the same files into ThunderID's own chart.
 
 ## Files
 

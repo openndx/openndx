@@ -25,7 +25,7 @@
         <mxCell id="n4" value="OpenTelemetry backend" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=2;fontColor=#1e293b;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="10" y="200" width="210" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="n4s" value="audit records, OTLP" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#475569;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n4">
+        <mxCell id="n4s" value="optional: audit records, OTLP" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#475569;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n4">
           <mxGeometry x="0" y="38" width="210" height="21" as="geometry" />
         </mxCell>
         <mxCell id="n5" value="schema.graphql" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontColor=#1e3a8a;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;shape=note;size=14;" vertex="1" parent="1">
