@@ -167,7 +167,9 @@ const config: Config = {
       title: 'OpenNDX',
       items: [
         {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
-        {type: 'docSidebar', sidebarId: 'apis', position: 'left', label: 'APIs'},
+        // A version whose docs have no API pages has no apis sidebar, so the
+        // tab shows only where a version it can link to has one.
+        {type: 'custom-optionalDocSidebar', sidebarId: 'apis', position: 'left', label: 'APIs'},
         ...(latest ? [{type: 'docsVersionDropdown', position: 'right'} as const] : []),
         {href: REPOSITORY_URL, label: 'GitHub', position: 'right'},
       ],
