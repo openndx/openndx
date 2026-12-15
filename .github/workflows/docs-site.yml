@@ -6,10 +6,10 @@
 #
 # A push to main deploys only if it changes a file main's docs show, or the
 # site itself; `pnpm shown-files` in website/ lists the files the docs show.
-# release.yml dispatches it once a release is published, which adds or updates
-# that release line's docs: a release created with GITHUB_TOKEN triggers no
-# workflow, and a dispatch is the exception. A dispatch, from release.yml or by
-# hand on main, always deploys.
+# release.yml dispatches it once a release other than a pre-release is
+# published, which adds or updates that release line's docs: a release created
+# with GITHUB_TOKEN triggers no workflow, and a dispatch is the exception. A
+# dispatch, from release.yml or by hand on main, always deploys.
 name: Docs Site
 
 on:
@@ -19,13 +19,15 @@ on:
 
 permissions: {}
 
-# One run at a time. A newer run waits for the one in progress, rather than
-# cancelling it, and replaces a run that is still waiting. Nothing is lost
-# that way: a push's check compares with the last successful run, and every
-# deploy rebuilds the whole site.
+# One run at a time, in the order they arrive. With queue: max, a newer run
+# waits behind the others, up to 100, rather than replacing the one already
+# waiting: a push's check sees only changed files, so it can't stand in for a
+# release's dispatch, which adds the release's docs. actionlint 1.7.12 doesn't
+# know queue yet and reports it.
 concurrency:
   group: pages
   cancel-in-progress: false
+  queue: max
 
 jobs:
   changes:
@@ -70,16 +72,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # The last successful run, not the previous push: a run that failed,
-          # or that a newer run replaced while it waited, deployed nothing.
+          # The last successful run, not the previous push: a run that failed
+          # deployed nothing.
           BASE=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow docs-site.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "No earlier successful run to compare with, so the site is deployed."
             echo "deploy=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # --no-renames lists both paths of a rename.
-          CHANGED=$(git diff --no-renames --name-only "$BASE" HEAD)
+          # --no-renames lists both paths of a rename. -z prints each path as
+          # it is, as shown-files does, where Git would otherwise quote a name
+          # with a non-ASCII character, a quote or a backslash.
+          CHANGED=$(git diff -z --no-renames --name-only "$BASE" HEAD | tr '\0' '\n')
           # The site itself: its code, its Makefile target and this workflow.
           SITE='^(website/|Makefile$|\.github/workflows/docs-site\.yml$)'
           if grep -qE "$SITE" <<< "$CHANGED" || grep -qxF -f "$RUNNER_TEMP/shown-files" <<< "$CHANGED"; then
