@@ -61,6 +61,7 @@
 (?i)subgraph
 (?i)timestamptz
 (?i)Trivy
+(?i)typechecks?
 (?i)uncomment
 (?i)unstaged
 (?i)untrusted
