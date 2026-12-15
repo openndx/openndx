@@ -4,20 +4,17 @@
 # Builds the documentation site from the repository's Markdown (website/) and
 # deploys it to GitHub Pages, at https://openndx.github.io/openndx/.
 #
-# It runs on every push to main that changes a Markdown file or the site, which
-# updates main's docs. release.yml dispatches it once a release is published,
-# which adds or updates that release line's docs: a release created with
-# GITHUB_TOKEN triggers no workflow, and a dispatch is the exception. A manual
-# run on main redeploys.
+# It runs on every push to main, which updates main's docs. The pages also show
+# files that aren't Markdown, such as the diagrams' SVGs, so a list of paths to
+# watch would miss changes. release.yml dispatches it once a release is
+# published, which adds or updates that release line's docs: a release created
+# with GITHUB_TOKEN triggers no workflow, and a dispatch is the exception. A
+# manual run on main redeploys.
 name: Docs Site
 
 on:
   push:
     branches: [main]
-    paths:
-      - "**/*.md"
-      - "website/**"
-      - ".github/workflows/docs-site.yml"
   workflow_dispatch:
 
 permissions: {}
