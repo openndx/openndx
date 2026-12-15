@@ -63,8 +63,18 @@
   outline-offset: 2px;
 }
 
-/* Infima styles a page's tables; this one lays out buttons instead. */
+/*
+ * Infima styles a page's tables. This one lays out buttons instead, so it
+ * turns Infima's borders, stripes, header background and cell padding off
+ * through the variables Infima's table rules read.
+ */
 .matrix {
+  --ifm-table-background: transparent;
+  --ifm-table-stripe-background: transparent;
+  --ifm-table-head-background: transparent;
+  --ifm-table-border-width: 0;
+  --ifm-table-border-color: transparent;
+  --ifm-table-cell-padding: 0;
   display: table;
   width: 100%;
   margin-bottom: 1rem;
@@ -72,19 +82,8 @@
   border-spacing: 0.5rem;
 }
 
-.matrix thead,
-.matrix tbody,
-.matrix tr,
-.matrix tr:nth-child(2n) {
-  border: 0;
-  background: none;
-}
-
 .matrix th,
 .matrix td {
-  padding: 0;
-  border: 0;
-  background: none;
   vertical-align: middle;
 }
 
