@@ -60,12 +60,12 @@ export default function FieldAccessExplorer({data}: {data: string}): ReactNode {
                   <td key={String(requiresConsent)}>
                     <button
                       type="button"
-                      className={styles[TONE_OF[cell?.outcome ?? 'deny']]}
+                      className={styles[TONE_OF[cell.outcome]]}
                       aria-pressed={index === picked}
-                      aria-label={`${POLICIES[index].label}: ${cell?.outcome ?? 'no decision'}`}
+                      aria-label={`${POLICIES[index].label}: ${cell.outcome}`}
                       onClick={() => setPicked(index)}>
                       <span className={styles.policy}>{POLICIES[index].label}</span>
-                      <code>{cell?.outcome}</code>
+                      <code>{cell.outcome}</code>
                     </button>
                   </td>
                 );
@@ -88,7 +88,7 @@ export default function FieldAccessExplorer({data}: {data: string}): ReactNode {
         </ul>
       </div>
       <div className={styles.result} aria-live="polite">
-        {decision && <Result row={decision} policy={policy.label} grant={grantLabel} />}
+        <Result row={decision} policy={policy.label} grant={grantLabel} />
       </div>
     </div>
   );

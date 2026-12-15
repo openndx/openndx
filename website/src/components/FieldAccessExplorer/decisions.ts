@@ -5,8 +5,10 @@
 
 // The field access explorer's data: the decisions the Policy Decision Point's
 // TestDecide writes to internal/pdp/decision/testdata/decide.golden.json, and
-// what the Orchestration Engine does with each outcome. The explorer shows the
-// PDP's own results, so it can't drift from the rules.
+// what the Orchestration Engine does with each outcome. The decisions are the
+// PDP's own, so they can't drift from its rules. What the Orchestration Engine
+// does is written here, in resultOf, and the tests check the codes and fields
+// it names against the Orchestration Engine's CONFIGURATION.md.
 
 export type GrantState = 'none' | 'plain' | 'plain_expired' | 'plain_at_expiry' | 'bypass' | 'bypass_expired';
 export type Outcome = 'allow' | 'deny' | 'expired' | 'consent_required';
@@ -70,7 +72,19 @@ export function outcomesOf(tone: Tone): Outcome[] {
   return (Object.keys(TONE_OF) as Outcome[]).filter((outcome) => TONE_OF[outcome] === tone);
 }
 
-/** The rows of the golden file. A row with an outcome the explorer doesn't know fails the build. */
+/** The decisions for a field with this policy, requested by an application with this grant. */
+function decisionsFor(rows: DecisionRow[], requiresAllowlist: boolean, requiresConsent: boolean, grant: GrantState): DecisionRow[] {
+  return rows.filter(
+    (row) => row.application && row.requiresAllowlist === requiresAllowlist && row.requiresConsent === requiresConsent && row.grant === grant,
+  );
+}
+
+/**
+ * The rows of a golden file. Each release's page reads its own release's file,
+ * so a file that the explorer can't show in full fails the build: a row with
+ * an outcome it doesn't know, or a policy and grant a reader can pick with no
+ * decision, or more than one.
+ */
 export function parseDecisions(json: string): DecisionRow[] {
   const rows = JSON.parse(json) as DecisionRow[];
   if (!Array.isArray(rows)) {
@@ -81,14 +95,24 @@ export function parseDecisions(json: string): DecisionRow[] {
       throw new Error(`The decision "${row.case}" has the outcome "${row.outcome}", which the field access explorer doesn't describe.`);
     }
   }
+  for (const policy of POLICIES) {
+    for (const {grant, label} of GRANT_CHOICES) {
+      const found = decisionsFor(rows, policy.requiresAllowlist, policy.requiresConsent, grant).length;
+      if (found !== 1) {
+        throw new Error(`The decisions file has ${found || 'no'} decision${found === 1 ? '' : 's'} for ${policy.label} with ${label.toLowerCase()}; the field access explorer needs exactly one.`);
+      }
+    }
+  }
   return rows;
 }
 
 /** The PDP's decision for a field with this policy, requested by an application with this grant. */
-export function decisionFor(rows: DecisionRow[], requiresAllowlist: boolean, requiresConsent: boolean, grant: GrantState): DecisionRow | undefined {
-  return rows.find(
-    (row) => row.application && row.requiresAllowlist === requiresAllowlist && row.requiresConsent === requiresConsent && row.grant === grant,
-  );
+export function decisionFor(rows: DecisionRow[], requiresAllowlist: boolean, requiresConsent: boolean, grant: GrantState): DecisionRow {
+  const [row] = decisionsFor(rows, requiresAllowlist, requiresConsent, grant);
+  if (!row) {
+    throw new Error(`No decision for requiresAllowlist ${requiresAllowlist}, requiresConsent ${requiresConsent} and the grant ${grant}.`);
+  }
+  return row;
 }
 
 /** What the application gets for the field, given the PDP's decision. Codes are in backticks. */

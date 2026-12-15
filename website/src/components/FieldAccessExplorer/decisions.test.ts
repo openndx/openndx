@@ -9,8 +9,25 @@ import path from 'node:path';
 import {describe, it} from 'node:test';
 import {REPO_ROOT} from '../../lib/site.ts';
 import {decisionFor, GRANT_CHOICES, outcomesOf, parseDecisions, POLICIES, resultOf, TONE_OF, TONES} from './decisions.ts';
+import type {DecisionRow} from './decisions.ts';
 
 const rows = parseDecisions(fs.readFileSync(path.join(REPO_ROOT, 'internal/pdp/decision/testdata/decide.golden.json'), 'utf8'));
+
+/** A decisions file with one row for each policy and grant a reader can pick, named after them. */
+function fixture(): DecisionRow[] {
+  return POLICIES.flatMap((policy) =>
+    GRANT_CHOICES.map(({grant}) => ({
+      case: `${policy.label}, ${grant}`,
+      requiresAllowlist: policy.requiresAllowlist,
+      requiresConsent: policy.requiresConsent,
+      grant,
+      application: true,
+      outcome: 'allow' as const,
+      reason: '',
+      obligations: [],
+    })),
+  );
+}
 
 describe('the field access explorer', () => {
   it("covers every policy and grant TestDecide checks, and nothing else", () => {
@@ -26,24 +43,19 @@ describe('the field access explorer', () => {
     assert.equal(rows.filter((row) => row.application).length, POLICIES.length * grants.length);
   });
 
-  it('finds one decision for every choice a reader can make', () => {
-    for (const policy of POLICIES) {
-      for (const {grant} of GRANT_CHOICES) {
-        assert.ok(decisionFor(rows, policy.requiresAllowlist, policy.requiresConsent, grant), `${policy.label}, ${grant}`);
-      }
-    }
+  it('looks up the decision for a policy and a grant', () => {
+    const table = fixture();
+    assert.equal(decisionFor(table, true, false, 'plain_expired').case, 'Allow-list only, plain_expired');
+    assert.equal(decisionFor(table, false, true, 'bypass').case, 'Consent only, bypass');
+    assert.throws(() => decisionFor(table, true, true, 'plain_at_expiry'), /No decision for requiresAllowlist true, requiresConsent true and the grant plain_at_expiry/);
   });
 
-  it("shows the PDP's own decisions", () => {
-    const of = (requiresAllowlist: boolean, requiresConsent: boolean, grant: Parameters<typeof decisionFor>[3]) => {
-      const row = decisionFor(rows, requiresAllowlist, requiresConsent, grant)!;
-      return [row.outcome, row.reason, ...row.obligations].filter(Boolean).join(' ');
-    };
-    assert.equal(of(true, false, 'none'), 'deny not_allowlisted');
-    assert.equal(of(true, false, 'plain_expired'), 'expired grant_expired');
-    assert.equal(of(true, true, 'plain'), 'consent_required');
-    assert.equal(of(false, true, 'bypass'), 'allow consent_bypassed audit.consent_bypassed');
-    assert.equal(of(false, false, 'plain_expired'), 'allow');
+  it('fails the build when a policy and grant a reader can pick has no decision, or more than one', () => {
+    const missing = fixture().filter((row) => row.case !== 'Allow-list only, bypass');
+    assert.throws(() => parseDecisions(JSON.stringify(missing)), /no decisions for Allow-list only with a consent bypass grant; the field access explorer needs exactly one/);
+    const doubled = [...fixture(), fixture()[0]];
+    assert.throws(() => parseDecisions(JSON.stringify(doubled)), /2 decisions for Allow-list and consent with no grant/);
+    assert.equal(parseDecisions(JSON.stringify(fixture())).length, POLICIES.length * GRANT_CHOICES.length);
   });
 
   it("names only the Orchestration Engine's error codes and response fields", () => {
