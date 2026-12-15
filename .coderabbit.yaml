@@ -18,13 +18,16 @@ reviews:
   suggested_labels: false
   suggested_reviewers: false
   auto_review:
-    # The free plan allows a few reviews per developer per hour, and each push
-    # uses one. Review the first two commits; ask for more with
-    # `@coderabbitai review`.
+    # Each reviewed push uses one of the free plan's reviews, which are limited
+    # per developer per hour. Automatic reviews pause after two reviewed pushes:
+    # `@coderabbitai review` asks for one more, and `@coderabbitai resume`
+    # restarts them.
     auto_pause_after_reviewed_commits: 2
   path_filters:
     # Written by `go test ./internal/oe/federator -run TestFederateQueryGolden -update`.
     - "!internal/oe/federator/testdata/golden/**"
+    # Written by `go test ./internal/pdp/decision -run TestDecide -update`.
+    - "!internal/pdp/decision/testdata/decide.golden.json"
   path_instructions:
     - path: "**/*.{go,ts,tsx,sh,sql}"
       instructions: >-
@@ -62,8 +65,10 @@ reviews:
     title:
       requirements: >-
         Conventional Commits, as CONTRIBUTING.md's Branches and Commits section
-        describes: `<type>(<scope>)!: <description>`. A change to one area names it
-        as the scope, a change to the whole repository leaves the scope out, and
+        describes: `<type>(<scope>)!: <description>`. The type is feat, fix,
+        refactor, docs, test, build, chore, ci or style. The scope names the area
+        the change affects, with several areas separated by commas, as in
+        `refactor(pdp,pb)`; a change to the whole repository leaves the scope out.
         `!` marks a breaking change.
     custom_checks:
       - name: Root-cause fix
@@ -94,12 +99,12 @@ reviews:
     markdownlint: { enabled: false }    # Docs CI
     vale: { enabled: false }            # Docs CI
     eslint: { enabled: false }          # the portals' validate workflows
-    biome: { enabled: false }           # ESLint covers the portals' TypeScript
-    oxc: { enabled: false }             # ESLint covers the portals' TypeScript
     trufflehog: { enabled: false }      # security.yml
     gitleaks: { enabled: false }        # security.yml (TruffleHog)
-    trivy: { enabled: false }           # the image scans
     osvScanner: { enabled: false }      # the image scans (Trivy) and Dependabot
+    # Biome stays on, as by default, until CI lints website/ (#940). So does
+    # Trivy, which checks Dockerfiles, the Helm chart and Compose files; CI's
+    # Trivy scans only the built images.
 
 knowledge_base:
   code_guidelines:
