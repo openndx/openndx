@@ -98,4 +98,14 @@ describe('rewriteLinks', () => {
       `definition ${BLOB}/LICENSE`,
     ]);
   });
+
+  it("makes a reference-style image inline from its identifier's first definition", () => {
+    const tree = unified().use(remarkParse).parse('![x][diagram]\n\n[diagram]: first.svg\n[diagram]: second.svg\n') as Root;
+    rewriteLinks(tree, 'cmd/oe/README.md', version);
+    const images: string[] = [];
+    visit(tree, 'image', (image) => {
+      images.push(image.url);
+    });
+    assert.deepEqual(images, ['first.svg']);
+  });
 });

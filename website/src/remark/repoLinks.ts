@@ -12,9 +12,9 @@
 // It runs before Docusaurus's own link handling, which would otherwise copy
 // a linked file into the site as an asset.
 
-import type {Definition, Root} from 'mdast';
+import type {Root} from 'mdast';
 import {visit} from 'unist-util-visit';
-import {resolveLink, suffixOf, unresolvedLink} from '../lib/links.ts';
+import {definitionsOf, resolveLink, suffixOf, unresolvedLink} from '../lib/links.ts';
 import {githubUrl} from '../lib/site.ts';
 import {locateDoc} from '../lib/versions.ts';
 import type {DocsVersion} from '../lib/versions.ts';
@@ -37,10 +37,7 @@ export default function repoLinks() {
  * ![alt][id], is first turned into one.
  */
 export function rewriteLinks(tree: Root, fromPath: string, version: LinkVersion): void {
-  const definitions = new Map<string, Definition>();
-  visit(tree, 'definition', (definition) => {
-    definitions.set(definition.identifier, definition);
-  });
+  const definitions = definitionsOf(tree);
   visit(tree, 'imageReference', (image, index, parent) => {
     const definition = definitions.get(image.identifier);
     if (definition && parent && index !== undefined) {

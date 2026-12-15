@@ -80,6 +80,11 @@ describe('parseDocsIndex', () => {
     ]);
   });
 
+  it("takes a reference-style link's URL from its identifier's first definition", () => {
+    const [link] = parseDocsIndex('- [Walkthrough][walk]\n\n[walk]: ../dev/WALKTHROUGH.md\n[walk]: ../dev/README.md\n').links;
+    assert.equal(link.target, 'dev/WALKTHROUGH.md');
+  });
+
   it('keeps an absolute URL as it is', () => {
     const last = sections[1].entries.at(-1);
     assert.deepEqual(last, {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', query: '', hash: ''}});

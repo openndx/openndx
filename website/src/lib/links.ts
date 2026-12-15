@@ -3,13 +3,15 @@
  * Copyright (c) 2026 Lanka Software Foundation
  */
 
-// Resolves a link written in one of the repository's Markdown files to the
-// file it names, as GitHub does: relative to the file the link is in. The docs
-// index (docsIndex.ts), the link rewriter (../remark/repoLinks.ts) and the
-// image export (pageImages.ts) read every link through it, so they agree on
-// what each link names.
+// Reads the links of the repository's Markdown files: a reference-style link's
+// definition, and the file a link names, resolved as GitHub does, relative to
+// the file the link is in. The docs index (docsIndex.ts), the link rewriter
+// (../remark/repoLinks.ts) and the image export (pageImages.ts) read every link
+// through it, so they agree on what each link names.
 
 import path from 'node:path';
+import type {Definition, Root} from 'mdast';
+import {visit} from 'unist-util-visit';
 
 /**
  * Where a link points:
@@ -30,6 +32,21 @@ export type LinkTarget =
   | {kind: 'rooted'}
   | {kind: 'outside'}
   | {kind: 'malformed'};
+
+/**
+ * The definitions of a Markdown tree, by identifier, for its reference-style
+ * links and images, [text][id] and ![alt][id]. Where an identifier is defined
+ * more than once, the first definition counts, as in CommonMark.
+ */
+export function definitionsOf(tree: Root): Map<string, Definition> {
+  const definitions = new Map<string, Definition>();
+  visit(tree, 'definition', (definition) => {
+    if (!definitions.has(definition.identifier)) {
+      definitions.set(definition.identifier, definition);
+    }
+  });
+  return definitions;
+}
 
 /** Whether a link target is an absolute URL, such as `https://…` or `mailto:…`, or a protocol-relative one. */
 export function isExternal(url: string): boolean {

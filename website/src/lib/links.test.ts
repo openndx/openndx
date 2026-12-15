@@ -5,7 +5,9 @@
 
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {isExternal, resolveLink, suffixOf, unresolvedLink} from './links.ts';
+import remarkParse from 'remark-parse';
+import {unified} from 'unified';
+import {definitionsOf, isExternal, resolveLink, suffixOf, unresolvedLink} from './links.ts';
 
 describe('resolveLink', () => {
   it("resolves a path from the file's folder, keeping the query and the fragment apart", () => {
@@ -72,5 +74,20 @@ describe('isExternal', () => {
     assert.equal(isExternal('../cmd/oe/README.md'), false);
     assert.equal(isExternal('cmd/oe/openapi.yaml'), false);
     assert.equal(isExternal('/cmd/oe/README.md'), false);
+  });
+});
+
+describe('definitionsOf', () => {
+  it("keeps an identifier's first definition, as CommonMark does", () => {
+    const tree = unified().use(remarkParse).parse(`![x][diagram] [y][Spec]
+
+[diagram]: images/first.svg
+[diagram]: images/second.svg
+[spec]: openapi.yaml
+`);
+    const definitions = definitionsOf(tree);
+    assert.equal(definitions.get('diagram')?.url, 'images/first.svg');
+    assert.equal(definitions.get('spec')?.url, 'openapi.yaml');
+    assert.equal(definitions.size, 2);
   });
 });

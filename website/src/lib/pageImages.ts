@@ -11,7 +11,7 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import {unified} from 'unified';
 import {visit} from 'unist-util-visit';
-import {resolveLink} from './links.ts';
+import {definitionsOf, resolveLink} from './links.ts';
 
 /**
  * The repository paths of the images a page at `pagePath` shows from the
@@ -20,16 +20,16 @@ import {resolveLink} from './links.ts';
  */
 export function localImagesOf(markdown: string, pagePath: string): string[] {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(markdown);
-  const definitions = new Map<string, string>();
-  visit(tree, 'definition', (definition) => {
-    definitions.set(definition.identifier, definition.url);
-  });
+  const definitions = definitionsOf(tree);
   const urls: string[] = [];
   visit(tree, (node) => {
     if (node.type === 'image') {
       urls.push(node.url);
-    } else if (node.type === 'imageReference' && definitions.has(node.identifier)) {
-      urls.push(definitions.get(node.identifier)!);
+    } else if (node.type === 'imageReference') {
+      const definition = definitions.get(node.identifier);
+      if (definition) {
+        urls.push(definition.url);
+      }
     }
   });
   const images = urls.flatMap((url) => {

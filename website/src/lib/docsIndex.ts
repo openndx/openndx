@@ -14,7 +14,7 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import {unified} from 'unified';
 import {visit} from 'unist-util-visit';
-import {isExternal, resolveLink, suffixOf, unresolvedLink} from './links.ts';
+import {definitionsOf, isExternal, resolveLink, suffixOf, unresolvedLink} from './links.ts';
 import {INDEX_PATH, OVERVIEW_PATH} from './site.ts';
 
 /** A link in the index. */
@@ -60,17 +60,14 @@ export function parseDocsIndex(markdown: string): DocsIndex {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(markdown);
   // A reference-style link, [text][id], takes its URL from the definition
   // [id]: url, wherever that is in the index.
-  const definitions = new Map<string, string>();
-  visit(tree, 'definition', (definition) => {
-    definitions.set(definition.identifier, definition.url);
-  });
+  const definitions = definitionsOf(tree);
   const linkOf = (node: Nodes): IndexLink | undefined => {
     if (node.type === 'link') {
       return indexLink(node.url, toString(node));
     }
     if (node.type === 'linkReference') {
-      const url = definitions.get(node.identifier);
-      return url === undefined ? undefined : indexLink(url, toString(node));
+      const definition = definitions.get(node.identifier);
+      return definition && indexLink(definition.url, toString(node));
     }
     return undefined;
   };

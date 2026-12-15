@@ -29,4 +29,9 @@ describe('localImagesOf', () => {
 `;
     assert.deepEqual(localImagesOf(markdown, 'docs/README.md'), []);
   });
+
+  it("exports the image of an identifier's first definition, which the page shows", () => {
+    const markdown = '![x][diagram]\n\n[diagram]: images/first.svg\n[diagram]: images/second.svg\n';
+    assert.deepEqual(localImagesOf(markdown, 'docs/ARCHITECTURE.md'), ['docs/images/first.svg']);
+  });
 });
