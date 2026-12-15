@@ -10,7 +10,7 @@
         <mxCell id="n1s" value="GraphQL query, bearer token" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#475569;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n1">
           <mxGeometry x="0" y="38" width="290" height="21" as="geometry" />
         </mxCell>
-        <mxCell id="n2" value="ThunderID" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=2;fontColor=#1e293b;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+        <mxCell id="n2" value="ThunderID (Embedded IdP)" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=2;fontColor=#1e293b;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="600" y="30" width="260" height="70" as="geometry" />
         </mxCell>
         <mxCell id="n2s" value="issues the consumer's token" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#475569;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n2">

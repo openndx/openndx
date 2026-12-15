@@ -67,10 +67,10 @@
         <mxCell id="n11s" value="each serves GraphQL;&#10;an adapter can front&#10;a REST system" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#475569;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n11">
           <mxGeometry x="0" y="38" width="200" height="55" as="geometry" />
         </mxCell>
-        <mxCell id="n12" value="ThunderID" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=2;fontColor=#1e293b;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+        <mxCell id="n12" value="ThunderID (Embedded IdP)" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=2;fontColor=#1e293b;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="245" y="665" width="505" height="86" as="geometry" />
         </mxCell>
-        <mxCell id="n12s" value="the embedded identity provider: it issues tokens to apps, citizens&#10;and operators, and the OE, CE and Portal Backend check them" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#475569;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n12">
+        <mxCell id="n12s" value="issues tokens to apps, citizens and operators; the OE,&#10;Consent Engine and Portal Backend check them against its keys" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#475569;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n12">
           <mxGeometry x="0" y="38" width="505" height="38" as="geometry" />
         </mxCell>
         <mxCell id="g13" value="Services OpenNDX depends on" style="rounded=1;arcSize=3;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=none;dashed=1;strokeColor=#64748b;strokeWidth=1.5;fontColor=#64748b;fontSize=14;fontStyle=1;verticalAlign=top;align=center;spacingTop=6;" vertex="1" parent="1">

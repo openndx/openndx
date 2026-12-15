@@ -28,7 +28,7 @@ OpenNDX is in initial development, before version 1.0, so a release can include 
 
 ## Architecture
 
-![A data consumer app sends one GraphQL query to the Orchestration Engine, which asks the Policy Decision Point for an access decision, then the Consent Engine for consent when required, and sends sub-queries to the data providers. Citizens decide in the Consent Portal, and operators manage OpenNDX with the ondx CLI and the Portal Backend.](docs/diagrams/overview.svg)
+![A data consumer app sends one GraphQL query to the Orchestration Engine, which asks the Policy Decision Point for an access decision, then the Consent Engine for consent when required, and sends sub-queries to the data providers. Citizens decide in the Consent Portal, and operators manage OpenNDX with the ondx CLI and the Portal Backend. ThunderID (Embedded IdP) issues every token: the app gets its token with its client credentials, and the Portal Backend creates application clients in it.](docs/diagrams/overview.svg)
 
 | Component                   | Role                                                        | Docs                                                   |
 | --------------------------- | ----------------------------------------------------------- | ------------------------------------------------------ |
