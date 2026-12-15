@@ -40,7 +40,7 @@ export const STEPS: Step[] = [
   },
   {
     title: 'Policy check',
-    text: "The Policy Decision Point decides each field from its policy and the app's grants. If any field is refused, or its grant has expired, the Orchestration Engine refuses the whole query with `PDP_NOT_ALLOWED`.",
+    text: "The Policy Decision Point decides each field from its policy and the app's grants. If any field is refused, or needs the allow-list and its grant has expired, the Orchestration Engine refuses the whole query with `PDP_NOT_ALLOWED`.",
     nodes: ['oe', 'pdp'],
     paths: ['pdp'],
   },
@@ -58,7 +58,7 @@ export const STEPS: Step[] = [
   },
   {
     title: 'One answer',
-    text: 'It merges the results into one response. If a provider fails, its fields come back null with `PROVIDER_ERROR`, and the others still return. OpenNDX keeps no copy of the data.',
+    text: 'It merges the results into one response. If a provider fails, its fields come back null with `PROVIDER_ERROR`, and the others still return, except where a null in a non-null field makes a parent they share null too. OpenNDX keeps no copy of the data.',
     nodes: ['oe', 'app'],
     paths: ['query'],
     back: true,
