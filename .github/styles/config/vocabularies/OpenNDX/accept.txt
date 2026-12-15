@@ -22,10 +22,12 @@
 (?i)DTOs
 (?i)enum
 (?i)env
+(?i)Farajaland
 (?i)federator
 (?i)gcc
 (?i)gosec
 (?i)gqlparser
+(?i)hardcode
 (?i)idp
 (?i)inlined
 (?i)jsonb
