@@ -13,6 +13,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 import type {Config} from '@docusaurus/types';
 import {themes as prismThemes} from 'prism-react-renderer';
 import {homeSections} from './src/lib/home.ts';
+import {urlOf} from './src/lib/docsIndex.ts';
 import {ORGANIZATION, OVERVIEW_PATH, pagePathOf, PROJECT, REPOSITORY_URL, slugOf} from './src/lib/site.ts';
 import {includedFiles, locateDoc, readIndex, readVersionsMeta, rootVersion, urlsOf} from './src/lib/versions.ts';
 import repoLinks from './src/remark/repoLinks.ts';
@@ -22,7 +23,8 @@ const latest = released[0];
 
 // The home page shows the docs of the version served at the root.
 const root = rootVersion();
-const home = homeSections(readIndex(root).sections, urlsOf(root));
+const rootUrls = urlsOf(root);
+const home = homeSections(readIndex(root).sections, rootUrls);
 
 // Mermaid diagrams use the draw.io diagrams' fonts, so both kinds look alike.
 // Mermaid sizes each box by measuring its label before it renders, and a font
@@ -140,6 +142,7 @@ const config: Config = {
       sections: home,
       start: home[0]?.links[0],
       overview: pagePathOf(root.base, OVERVIEW_PATH),
+      howItWorks: urlOf({label: '', target: 'cmd/oe/README.md', query: '', hash: 'how-it-works'}, rootUrls),
     },
   },
 

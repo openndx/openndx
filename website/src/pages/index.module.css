@@ -58,6 +58,16 @@
   --ifm-button-color: #f8fafc;
 }
 
+.walkthrough {
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.sectionTitle {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.6rem, 1.6vw + 1.1rem, 2.2rem);
+}
+
 .cards {
   display: grid;
   gap: 1.5rem;

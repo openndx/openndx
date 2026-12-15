@@ -1,0 +1,249 @@
+/**
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 Lanka Software Foundation
+ */
+
+/*
+ * OpenNDX's components have orange borders and the parties it serves blue
+ * ones; a lit node is filled with its colour. The lit paths are blue, with
+ * dashes that run the way the step's request goes.
+ */
+
+.walkthrough {
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+/* Beside the steps, the drawing stays in view while they scroll past. */
+@media (min-width: 997px) {
+  .walkthrough {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  .stage {
+    position: sticky;
+    top: calc(var(--ifm-navbar-height) + 1rem);
+  }
+}
+
+.stage {
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border-radius: 16px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.wide,
+.tall {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tall {
+  display: none;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+@media (max-width: 600px) {
+  .wide {
+    display: none;
+  }
+
+  .tall {
+    display: block;
+  }
+}
+
+.panel {
+  fill: var(--ifm-background-color);
+}
+
+.caption {
+  fill: var(--ifm-color-content-secondary);
+  font: 700 11px var(--ifm-heading-font-family);
+  letter-spacing: 0.1em;
+}
+
+.path {
+  fill: none;
+  stroke: var(--ifm-color-emphasis-400);
+  stroke-width: 2;
+}
+
+.path.on {
+  stroke: var(--ifm-color-primary);
+  stroke-width: 2.5;
+  stroke-dasharray: 7 6;
+  animation: flow 0.9s linear infinite;
+}
+
+.path.on.back {
+  animation-direction: reverse;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -13;
+  }
+}
+
+.node rect {
+  fill: var(--ifm-background-color);
+  stroke-width: 2;
+  transition: fill 0.25s;
+}
+
+.party rect {
+  stroke: var(--ifm-color-primary);
+}
+
+.openndx rect {
+  stroke: var(--site-accent);
+}
+
+.node text {
+  fill: var(--ifm-heading-color);
+  transition: fill 0.25s;
+}
+
+.label {
+  font: 700 14px var(--ifm-heading-font-family);
+}
+
+.big {
+  font: 700 26px var(--ifm-heading-font-family);
+  letter-spacing: 0.02em;
+}
+
+.node .detail {
+  fill: var(--ifm-color-content-secondary);
+  font: 500 12.5px var(--ifm-font-family-base);
+}
+
+.party.on rect {
+  fill: var(--ifm-color-primary);
+}
+
+.party.on text {
+  fill: var(--ifm-background-color);
+}
+
+.openndx.on rect {
+  fill: var(--site-accent);
+}
+
+.openndx.on text {
+  fill: var(--site-on-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path.on {
+    animation: none;
+    stroke-dasharray: none;
+  }
+
+  .node rect,
+  .node text {
+    transition: none;
+  }
+}
+
+.steps {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.15rem 0.8rem;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.steps button:hover {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.steps button[aria-current='step'] {
+  border-color: var(--ifm-color-emphasis-300);
+  background: var(--ifm-color-emphasis-100);
+}
+
+.steps button:focus-visible,
+.play:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.number {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--ifm-color-emphasis-200);
+  color: var(--ifm-color-content);
+  font: 700 0.85rem/1 var(--ifm-heading-font-family);
+}
+
+[aria-current='step'] .number {
+  background: var(--ifm-color-primary);
+  color: var(--ifm-background-color);
+}
+
+.title {
+  color: var(--ifm-heading-color);
+  font: 700 1rem/1.3 var(--ifm-heading-font-family);
+}
+
+.text {
+  color: var(--ifm-color-content-secondary);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  padding-left: 0.85rem;
+}
+
+.play {
+  padding: 0.6rem 0.9rem;
+  border: 1.5px solid var(--ifm-color-emphasis-500);
+  border-radius: 10px;
+  background: var(--ifm-background-color);
+  color: var(--ifm-heading-color);
+  font: 600 0.88rem/1 var(--ifm-heading-font-family);
+  cursor: pointer;
+}
+
+.note {
+  color: var(--ifm-color-content-secondary);
+  font-size: 0.85rem;
+}
+
+.more {
+  display: inline-block;
+  margin-top: 1rem;
+  padding-left: 0.85rem;
+  font-weight: 600;
+}
