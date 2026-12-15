@@ -110,9 +110,10 @@
   text-align: left;
 }
 
+/* The selected policy's ring sits inside its border, so the focus outline,
+   outside the border, still shows when the selected policy has focus. */
 .matrix button[aria-pressed='true'] {
-  outline: 3px solid var(--ifm-heading-color);
-  outline-offset: 2px;
+  box-shadow: inset 0 0 0 3px var(--ifm-heading-color);
 }
 
 .policy {
