@@ -196,6 +196,7 @@ Keep the following in mind:
 - The unit tests do not need a running database. The Consent Engine, Policy Decision Point and Portal Backend tests use in-memory SQLite, with helpers in `internal/pdp/pdptest` and `internal/pb/database/dbtest`.
 - The PostgreSQL tests in `cmd/ce` and `internal/database` are skipped unless `TEST_DATABASE_URL` points to a disposable PostgreSQL database with `cmd/ce/schema.sql` applied.
 - The Orchestration Engine's golden tests compare its output with the files in `internal/oe/federator/testdata/golden`. After an intentional change, regenerate the files with `go test ./internal/oe/federator -run TestFederateQueryGolden -update`, and review the diff before committing it.
+- The Policy Decision Point's `TestDecide` writes the decision for each of its cases to `internal/pdp/decision/testdata/decide.golden.json`, which the docs site's field access explorer shows. After an intentional change to the decision rules, regenerate it with `go test ./internal/pdp/decision -run TestDecide -update`, and review the diff before committing it.
 
 ### Linting the Way CI Does
 
@@ -227,6 +228,8 @@ The Markdown files are also published as a website on GitHub Pages, built with [
 The site has a version for each release line from 0.8, built from the line's newest release tag, and serves `main`'s docs beside them. `make docs-site` and `make docs-site-serve` build the versions from the tags in your clone, so run `git fetch --tags` first to see them; CI builds them from the published releases instead (`DOCS_VERSIONS_SOURCE=releases`).
 
 To preview your changes, run `make docs-site-serve` and open <http://localhost:3000/openndx/>. Once a release has docs, that address shows the release, and your changes are the `main (unreleased)` version, at <http://localhost:3000/openndx/next/>. The server reloads when you change a page, but reads `docs/README.md` only at startup, so restart it after you change the index. Search works only in a full build: run `make docs-site`, then `pnpm serve` in `website/`, and open the same address.
+
+A page can show one of the site's components with a marker comment, which GitHub doesn't show. For example, `<!-- docs-site: field-access-explorer ../../internal/pdp/decision/testdata/decide.golden.json -->` in the [policy model](cmd/pdp/POLICY_MODEL.md) shows the field access explorer, with the decisions in that file. The file's path is relative to the page, as an image's is, so each version's page reads its own release's file. [`website/src/lib/siteComponents.ts`](website/src/lib/siteComponents.ts) lists the names a marker can use. A marker with another name, or naming a missing file, fails the build.
 
 ## Making Changes
 

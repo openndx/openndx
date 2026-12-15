@@ -84,6 +84,8 @@ A grant is valid up to and including its `expiresAt`. A field that doesn't requi
 
 A requested field without a field policy fails the whole request with HTTP 500 and `field policy not found for schema_id ... and field_name ...`.
 
+<!-- docs-site: field-access-explorer ../../internal/pdp/decision/testdata/decide.golden.json -->
+
 ### Field outcomes
 
 `fields` in the response holds one entry per requested field, in request order:

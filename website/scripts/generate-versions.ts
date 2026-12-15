@@ -5,7 +5,8 @@
 
 // Writes the site's released docs versions, before each build and dev server
 // start. A version is a release line: its docs are the pages of its newest
-// release, and the images they show, taken from that release's tag. A release
+// release, the images they show and the files their markers name
+// (src/lib/siteComponents.ts), taken from that release's tag. A release
 // whose tag has no documentation index (docs/README.md) has no docs version,
 // so v0.7.x and earlier stay on GitHub.
 //
@@ -22,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pagesOf, parseDocsIndex} from '../src/lib/docsIndex.ts';
 import {localImagesOf} from '../src/lib/pageImages.ts';
+import {markerFilesOf} from '../src/lib/siteComponents.ts';
 import {buildSidebar} from '../src/lib/sidebar.ts';
 import {INDEX_PATH, REPO_ROOT, REPOSITORY, VERSIONED_DOCS_DIR, VERSIONED_SIDEBARS_DIR, VERSIONS_FILE, VERSIONS_META_DIR} from '../src/lib/site.ts';
 import {treeFileOf, urlsOf, versionDirOf} from '../src/lib/versions.ts';
@@ -107,8 +109,12 @@ function main(): void {
     const pages = [...pagesOf(parseDocsIndex(git('show', `${tag}:${INDEX_PATH}`)))].sort();
     for (const page of pages) {
       exportFile(tag, name, page, `A page ${INDEX_PATH} links`);
-      for (const image of localImagesOf(git('show', `${tag}:${page}`), page)) {
+      const markdown = git('show', `${tag}:${page}`);
+      for (const image of localImagesOf(markdown, page)) {
         exportFile(tag, name, image, `An image ${page} shows`);
+      }
+      for (const file of markerFilesOf(markdown, page)) {
+        exportFile(tag, name, file, `A file a marker on ${page} names`);
       }
     }
     fs.mkdirSync(VERSIONS_META_DIR, {recursive: true});

@@ -1,0 +1,85 @@
+/**
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 Lanka Software Foundation
+ */
+
+// The field access explorer's data: the decisions the Policy Decision Point's
+// TestDecide writes to internal/pdp/decision/testdata/decide.golden.json, and
+// what the Orchestration Engine does with each outcome. The explorer shows the
+// PDP's own results, so it can't drift from the rules.
+
+export type GrantState = 'none' | 'plain' | 'plain_expired' | 'plain_at_expiry' | 'bypass' | 'bypass_expired';
+export type Outcome = 'allow' | 'deny' | 'expired' | 'consent_required';
+
+/** One row of the golden file: a case of TestDecide and the PDP's decision. */
+export interface DecisionRow {
+  case: string;
+  requiresAllowlist: boolean;
+  requiresConsent: boolean;
+  grant: GrantState;
+  /** Whether the request had an application ID. */
+  application: boolean;
+  outcome: Outcome;
+  reason: string;
+  obligations: string[];
+}
+
+/**
+ * The grants a reader can choose. The explorer leaves out a grant at the very
+ * moment it expires, and requests without an application ID, which the
+ * endpoint rejects before any rule runs.
+ */
+export const GRANT_CHOICES: ReadonlyArray<{grant: GrantState; label: string}> = [
+  {grant: 'none', label: 'No grant'},
+  {grant: 'plain', label: 'A grant'},
+  {grant: 'plain_expired', label: 'An expired grant'},
+  {grant: 'bypass', label: 'A consent bypass grant'},
+  {grant: 'bypass_expired', label: 'An expired consent bypass grant'},
+];
+
+/** The field policies, as the policy model's table lays them out. */
+export const POLICIES: ReadonlyArray<{requiresAllowlist: boolean; requiresConsent: boolean; label: string}> = [
+  {requiresAllowlist: true, requiresConsent: true, label: 'Allow-list and consent'},
+  {requiresAllowlist: true, requiresConsent: false, label: 'Allow-list only'},
+  {requiresAllowlist: false, requiresConsent: true, label: 'Consent only'},
+  {requiresAllowlist: false, requiresConsent: false, label: 'Neither (public)'},
+];
+
+const OUTCOMES: ReadonlySet<string> = new Set<Outcome>(['allow', 'deny', 'expired', 'consent_required']);
+
+/** The rows of the golden file. A row with an outcome the explorer doesn't know fails the build. */
+export function parseDecisions(json: string): DecisionRow[] {
+  const rows = JSON.parse(json) as DecisionRow[];
+  if (!Array.isArray(rows)) {
+    throw new Error('The decisions file holds no list of decisions.');
+  }
+  for (const row of rows) {
+    if (!OUTCOMES.has(row.outcome)) {
+      throw new Error(`The decision "${row.case}" has the outcome "${row.outcome}", which the field access explorer doesn't describe.`);
+    }
+  }
+  return rows;
+}
+
+/** The PDP's decision for a field with this policy, requested by an application with this grant. */
+export function decisionFor(rows: DecisionRow[], requiresAllowlist: boolean, requiresConsent: boolean, grant: GrantState): DecisionRow | undefined {
+  return rows.find(
+    (row) => row.application && row.requiresAllowlist === requiresAllowlist && row.requiresConsent === requiresConsent && row.grant === grant,
+  );
+}
+
+/** What the application gets for the field, given the PDP's decision. Codes are in backticks. */
+export function resultOf(row: DecisionRow): string {
+  switch (row.outcome) {
+    case 'allow':
+      return row.obligations.includes('audit.consent_bypassed')
+        ? "The field's data, without asking the owner. The Orchestration Engine flags the read in its audit records."
+        : "The field's data.";
+    case 'deny':
+      return 'Nothing. The Orchestration Engine refuses the whole query with `PDP_NOT_ALLOWED` and lists the field in `unauthorizedFields`.';
+    case 'expired':
+      return 'Nothing. The Orchestration Engine refuses the whole query with `PDP_NOT_ALLOWED` and lists the field in `expiredFields`, so the application knows to renew its access.';
+    case 'consent_required':
+      return "The field's data once the owner approves. Until then, the Orchestration Engine answers `CE_NOT_APPROVED`, with the Consent Portal's link.";
+  }
+}

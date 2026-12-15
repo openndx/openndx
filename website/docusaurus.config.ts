@@ -16,6 +16,7 @@ import {homeSections} from './src/lib/home.ts';
 import {ORGANIZATION, OVERVIEW_PATH, pagePathOf, PROJECT, REPOSITORY_URL, slugOf} from './src/lib/site.ts';
 import {includedFiles, locateDoc, readIndex, readVersionsMeta, rootVersion, urlsOf} from './src/lib/versions.ts';
 import repoLinks from './src/remark/repoLinks.ts';
+import siteComponents from './src/remark/siteComponents.ts';
 
 const {latestRelease, versions: released} = readVersionsMeta();
 const latest = released[0];
@@ -103,7 +104,7 @@ const config: Config = {
         sidebarPath: './sidebars.ts',
         tags: false,
         numberPrefixParser: false,
-        beforeDefaultRemarkPlugins: [repoLinks],
+        beforeDefaultRemarkPlugins: [repoLinks, siteComponents],
         editUrl: ({version, docPath}: {version: string; docPath: string}) =>
           version === 'current' ? `${REPOSITORY_URL}/edit/main/${docPath}` : undefined,
         lastVersion: latest?.name ?? 'current',

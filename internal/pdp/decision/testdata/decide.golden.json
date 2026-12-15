@@ -1,0 +1,286 @@
+[
+  {
+    "case": "allowlist, no grant",
+    "requiresAllowlist": true,
+    "requiresConsent": false,
+    "grant": "none",
+    "application": true,
+    "outcome": "deny",
+    "reason": "not_allowlisted",
+    "obligations": []
+  },
+  {
+    "case": "allowlist, expired grant",
+    "requiresAllowlist": true,
+    "requiresConsent": false,
+    "grant": "plain_expired",
+    "application": true,
+    "outcome": "expired",
+    "reason": "grant_expired",
+    "obligations": []
+  },
+  {
+    "case": "allowlist, grant at its expiry",
+    "requiresAllowlist": true,
+    "requiresConsent": false,
+    "grant": "plain_at_expiry",
+    "application": true,
+    "outcome": "allow",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "allowlist, grant",
+    "requiresAllowlist": true,
+    "requiresConsent": false,
+    "grant": "plain",
+    "application": true,
+    "outcome": "allow",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "allowlist, bypass grant is plain access",
+    "requiresAllowlist": true,
+    "requiresConsent": false,
+    "grant": "bypass",
+    "application": true,
+    "outcome": "allow",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "allowlist, expired bypass grant",
+    "requiresAllowlist": true,
+    "requiresConsent": false,
+    "grant": "bypass_expired",
+    "application": true,
+    "outcome": "expired",
+    "reason": "grant_expired",
+    "obligations": []
+  },
+  {
+    "case": "allowlist, no application",
+    "requiresAllowlist": true,
+    "requiresConsent": false,
+    "grant": "plain",
+    "application": false,
+    "outcome": "deny",
+    "reason": "no_application",
+    "obligations": []
+  },
+  {
+    "case": "allowlist and consent, no grant",
+    "requiresAllowlist": true,
+    "requiresConsent": true,
+    "grant": "none",
+    "application": true,
+    "outcome": "deny",
+    "reason": "not_allowlisted",
+    "obligations": []
+  },
+  {
+    "case": "allowlist and consent, expired grant",
+    "requiresAllowlist": true,
+    "requiresConsent": true,
+    "grant": "plain_expired",
+    "application": true,
+    "outcome": "expired",
+    "reason": "grant_expired",
+    "obligations": []
+  },
+  {
+    "case": "allowlist and consent, grant at its expiry",
+    "requiresAllowlist": true,
+    "requiresConsent": true,
+    "grant": "plain_at_expiry",
+    "application": true,
+    "outcome": "consent_required",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "allowlist and consent, grant",
+    "requiresAllowlist": true,
+    "requiresConsent": true,
+    "grant": "plain",
+    "application": true,
+    "outcome": "consent_required",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "allowlist and consent, bypass grant",
+    "requiresAllowlist": true,
+    "requiresConsent": true,
+    "grant": "bypass",
+    "application": true,
+    "outcome": "allow",
+    "reason": "consent_bypassed",
+    "obligations": [
+      "audit.consent_bypassed"
+    ]
+  },
+  {
+    "case": "allowlist and consent, expired bypass grant",
+    "requiresAllowlist": true,
+    "requiresConsent": true,
+    "grant": "bypass_expired",
+    "application": true,
+    "outcome": "expired",
+    "reason": "grant_expired",
+    "obligations": []
+  },
+  {
+    "case": "allowlist and consent, no application",
+    "requiresAllowlist": true,
+    "requiresConsent": true,
+    "grant": "bypass",
+    "application": false,
+    "outcome": "deny",
+    "reason": "no_application",
+    "obligations": []
+  },
+  {
+    "case": "consent, no grant",
+    "requiresAllowlist": false,
+    "requiresConsent": true,
+    "grant": "none",
+    "application": true,
+    "outcome": "consent_required",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "consent, expired grant",
+    "requiresAllowlist": false,
+    "requiresConsent": true,
+    "grant": "plain_expired",
+    "application": true,
+    "outcome": "consent_required",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "consent, grant at its expiry",
+    "requiresAllowlist": false,
+    "requiresConsent": true,
+    "grant": "plain_at_expiry",
+    "application": true,
+    "outcome": "consent_required",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "consent, grant",
+    "requiresAllowlist": false,
+    "requiresConsent": true,
+    "grant": "plain",
+    "application": true,
+    "outcome": "consent_required",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "consent, bypass grant",
+    "requiresAllowlist": false,
+    "requiresConsent": true,
+    "grant": "bypass",
+    "application": true,
+    "outcome": "allow",
+    "reason": "consent_bypassed",
+    "obligations": [
+      "audit.consent_bypassed"
+    ]
+  },
+  {
+    "case": "consent, expired bypass grant",
+    "requiresAllowlist": false,
+    "requiresConsent": true,
+    "grant": "bypass_expired",
+    "application": true,
+    "outcome": "consent_required",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "consent, no application",
+    "requiresAllowlist": false,
+    "requiresConsent": true,
+    "grant": "bypass",
+    "application": false,
+    "outcome": "deny",
+    "reason": "no_application",
+    "obligations": []
+  },
+  {
+    "case": "public, no grant",
+    "requiresAllowlist": false,
+    "requiresConsent": false,
+    "grant": "none",
+    "application": true,
+    "outcome": "allow",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "public, expired grant",
+    "requiresAllowlist": false,
+    "requiresConsent": false,
+    "grant": "plain_expired",
+    "application": true,
+    "outcome": "allow",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "public, grant at its expiry",
+    "requiresAllowlist": false,
+    "requiresConsent": false,
+    "grant": "plain_at_expiry",
+    "application": true,
+    "outcome": "allow",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "public, grant",
+    "requiresAllowlist": false,
+    "requiresConsent": false,
+    "grant": "plain",
+    "application": true,
+    "outcome": "allow",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "public, bypass grant is plain access",
+    "requiresAllowlist": false,
+    "requiresConsent": false,
+    "grant": "bypass",
+    "application": true,
+    "outcome": "allow",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "public, expired bypass grant",
+    "requiresAllowlist": false,
+    "requiresConsent": false,
+    "grant": "bypass_expired",
+    "application": true,
+    "outcome": "allow",
+    "reason": "",
+    "obligations": []
+  },
+  {
+    "case": "public, no application",
+    "requiresAllowlist": false,
+    "requiresConsent": false,
+    "grant": "none",
+    "application": false,
+    "outcome": "deny",
+    "reason": "no_application",
+    "obligations": []
+  }
+]

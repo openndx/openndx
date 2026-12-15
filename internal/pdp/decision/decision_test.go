@@ -4,11 +4,32 @@
 package decision
 
 import (
+	"encoding/json"
+	"flag"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
+
+var update = flag.Bool("update", false, "rewrite testdata/decide.golden.json")
+
+// goldenDecision is one row of testdata/decide.golden.json: a case of
+// TestDecide and the decision Decide returns for it. The docs site's field
+// access explorer, on cmd/pdp/POLICY_MODEL.md's page, shows these decisions.
+type goldenDecision struct {
+	Case              string   `json:"case"`
+	RequiresAllowlist bool     `json:"requiresAllowlist"`
+	RequiresConsent   bool     `json:"requiresConsent"`
+	Grant             string   `json:"grant"`
+	Application       bool     `json:"application"`
+	Outcome           Outcome  `json:"outcome"`
+	Reason            string   `json:"reason"`
+	Obligations       []string `json:"obligations"`
+}
 
 func TestDecide(t *testing.T) {
 	now := time.Date(2026, 10, 31, 12, 0, 0, 0, time.UTC)
@@ -73,9 +94,54 @@ func TestDecide(t *testing.T) {
 		{"public, expired bypass grant", public, "app-1", expiredBypass, allow},
 		{"public, no application", public, "", nil, noApp},
 	}
+	grantNames := map[*Grant]string{
+		nil:           "none",
+		future:        "plain",
+		past:          "plain_expired",
+		atExpiry:      "plain_at_expiry",
+		bypass:        "bypass",
+		expiredBypass: "bypass_expired",
+	}
+	rows := make([]goldenDecision, 0, len(tests))
 	for _, tt := range tests {
+		got := Decide(tt.field, tt.appID, tt.grant, now)
 		t.Run(tt.name, func(t *testing.T) {
-			assert.Equal(t, tt.want, Decide(tt.field, tt.appID, tt.grant, now))
+			assert.Equal(t, tt.want, got)
+		})
+		grant, ok := grantNames[tt.grant]
+		require.True(t, ok, "%s: give its grant a name in grantNames", tt.name)
+		obligations := got.Obligations
+		if obligations == nil {
+			obligations = []string{}
+		}
+		rows = append(rows, goldenDecision{
+			Case:              tt.name,
+			RequiresAllowlist: tt.field.RequiresAllowlist,
+			RequiresConsent:   tt.field.RequiresConsent,
+			Grant:             grant,
+			Application:       tt.appID != "",
+			Outcome:           got.Outcome,
+			Reason:            got.Reason,
+			Obligations:       obligations,
 		})
 	}
+	checkGolden(t, rows)
+}
+
+// checkGolden compares the decisions with testdata/decide.golden.json, or
+// rewrites the file when the test runs with -update.
+func checkGolden(t *testing.T, rows []goldenDecision) {
+	t.Helper()
+	got, err := json.MarshalIndent(rows, "", "  ")
+	require.NoError(t, err)
+	got = append(got, '\n')
+	path := filepath.Join("testdata", "decide.golden.json")
+	if *update {
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+		require.NoError(t, os.WriteFile(path, got, 0o644))
+		return
+	}
+	want, err := os.ReadFile(path)
+	require.NoError(t, err, "missing golden file; run go test ./internal/pdp/decision -run TestDecide -update")
+	require.Equal(t, string(want), string(got), "the decisions changed; run go test ./internal/pdp/decision -run TestDecide -update and review the diff")
 }
