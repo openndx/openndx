@@ -233,6 +233,8 @@ To preview your changes, run `make docs-site-serve` and open <http://localhost:3
 
 A page can show one of the site's components with a marker comment, which GitHub doesn't show. For example, `<!-- docs-site: field-access-explorer ../../internal/pdp/decision/testdata/decide.golden.json -->` in the [policy model](cmd/pdp/POLICY_MODEL.md) shows the field access explorer, with the decisions in that file. The file's path is relative to the page, as an image's is, so each version's page reads its own release's file. [`website/src/lib/siteComponents.ts`](website/src/lib/siteComponents.ts) lists the names a marker can use. A marker with another name, or naming a missing file, fails the build. Each service's `API.md` shows its `openapi.yaml` with `<!-- docs-site: api-reference openapi.yaml -->`, and the pages that the index's HTTP API column links make up the sidebar of the site's APIs tab.
 
+The site's navigation bar puts its tabs in the centre with its own [`Navbar/Content`](website/src/theme/Navbar/Content/index.tsx), a component Docusaurus doesn't list as safe to replace. After a Docusaurus upgrade, compare it with the theme's own.
+
 ## Making Changes
 
 - Keep each pull request focused on a single issue. If a change is large, consider splitting it into a series of smaller pull requests.

@@ -30,8 +30,10 @@
 
 .stage {
   padding: clamp(0.75rem, 2vw, 1.5rem);
+  border: 1px solid var(--site-glass-border);
   border-radius: 16px;
-  background: var(--ifm-color-emphasis-100);
+  background: var(--site-glass-background);
+  box-shadow: var(--site-glass-shadow);
 }
 
 .wide,
@@ -57,8 +59,10 @@
   }
 }
 
+/* OpenNDX's panel: outlined, because the glass around it is close to its colour. */
 .panel {
   fill: var(--ifm-background-color);
+  stroke: var(--site-glass-border);
 }
 
 .caption {
@@ -189,8 +193,9 @@
 }
 
 .steps button[aria-current='step'] {
-  border-color: var(--ifm-color-emphasis-300);
-  background: var(--ifm-color-emphasis-100);
+  border-color: var(--site-glass-border);
+  background: var(--site-glass-background);
+  box-shadow: var(--site-glass-shadow);
 }
 
 .steps button:focus-visible,

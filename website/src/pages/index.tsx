@@ -49,7 +49,7 @@ export default function Home(): ReactNode {
           </div>
         </div>
       </header>
-      <main>
+      <main className={styles.main}>
         <section className={styles.walkthrough}>
           <div className="container">
             <Heading as="h2" className={styles.sectionTitle}>

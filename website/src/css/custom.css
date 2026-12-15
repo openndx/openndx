@@ -51,6 +51,24 @@
   --site-accent: #f97316;
   --site-on-accent: #0f172a;
   --site-navy: #0f172a;
+  /* The main button on hover. The home page's header sets its own. */
+  --site-accent-hover: var(--ifm-heading-color);
+  --site-on-accent-hover: var(--ifm-background-color);
+  /* The home page's header is navy in both colour modes: its text and its glows. */
+  --site-on-navy: #f8fafc;
+  --site-navy-glow-blue: rgb(14 165 233 / 0.36);
+  --site-navy-glow-orange: rgb(249 115 22 / 0.18);
+  /*
+   * The glass look: glows of the site's blue and orange behind every page,
+   * and translucent surfaces over them, each with a hairline border, a light
+   * top edge and a soft shadow. Only the navbar blurs what is behind it: the
+   * glows are too smooth for a blur to show on the other surfaces.
+   */
+  --site-glow-blue: rgb(3 105 161 / 0.13);
+  --site-glow-orange: rgb(249 115 22 / 0.09);
+  --site-glass-background: rgb(255 255 255 / 0.62);
+  --site-glass-border: rgb(15 23 42 / 0.09);
+  --site-glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 2px rgb(15 23 42 / 0.05), 0 18px 40px -24px rgb(15 23 42 / 0.25);
   /* The announcement bar, which docusaurus.config.ts colours with these. */
   --site-notice-background: #f1f5f9;
   --site-notice-color: #334155;
@@ -73,6 +91,11 @@
   --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.1);
   --site-accent: #fb923c;
   --site-navy: #111b31;
+  --site-glow-blue: rgb(56 189 248 / 0.12);
+  --site-glow-orange: rgb(251 146 60 / 0.08);
+  --site-glass-background: rgb(17 27 49 / 0.58);
+  --site-glass-border: rgb(255 255 255 / 0.08);
+  --site-glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 18px 40px -24px rgb(0 0 0 / 0.7);
   --site-notice-background: #1a2540;
   --site-notice-color: #cbd5e1;
 }
@@ -87,8 +110,34 @@ h1 {
   letter-spacing: -0.02em;
 }
 
+/* The glows, fixed to the window, so the navbar always has them to frost. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(56rem 36rem at 0% 0%, var(--site-glow-blue), transparent 70%),
+    radial-gradient(44rem 30rem at 100% 0%, var(--site-glow-orange), transparent 70%);
+}
+
 .navbar {
   border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+/*
+ * The navbar is frosted on wide screens only. A backdrop filter makes it the
+ * containing block of its fixed children, and the mobile sidebar is one: it
+ * would open no taller than the navbar. At 88% opaque, its links keep 4.5:1
+ * over the home page's navy header as it scrolls under them.
+ */
+@media (min-width: 997px) {
+  .navbar {
+    background-color: color-mix(in srgb, var(--ifm-navbar-background-color) 88%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+    backdrop-filter: saturate(180%) blur(16px);
+  }
 }
 
 /* The close button takes the bar's text colour, which follows dark mode. */
@@ -120,14 +169,14 @@ h1 {
 }
 
 .button--primary:not(.button--outline):hover {
-  --ifm-button-background-color: var(--ifm-heading-color);
-  --ifm-button-border-color: var(--ifm-heading-color);
-  --ifm-button-color: var(--ifm-background-color);
+  --ifm-button-background-color: var(--site-accent-hover);
+  --ifm-button-border-color: var(--site-accent-hover);
+  --ifm-button-color: var(--site-on-accent-hover);
 }
 
-/* The footer sits on the page's background, below a divider. */
+/* The footer is a glass surface, below a divider. */
 .footer {
-  --ifm-footer-background-color: var(--ifm-background-color);
+  --ifm-footer-background-color: var(--site-glass-background);
   --ifm-footer-color: var(--ifm-color-content-secondary);
   --ifm-footer-link-color: var(--ifm-color-content-secondary);
   --ifm-footer-link-hover-color: var(--ifm-heading-color);
@@ -143,4 +192,18 @@ h1 {
 
 .footer__copyright a:hover {
   color: var(--ifm-footer-link-hover-color);
+}
+
+/* Opaque surfaces, without the blur, for readers who ask for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme='dark'] {
+    --site-glass-background: var(--ifm-background-surface-color);
+  }
+
+  .navbar {
+    background-color: var(--ifm-navbar-background-color);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

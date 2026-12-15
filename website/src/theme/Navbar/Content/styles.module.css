@@ -1,0 +1,17 @@
+/**
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 Lanka Software Foundation
+ */
+
+/* Below 997 px the toggle is in the mobile sidebar. */
+@media (max-width: 996px) {
+  .colorModeToggle {
+    display: none;
+  }
+}
+
+/* The theme's own Navbar/Content restores this rule of Infima's, which loses
+   to styles outside Infima's cascade layer. */
+:global(.navbar__items--right) > :last-child {
+  padding-right: 0;
+}
