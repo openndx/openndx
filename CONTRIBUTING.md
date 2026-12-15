@@ -265,7 +265,7 @@ Draw a diagram in Mermaid, in a ```` ```mermaid ```` block. GitHub renders it, a
   classDef management stroke:#0d9488,stroke-width:2px
   ```
 
-  `accent` is for the diagram's subject, `exchange` for the rest of OpenNDX's data-exchange path (the Orchestration Engine, the PDP, the Consent Engine and the Consent Portal), and `management` for the Portal Backend and `ondx`. A box outside OpenNDX, such as a consumer app, a citizen, a data provider, ThunderID or PostgreSQL, gets no class. Only the borders take the colour, besides the subject's fill, so the boxes read in light and dark mode.
+  `accent` is for the diagram's subject, `exchange` for the rest of OpenNDX's data-exchange path (the Orchestration Engine, the PDP, the Consent Engine and the Consent Portal), and `management` for the Portal Backend and `ondx`. Any other box, such as a citizen, a consumer app, a data provider, PostgreSQL, or ThunderID, the identity provider OpenNDX embeds, gets no class. Only the borders take the colour, besides the subject's fill, so the boxes read in light and dark mode.
 - Draw a request as a solid arrow (`-->`), and identity or audit traffic, such as tokens, keys and audit records, as a dotted one (`-.->`). The labels and line styles must say everything the colours do, so a reader who can't see colour misses nothing.
 - Describe the diagram in an `accDescr:` line, for screen readers.
 

@@ -10,7 +10,7 @@ flowchart LR
     ondx -->|REST, Bearer token| PB[Portal Backend]
 ```
 
-`ondx` talks to two systems only: the identity provider, for login, and the Portal Backend. It does not call the Orchestration Engine, Policy Decision Point or Consent Engine directly; the Portal Backend updates the policy service for you. It works with any OIDC identity provider the Portal Backend trusts. The built-in `local` profile targets the ThunderID instance in the repository's Docker Compose stack.
+`ondx` talks to two systems only: the identity provider, for login, and the Portal Backend. It does not call the Orchestration Engine, Policy Decision Point or Consent Engine directly; the Portal Backend updates the policy service for you. It logs in with standard OIDC to ThunderID, the identity provider OpenNDX embeds. The built-in `local` profile targets the ThunderID instance in the repository's Docker Compose stack.
 
 After `ondx login` the token is cached in `~/.openndx/` and refreshed automatically, so you log in again only when the refresh token expires.
 
