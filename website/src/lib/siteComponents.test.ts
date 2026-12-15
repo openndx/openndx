@@ -28,6 +28,12 @@ describe('markerOf', () => {
     assert.throws(() => markerOf('<!-- docs-site: field-access-explorer ../../../d.json -->', PAGE), /leaves the repository/);
     assert.throws(() => markerOf('<!-- docs-site: field-access-explorer /d.json -->', PAGE), /starts at the repository root/);
   });
+
+  it('rejects the names of properties that every object inherits', () => {
+    for (const name of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
+      assert.throws(() => markerOf(`<!-- docs-site: ${name} data.json -->`, PAGE), new RegExp(`names "${name}", which isn't one of field-access-explorer`));
+    }
+  });
 });
 
 describe('markerFilesOf', () => {

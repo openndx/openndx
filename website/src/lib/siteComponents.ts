@@ -18,10 +18,12 @@ import {unified} from 'unified';
 import {visit} from 'unist-util-visit';
 import {resolveLink, unresolvedLink} from './links.ts';
 
-/** The names a marker can use, and the React component each shows. */
-export const SITE_COMPONENTS: Readonly<Record<string, string>> = {
-  'field-access-explorer': 'FieldAccessExplorer',
-};
+/**
+ * The names a marker can use, and the React component each shows. A Map,
+ * because looking up a marker's name in an object would also find the
+ * properties every object inherits, such as `toString`.
+ */
+export const SITE_COMPONENTS: ReadonlyMap<string, string> = new Map([['field-access-explorer', 'FieldAccessExplorer']]);
 
 export interface Marker {
   /** The React component's name. */
@@ -45,9 +47,9 @@ export function markerOf(html: string, pagePath: string): Marker | undefined {
     throw new Error(`${pagePath}: the marker "${comment}" isn't in the form <!-- docs-site: <name> <file> -->.`);
   }
   const [, name, url] = match;
-  const component = SITE_COMPONENTS[name];
-  if (!component) {
-    throw new Error(`${pagePath}: the marker names "${name}", which isn't one of ${Object.keys(SITE_COMPONENTS).join(', ')}.`);
+  const component = SITE_COMPONENTS.get(name);
+  if (component === undefined) {
+    throw new Error(`${pagePath}: the marker names "${name}", which isn't one of ${[...SITE_COMPONENTS.keys()].join(', ')}.`);
   }
   const link = resolveLink(url, pagePath);
   switch (link.kind) {
