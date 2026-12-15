@@ -17,18 +17,26 @@ const FILES: Record<string, string> = {
 - [Architecture](ARCHITECTURE.md)
 - [How the Orchestration Engine answers a query](../cmd/oe/README.md#how-it-works)
 - [Its API](../cmd/oe/openapi.yaml)
+- [Policy model](../cmd/pdp/POLICY_MODEL.md)
 - [Discussions](https://github.com/openndx/openndx/discussions)
 `,
   'docs/ARCHITECTURE.md': '# Architecture\n\n![Components](diagrams/architecture.svg)\n\n![Badge](https://img.shields.io/badge/x-y-blue)\n',
   'cmd/oe/README.md': '# Orchestration Engine\n\n![Components](../../docs/diagrams/architecture.svg)\n\nSee [the schema](schema.graphql).\n',
+  'cmd/pdp/POLICY_MODEL.md': '# Policy model\n\n<!-- docs-site: field-access-explorer ../../internal/pdp/decision/testdata/decide.golden.json -->\n',
 };
 
 describe('shownFilesOf', () => {
-  it('lists the pages and the images they show from the repository, once each', () => {
+  it('lists the pages, the images they show from the repository and the files their markers name, once each', () => {
     const index = parseDocsIndex(FILES['docs/README.md']);
-    assert.deepEqual(
-      shownFilesOf(index, (repoPath) => FILES[repoPath]),
-      ['README.md', 'cmd/oe/README.md', 'docs/ARCHITECTURE.md', 'docs/README.md', 'docs/diagrams/architecture.svg', 'docs/diagrams/overview.svg'],
-    );
+    assert.deepEqual(shownFilesOf(index, (repoPath) => FILES[repoPath]), [
+      'README.md',
+      'cmd/oe/README.md',
+      'cmd/pdp/POLICY_MODEL.md',
+      'docs/ARCHITECTURE.md',
+      'docs/README.md',
+      'docs/diagrams/architecture.svg',
+      'docs/diagrams/overview.svg',
+      'internal/pdp/decision/testdata/decide.golden.json',
+    ]);
   });
 });

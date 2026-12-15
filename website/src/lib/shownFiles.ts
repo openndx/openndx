@@ -10,17 +10,20 @@
 import {pagesOf} from './docsIndex.ts';
 import type {DocsIndex} from './docsIndex.ts';
 import {localImagesOf} from './pageImages.ts';
+import {markerFilesOf} from './siteComponents.ts';
 
 /**
  * The repository paths of the files a version with this index shows, sorted:
- * its pages and the images they show. `read` gives a page's Markdown.
+ * its pages, the images they show, and the files their markers name. `read`
+ * gives a page's Markdown.
  */
 export function shownFilesOf(index: DocsIndex, read: (repoPath: string) => string): string[] {
   const files = new Set<string>();
   for (const page of pagesOf(index)) {
+    const markdown = read(page);
     files.add(page);
-    for (const image of localImagesOf(read(page), page)) {
-      files.add(image);
+    for (const file of [...localImagesOf(markdown, page), ...markerFilesOf(markdown, page)]) {
+      files.add(file);
     }
   }
   return [...files].sort();
