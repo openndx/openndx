@@ -14,7 +14,7 @@ import type {Config} from '@docusaurus/types';
 import {themes as prismThemes} from 'prism-react-renderer';
 import {homeSections} from './src/lib/home.ts';
 import {urlOf} from './src/lib/docsIndex.ts';
-import {ORGANIZATION, OVERVIEW_PATH, pagePathOf, PROJECT, REPOSITORY_URL, slugOf} from './src/lib/site.ts';
+import {githubUrl, ORGANIZATION, OVERVIEW_PATH, pagePathOf, PROJECT, REPOSITORY_URL, slugOf} from './src/lib/site.ts';
 import {apiPagesIn, includedFiles, locateDoc, readIndex, readVersionsMeta, rootVersion, urlsOf} from './src/lib/versions.ts';
 import repoLinks from './src/remark/repoLinks.ts';
 import siteComponents from './src/remark/siteComponents.ts';
@@ -26,6 +26,15 @@ const latest = released[0];
 const root = rootVersion();
 const rootUrls = urlsOf(root);
 const home = homeSections(readIndex(root).sections, rootUrls);
+// The first link of the index's first section. The home page's and the
+// footer's "Get started" links open it.
+const start = home[0]?.links[0];
+const [firstApiPage] = apiPagesIn(root);
+
+/** A footer link: a path of the site opens in it, and any other URL as a link out. */
+function footerLink(label: string, url: string): {label: string; to: string} | {label: string; href: string} {
+  return url.startsWith('/') ? {label, to: url} : {label, href: url};
+}
 
 // Mermaid diagrams use the draw.io diagrams' fonts, so both kinds look alike.
 // Mermaid sizes each box by measuring its label before it renders, and a font
@@ -142,7 +151,7 @@ const config: Config = {
   customFields: {
     home: {
       sections: home,
-      start: home[0]?.links[0],
+      start,
       overview: pagePathOf(root.base, OVERVIEW_PATH),
       howItWorks: urlOf({label: '', target: 'cmd/oe/README.md', query: '', hash: 'how-it-works'}, rootUrls),
     },
@@ -174,24 +183,32 @@ const config: Config = {
         {href: REPOSITORY_URL, label: 'GitHub', position: 'right'},
       ],
     },
+    // The footer's pages are the root version's.
     footer: {
-      style: 'dark',
       links: [
+        {
+          title: 'Docs',
+          items: [
+            ...(start ? [footerLink('Get started', start.href)] : []),
+            footerLink('Architecture', pagePathOf(root.base, 'docs/ARCHITECTURE.md')),
+            ...(firstApiPage ? [footerLink('APIs', pagePathOf(root.base, firstApiPage))] : []),
+          ],
+        },
         {
           title: 'Community',
           items: [
-            {label: 'GitHub', href: REPOSITORY_URL},
-            {label: 'Discussions', href: `${REPOSITORY_URL}/discussions`},
-            {label: 'Issues', href: `${REPOSITORY_URL}/issues`},
+            footerLink('GitHub', REPOSITORY_URL),
+            footerLink('Discussions', `${REPOSITORY_URL}/discussions`),
+            footerLink('Issues', `${REPOSITORY_URL}/issues`),
           ],
         },
         {
           title: 'Project',
           items: [
-            {label: 'Code of Conduct', to: '/code-of-conduct/'},
-            {label: 'Security', to: '/security/'},
-            {label: 'Privacy', to: '/privacy/'},
-            {label: 'License (Apache-2.0)', href: `${REPOSITORY_URL}/blob/main/LICENSE`},
+            footerLink('Code of Conduct', pagePathOf(root.base, 'CODE_OF_CONDUCT.md')),
+            footerLink('Security', pagePathOf(root.base, 'SECURITY.md')),
+            footerLink('Privacy', pagePathOf(root.base, 'PRIVACY.md')),
+            footerLink('License (Apache-2.0)', githubUrl(root.ref, 'LICENSE')),
           ],
         },
       ],

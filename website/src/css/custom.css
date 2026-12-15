@@ -5,9 +5,9 @@
 
 /*
  * The look of the Lanka Software Foundation's website: slate greys, navy in
- * the home page's header and in the footer, blue for links, and orange for
- * the one main button. Headings are in Space Grotesk and text in Inter, both
- * served with the site rather than from a font service.
+ * the home page's header, blue for links, and orange for the one main button.
+ * Headings are in Space Grotesk and text in Inter, both served with the site
+ * rather than from a font service.
  */
 @import '@fontsource-variable/inter/index.css';
 @import '@fontsource-variable/space-grotesk/index.css';
@@ -47,7 +47,7 @@
   --ifm-navbar-shadow: none;
   --docusaurus-highlighted-code-line-bg: rgba(15, 23, 42, 0.08);
 
-  /* The main button, navy on orange (6.4:1), and the navy of the header and footer. */
+  /* The main button, navy on orange (6.4:1), and the navy of the home page's header. */
   --site-accent: #f97316;
   --site-on-accent: #0f172a;
   --site-navy: #0f172a;
@@ -125,12 +125,14 @@ h1 {
   --ifm-button-color: var(--ifm-background-color);
 }
 
-.footer--dark {
-  --ifm-footer-background-color: var(--site-navy);
-  --ifm-footer-color: #94a3b8;
-  --ifm-footer-link-color: #cbd5e1;
-  --ifm-footer-link-hover-color: #f8fafc;
-  --ifm-footer-title-color: #f8fafc;
+/* The footer sits on the page's background, below a divider. */
+.footer {
+  --ifm-footer-background-color: var(--ifm-background-color);
+  --ifm-footer-color: var(--ifm-color-content-secondary);
+  --ifm-footer-link-color: var(--ifm-color-content-secondary);
+  --ifm-footer-link-hover-color: var(--ifm-heading-color);
+  --ifm-footer-title-color: var(--ifm-heading-color);
+  border-top: 1px solid var(--ifm-color-emphasis-200);
 }
 
 .footer__copyright a {

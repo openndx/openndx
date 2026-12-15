@@ -1,0 +1,45 @@
+/**
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 Lanka Software Foundation
+ */
+
+/* The brand column takes two parts of the width, and the link columns three,
+   until the screen narrows and the brand goes above them. */
+.columns {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 2rem 3rem;
+  align-items: start;
+}
+
+.brand {
+  max-width: 24rem;
+}
+
+.name {
+  margin-bottom: 0.5rem;
+  color: var(--ifm-footer-title-color);
+  font: 700 1.25rem/1.2 var(--ifm-heading-font-family);
+}
+
+.tagline {
+  margin-bottom: 0;
+  color: var(--ifm-footer-color);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.bottom {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+  color: var(--ifm-footer-color);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+@media (max-width: 996px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
