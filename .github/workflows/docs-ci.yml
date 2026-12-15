@@ -3,8 +3,9 @@
 
 # Checks the Markdown files and the diagrams, and builds the documentation
 # site from the Markdown, on pull requests to main that change a Markdown file,
-# a diagram, a docs check setting or the site, or that delete or rename any
-# file, which a doc may link to; otherwise the checks are skipped. A manual run
+# a diagram, a docs check setting, the site or another file the docs show, or
+# that delete or rename any file, which a doc may link to; otherwise the checks
+# are skipped. A manual run
 # checks everything. Each job runs the make target developers run locally, so
 # the tools' versions are set once: in the Makefile, or for the site in
 # website/'s package manifest and lockfile.
@@ -32,7 +33,8 @@ jobs:
     name: Detect changes
     runs-on: ubuntu-latest
     outputs:
-      run: ${{ steps.match.outputs.run }}
+      # The first step to decide sets it.
+      run: ${{ steps.match.outputs.run || steps.shown.outputs.run }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -45,9 +47,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          # The site also reads each file a page's docs-site marker names, such
-          # as the PDP's decisions for the field access explorer.
-          PATTERN: '\.md$|\.drawio$|\.svg$|\.markdownlint-cli2\.jsonc$|^lychee\.toml$|^\.vale\.ini$|^\.github/styles/|^\.github/workflows/docs-(ci|site)\.yml$|^scripts/diagrams\.sh$|^Makefile$|^website/|^internal/pdp/decision/testdata/decide\.golden\.json$'
+          PATTERN: '\.md$|\.drawio$|\.svg$|\.markdownlint-cli2\.jsonc$|^lychee\.toml$|^\.vale\.ini$|^\.github/styles/|^\.github/workflows/docs-(ci|site)\.yml$|^scripts/diagrams\.sh$|^Makefile$|^website/'
         run: |
           # A manual run has no pull request to compare, so it checks everything.
           if [ -z "$BASE" ]; then
@@ -55,12 +55,42 @@ jobs:
             exit 0
           fi
           # --no-renames lists both paths of a rename, so a file moved out of a
-          # watched path still counts as a change to it.
-          FILES=$(git diff --no-renames --name-only "$BASE...$HEAD")
+          # watched path still counts as a change to it. -z prints each path as
+          # it is, as shown-files does.
+          git diff -z --no-renames --name-only "$BASE...$HEAD" | tr '\0' '\n' > "$RUNNER_TEMP/changed"
           # A doc can link to any file, so deleting or renaming one, Markdown
           # or not, can break a link.
           DELETED=$(git diff --no-renames --diff-filter=D --name-only "$BASE...$HEAD")
-          if grep -qE "$PATTERN" <<< "$FILES" || [ -n "$DELETED" ]; then
+          if grep -qE "$PATTERN" "$RUNNER_TEMP/changed" || [ -n "$DELETED" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            # The docs also show files outside these paths, such as the files
+            # docs-site markers name. The site's own code lists them.
+            echo "list=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up pnpm
+        if: steps.match.outputs.list == 'true'
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: website/package.json
+
+      - name: Set up Node.js
+        if: steps.match.outputs.list == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: website/package.json
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+
+      - name: Match the files the docs show
+        id: shown
+        if: steps.match.outputs.list == 'true'
+        working-directory: website
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --silent run shown-files > "$RUNNER_TEMP/shown-files"
+          if grep -qxF -f "$RUNNER_TEMP/shown-files" "$RUNNER_TEMP/changed"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"

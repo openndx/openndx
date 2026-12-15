@@ -4,9 +4,9 @@
  */
 
 // Writes the site's released docs versions, before each build and dev server
-// start. A version is a release line: its docs are the pages of its newest
-// release, the images they show and the files their markers name
-// (src/lib/siteComponents.ts), taken from that release's tag. A release
+// start. A version is a release line: its docs are the files its newest
+// release's docs show (src/lib/shownFiles.ts), taken from that release's
+// tag. A release
 // whose tag has no documentation index (docs/README.md) has no docs version,
 // so v0.7.x and earlier stay on GitHub.
 //
@@ -22,8 +22,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {pagesOf, parseDocsIndex} from '../src/lib/docsIndex.ts';
-import {localImagesOf} from '../src/lib/pageImages.ts';
-import {markerFilesOf} from '../src/lib/siteComponents.ts';
+import {shownFilesOf} from '../src/lib/shownFiles.ts';
 import {buildSidebar} from '../src/lib/sidebar.ts';
 import {INDEX_PATH, REPO_ROOT, REPOSITORY, VERSIONED_DOCS_DIR, VERSIONED_SIDEBARS_DIR, VERSIONS_FILE, VERSIONS_META_DIR} from '../src/lib/site.ts';
 import {treeFileOf, urlsOf, versionDirOf} from '../src/lib/versions.ts';
@@ -74,11 +73,16 @@ function releases(source: string): Release[] {
     .sort((a, b) => b.major - a.major || b.minor - a.minor || b.patch - a.patch);
 }
 
-/** Writes a file of a tag into a released version's folder, keeping its repository path. */
-function exportFile(tag: string, name: string, repoPath: string, why: string): void {
+/** Fails if a file the release's docs need isn't in its tag. */
+function requireAt(tag: string, repoPath: string, why: string): void {
   if (!gitSucceeds('cat-file', '-e', `${tag}:${repoPath}`)) {
     throw new Error(`${why} at ${tag} is ${repoPath}, which isn't in that tag.`);
   }
+}
+
+/** Writes a file of a tag into a released version's folder, keeping its repository path. */
+function exportFile(tag: string, name: string, repoPath: string, why: string): void {
+  requireAt(tag, repoPath, why);
   const target = path.join(versionDirOf(name), repoPath);
   fs.mkdirSync(path.dirname(target), {recursive: true});
   fs.writeFileSync(target, execFileSync('git', ['show', `${tag}:${repoPath}`], {cwd: REPO_ROOT, maxBuffer: 64 << 20}));
@@ -106,17 +110,15 @@ function main(): void {
     if (!gitSucceeds('cat-file', '-e', `${tag}:${INDEX_PATH}`)) {
       continue;
     }
-    const pages = [...pagesOf(parseDocsIndex(git('show', `${tag}:${INDEX_PATH}`)))].sort();
-    for (const page of pages) {
-      exportFile(tag, name, page, `A page ${INDEX_PATH} links`);
-      const markdown = git('show', `${tag}:${page}`);
-      for (const image of localImagesOf(markdown, page)) {
-        exportFile(tag, name, image, `An image ${page} shows`);
-      }
-      for (const file of markerFilesOf(markdown, page)) {
-        exportFile(tag, name, file, `A file a marker on ${page} names`);
-      }
+    const index = parseDocsIndex(git('show', `${tag}:${INDEX_PATH}`));
+    const read = (page: string): string => {
+      requireAt(tag, page, 'A page of the site');
+      return git('show', `${tag}:${page}`);
+    };
+    for (const file of shownFilesOf(index, read)) {
+      exportFile(tag, name, file.path, file.why);
     }
+    const pages = [...pagesOf(index)].sort();
     fs.mkdirSync(VERSIONS_META_DIR, {recursive: true});
     fs.writeFileSync(treeFileOf(name), git('ls-tree', '-r', '-z', '--name-only', tag));
     versions.push({name, tag, pages});

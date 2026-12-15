@@ -26,17 +26,17 @@ const FILES: Record<string, string> = {
 };
 
 describe('shownFilesOf', () => {
-  it('lists the pages, the images they show from the repository and the files their markers name, once each', () => {
+  it('lists the pages, the images they show from the repository and the files their markers name, once each, with why', () => {
     const index = parseDocsIndex(FILES['docs/README.md']);
     assert.deepEqual(shownFilesOf(index, (repoPath) => FILES[repoPath]), [
-      'README.md',
-      'cmd/oe/README.md',
-      'cmd/pdp/POLICY_MODEL.md',
-      'docs/ARCHITECTURE.md',
-      'docs/README.md',
-      'docs/diagrams/architecture.svg',
-      'docs/diagrams/overview.svg',
-      'internal/pdp/decision/testdata/decide.golden.json',
+      {path: 'README.md', why: 'A page of the site'},
+      {path: 'cmd/oe/README.md', why: 'A page of the site'},
+      {path: 'cmd/pdp/POLICY_MODEL.md', why: 'A page of the site'},
+      {path: 'docs/ARCHITECTURE.md', why: 'A page of the site'},
+      {path: 'docs/README.md', why: 'A page of the site'},
+      {path: 'docs/diagrams/architecture.svg', why: 'An image docs/ARCHITECTURE.md shows'},
+      {path: 'docs/diagrams/overview.svg', why: 'An image README.md shows'},
+      {path: 'internal/pdp/decision/testdata/decide.golden.json', why: 'A file a marker on cmd/pdp/POLICY_MODEL.md names'},
     ]);
   });
 });
