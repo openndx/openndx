@@ -239,6 +239,9 @@ importers:
       '@fontsource-variable/inter':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource-variable/space-grotesk':
+        specifier: 5.3.1
+        version: 5.3.1
       '@mdx-js/react':
         specifier: 3.1.1
         version: 3.1.1(@types/react@19.3.3)(react@19.3.1)
@@ -1537,6 +1540,9 @@ packages:
 
   '@fontsource-variable/inter@5.3.1':
     resolution: {integrity: sha512-McJ04rv2/XRd98ijTMKdCTKTDn3DLEiKQ3ZwZ2/DZ+SZPLDVyBkmECYEOV322SwIljiiUzis+IZ6NxZ7+bUPQQ==}
+
+  '@fontsource-variable/space-grotesk@5.3.1':
+    resolution: {integrity: sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg==}
 
   '@hapi/hoek@9.3.0':
     resolution: {integrity: sha512-/c6rf4UJlmHlC9b5BaNvzAcFv7HZ2QHaV0D4/HNlBdvFnvQq8RI4kYdhyPCl7Xj+oWvTWQ8ujhqS53LIgAe6KQ==}
@@ -8697,6 +8703,8 @@ snapshots:
     optional: true
 
   '@fontsource-variable/inter@5.3.1': {}
+
+  '@fontsource-variable/space-grotesk@5.3.1': {}
 
   '@hapi/hoek@9.3.0': {}
 

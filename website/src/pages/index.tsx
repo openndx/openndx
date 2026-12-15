@@ -3,9 +3,9 @@
  * Copyright (c) 2026 Lanka Software Foundation
  */
 
-// The home page: the project's name and tagline, then a card per section of
-// the documentation index (src/lib/home.ts), from the version served at the
-// root.
+// The home page: the project's name and tagline, under the Lanka Software
+// Foundation's name, then a card per section of the documentation index
+// (src/lib/home.ts), from the version served at the root.
 
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
@@ -28,6 +28,7 @@ export default function Home(): ReactNode {
     <Layout description={siteConfig.tagline}>
       <header className={styles.hero}>
         <div className="container">
+          <p className={styles.eyebrow}>Lanka Software Foundation</p>
           <Heading as="h1" className={styles.title}>
             {siteConfig.title}
           </Heading>
@@ -38,7 +39,7 @@ export default function Home(): ReactNode {
                 Get started
               </Link>
             )}
-            <Link className="button button--secondary button--lg" to={overview}>
+            <Link className={`button button--lg ${styles.ghost}`} to={overview}>
               Overview
             </Link>
           </div>

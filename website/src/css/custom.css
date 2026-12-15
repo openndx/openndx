@@ -3,37 +3,140 @@
  * Copyright (c) 2026 Lanka Software Foundation
  */
 
-/* Inter, served with the site rather than from a font service. */
+/*
+ * The look of the Lanka Software Foundation's website: slate greys, navy in
+ * the home page's header and in the footer, blue for links, and orange for
+ * the one main button. Headings are in Space Grotesk and text in Inter, both
+ * served with the site rather than from a font service.
+ */
 @import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/space-grotesk/index.css';
 
-/* The site's colors: the indigo of the Consent Portal. */
 :root {
-  --ifm-color-primary: #4f46e5;
-  --ifm-color-primary-dark: #362ce1;
-  --ifm-color-primary-darker: #2a1fdf;
-  --ifm-color-primary-darkest: #231ab8;
-  --ifm-color-primary-light: #6860e9;
-  --ifm-color-primary-lighter: #746deb;
-  --ifm-color-primary-lightest: #9a95f0;
+  /* Links and the current page: 5.9:1 on white. */
+  --ifm-color-primary: #0369a1;
+  --ifm-color-primary-dark: #035e91;
+  --ifm-color-primary-darker: #035989;
+  --ifm-color-primary-darkest: #024971;
+  --ifm-color-primary-light: #0373b1;
+  --ifm-color-primary-lighter: #0379b9;
+  --ifm-color-primary-lightest: #0488d1;
+
+  /* Slate greys. Dark mode uses the same scale, reversed. */
+  --ifm-color-gray-0: #ffffff;
+  --ifm-color-gray-100: #f1f5f9;
+  --ifm-color-gray-200: #e2e8f0;
+  --ifm-color-gray-300: #cbd5e1;
+  --ifm-color-gray-400: #b0bccb;
+  --ifm-color-gray-500: #94a3b8;
+  --ifm-color-gray-600: #64748b;
+  --ifm-color-gray-700: #475569;
+  --ifm-color-gray-800: #334155;
+  --ifm-color-gray-900: #0f172a;
+  --ifm-color-gray-1000: #020617;
+
   --ifm-font-family-base: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ifm-heading-font-family: 'Space Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ifm-heading-font-weight: 700;
+  --ifm-heading-color: #0f172a;
+  --ifm-color-content: #334155;
+  --ifm-color-content-secondary: #475569;
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --ifm-navbar-shadow: none;
+  --docusaurus-highlighted-code-line-bg: rgba(15, 23, 42, 0.08);
+
+  /* The main button, navy on orange (6.4:1), and the navy of the header and footer. */
+  --site-accent: #f97316;
+  --site-on-accent: #0f172a;
+  --site-navy: #0f172a;
+  /* The announcement bar, which docusaurus.config.ts colours with these. */
+  --site-notice-background: #f1f5f9;
+  --site-notice-color: #334155;
 }
 
 [data-theme='dark'] {
-  --ifm-color-primary: #818cf8;
-  --ifm-color-primary-dark: #5d6bf6;
-  --ifm-color-primary-darker: #4b5bf5;
-  --ifm-color-primary-darkest: #162af2;
-  --ifm-color-primary-light: #a5adfa;
-  --ifm-color-primary-lighter: #b7bdfb;
-  --ifm-color-primary-lightest: #eceefe;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  /* 11:1 on the dark background. */
+  --ifm-color-primary: #7dd3fc;
+  --ifm-color-primary-dark: #58c7fb;
+  --ifm-color-primary-darker: #46c0fb;
+  --ifm-color-primary-darkest: #0eaef9;
+  --ifm-color-primary-light: #a2dffd;
+  --ifm-color-primary-lighter: #b4e6fd;
+  --ifm-color-primary-lightest: #ecf8ff;
+  --ifm-background-color: #0b1220;
+  --ifm-background-surface-color: #0e1627;
+  --ifm-heading-color: #f1f5f9;
+  --ifm-color-content: #cbd5e1;
+  --ifm-color-content-secondary: #a9b6c9;
+  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.1);
+  --site-accent: #fb923c;
+  --site-navy: #111b31;
+  --site-notice-background: #1a2540;
+  --site-notice-color: #cbd5e1;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+h1 {
+  letter-spacing: -0.02em;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+/* The close button takes the bar's text colour, which follows dark mode. */
+.theme-announcement-bar .close {
+  color: inherit;
 }
 
 /* The wordmark. */
 .navbar__title {
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: var(--ifm-heading-font-family);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/*
+ * Links in a page's text are underlined: their blue differs too little from
+ * the text around them to mark them alone.
+ */
+.markdown a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.button--primary:not(.button--outline) {
+  --ifm-button-background-color: var(--site-accent);
+  --ifm-button-border-color: var(--site-accent);
+  --ifm-button-color: var(--site-on-accent);
+}
+
+.button--primary:not(.button--outline):hover {
+  --ifm-button-background-color: var(--ifm-heading-color);
+  --ifm-button-border-color: var(--ifm-heading-color);
+  --ifm-button-color: var(--ifm-background-color);
+}
+
+.footer--dark {
+  --ifm-footer-background-color: var(--site-navy);
+  --ifm-footer-color: #94a3b8;
+  --ifm-footer-link-color: #cbd5e1;
+  --ifm-footer-link-hover-color: #f8fafc;
+  --ifm-footer-title-color: #f8fafc;
+}
+
+.footer__copyright a {
+  color: var(--ifm-footer-link-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer__copyright a:hover {
+  color: var(--ifm-footer-link-hover-color);
 }

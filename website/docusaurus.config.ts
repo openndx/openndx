@@ -152,6 +152,9 @@ const config: Config = {
         ? {
             id: `main-only-${latestRelease}`,
             content: `These docs describe <code>main</code>. The docs of the latest release, ${latestRelease}, are <a href="${REPOSITORY_URL}/tree/${latestRelease}">on GitHub</a>.`,
+            // Theme colours from custom.css, so the bar follows dark mode.
+            backgroundColor: 'var(--site-notice-background)',
+            textColor: 'var(--site-notice-color)',
             isCloseable: true,
           }
         : undefined,
@@ -184,11 +187,11 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Lanka Software Foundation`,
+      copyright: `Copyright © ${new Date().getFullYear()} <a href="https://opensource.lk">Lanka Software Foundation</a>`,
     },
     prism: {
       theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      darkTheme: prismThemes.nightOwl,
       additionalLanguages: ['bash', 'powershell', 'nginx'],
     },
     mermaid: {
