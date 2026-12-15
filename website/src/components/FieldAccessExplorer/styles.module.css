@@ -12,8 +12,10 @@
 .explorer {
   margin: 1.5rem 0 var(--ifm-leading);
   padding: clamp(1rem, 2.4vw, 1.5rem);
+  border: 1px solid var(--site-glass-border);
   border-radius: 16px;
-  background: var(--ifm-color-emphasis-100);
+  background: var(--site-glass-background);
+  box-shadow: var(--site-glass-shadow);
 }
 
 .explorer .heading {
