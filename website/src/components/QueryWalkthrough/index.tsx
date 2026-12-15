@@ -119,7 +119,7 @@ export default function QueryWalkthrough({howItWorks}: {howItWorks: string}): Re
  */
 function Drawing({layout, step, moving, className}: {layout: Layout; step: Step; moving: boolean; className: string}): ReactNode {
   // The page has two drawings, so each needs its own marker id.
-  const arrow = `arrow-${useId().replace(/[^\w-]/g, '')}`;
+  const arrow = `arrow-${useId()}`;
   return (
     <svg className={classes(className, moving && styles.moving)} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={SUMMARY}>
       <defs>
