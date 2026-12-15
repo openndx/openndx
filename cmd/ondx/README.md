@@ -6,8 +6,8 @@ The OpenNDX command-line tool for operators. It logs you in through your browser
 
 ```mermaid
 flowchart TD
-    accDescr: ondx signs the operator in through the identity provider in a browser, with the OAuth2 authorization code flow and PKCE, then calls the Portal Backend's REST API with the bearer token.
-    ondx[ondx CLI]:::accent -.->|browser login:<br/>OAuth2 code + PKCE| IDP[Identity provider]
+    accDescr: ondx signs the operator in through ThunderID, the embedded identity provider, in a browser, with the OAuth2 authorization code flow and PKCE, then calls the Portal Backend's REST API with the bearer token.
+    ondx[ondx CLI]:::accent -.->|browser login:<br/>OAuth2 code + PKCE| IDP["ThunderID (Embedded IdP)"]
     ondx -->|REST, Bearer token| PB[Portal Backend]:::management
     classDef accent fill:#0f172a,color:#ffffff,stroke:#64748b,stroke-width:2px
     classDef management stroke:#0d9488,stroke-width:2px

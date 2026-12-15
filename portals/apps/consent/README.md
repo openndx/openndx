@@ -12,7 +12,7 @@ sequenceDiagram
     participant OE as Orchestration Engine
     participant CE as Consent Engine
     participant U as Citizen (browser)
-    participant IDP as ThunderID
+    participant IDP as ThunderID<br/>(Embedded IdP)
     C->>OE: query needing consent
     OE->>CE: create consent
     CE-->>OE: pending,<br/>consentPortalUrl

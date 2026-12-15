@@ -10,7 +10,7 @@ flowchart TD
     CLI[ondx CLI]:::management -->|REST, Bearer token| PB[Portal Backend]:::accent
     PB --> DB[(PostgreSQL: portal_backend)]
     PB -->|field policies and<br/>access grants| PDP[Policy Decision Point]:::exchange
-    PB -->|create and delete<br/>app clients| IDP[ThunderID]
+    PB -->|create and delete<br/>app clients| IDP["ThunderID (Embedded IdP)"]
     PB -.->|verify tokens:<br/>JWKS| IDP
     PB -.->|audit records,<br/>OTLP| A[OpenTelemetry backend]
     classDef accent fill:#0f172a,color:#ffffff,stroke:#64748b,stroke-width:2px
@@ -92,7 +92,7 @@ sequenceDiagram
     autonumber
     participant C as Caller
     participant PB as Portal Backend
-    participant IDP as ThunderID
+    participant IDP as ThunderID<br/>(Embedded IdP)
     participant DB as PostgreSQL
     participant PDP
     C->>PB: POST /api/v1/applications

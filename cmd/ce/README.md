@@ -10,7 +10,7 @@ flowchart TD
     OE[Orchestration Engine]:::exchange -->|create consent<br/>internal API, no auth| CE[Consent Engine]:::accent
     CP[Consent Portal]:::exchange -->|list, view, decide<br/>portal API, JWT| CE
     CE --> DB[(PostgreSQL: consent_engine)]
-    CE -.->|fetch signing keys| IDP[ThunderID]
+    CE -.->|fetch signing keys| IDP["ThunderID (Embedded IdP)"]
     classDef accent fill:#0f172a,color:#ffffff,stroke:#64748b,stroke-width:2px
     classDef exchange stroke:#2563eb,stroke-width:2px
 ```
