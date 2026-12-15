@@ -87,7 +87,7 @@ describe('parseDocsIndex', () => {
 
   it('keeps an absolute URL as it is', () => {
     const last = sections[1].entries.at(-1);
-    assert.deepEqual(last, {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', query: '', hash: ''}});
+    assert.deepEqual(last, {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', query: '', hash: '', external: true}});
   });
 
   it('keeps the query apart from the path, so the file still counts as a page', () => {
@@ -99,6 +99,12 @@ describe('parseDocsIndex', () => {
   it('decodes every escape in the path, # included', () => {
     const [link] = parseDocsIndex('- [Guide](../dev/guide%23one%20two.md)\n').links;
     assert.equal(link.target, 'dev/guide#one two.md');
+  });
+
+  it('keeps a decoded path that looks like a URL scheme a repository path', () => {
+    const index = parseDocsIndex('- [Notes](../notes%3Av1.md)\n');
+    assert.deepEqual(index.links, [{label: 'Notes', target: 'notes:v1.md', query: '', hash: ''}]);
+    assert.ok(pagesOf(index).has('notes:v1.md'));
   });
 
   it('resolves a link to a fragment alone to the index itself', () => {
@@ -172,12 +178,16 @@ describe('urlOf', () => {
     assert.equal(urlOf({label: 'Reference', target: 'docs/README.md', query: '', hash: 'reference'}, urls), '/next/docs/#reference');
   });
 
+  it('builds a URL for a repository path that looks like a URL scheme', () => {
+    assert.equal(urlOf({label: 'Notes', target: 'notes:v1.md', query: '', hash: ''}, urls), 'https://github.com/openndx/openndx/blob/main/notes:v1.md');
+  });
+
   it("gives a page its URL in the version, keeping the fragment", () => {
     assert.equal(urlOf({label: 'OE', target: 'cmd/oe/README.md', query: '', hash: 'how-it-works'}, urls), '/next/cmd/oe/#how-it-works');
   });
 
   it('sends a file that is not a page to GitHub, and keeps an absolute URL', () => {
     assert.equal(urlOf({label: 'Spec', target: 'cmd/oe/openapi.yaml', query: '', hash: ''}, urls), 'https://github.com/openndx/openndx/blob/main/cmd/oe/openapi.yaml');
-    assert.equal(urlOf({label: 'Site', target: 'https://example.com/', query: '', hash: ''}, urls), 'https://example.com/');
+    assert.equal(urlOf({label: 'Site', target: 'https://example.com/', query: '', hash: '', external: true}, urls), 'https://example.com/');
   });
 });

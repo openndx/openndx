@@ -14,18 +14,20 @@ import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import {unified} from 'unified';
 import {visit} from 'unist-util-visit';
-import {definitionsOf, isExternal, resolveLink, suffixOf, unresolvedLink} from './links.ts';
+import {definitionsOf, resolveLink, suffixOf, unresolvedLink} from './links.ts';
 import {INDEX_PATH, OVERVIEW_PATH} from './site.ts';
 
 /** A link in the index. */
 export interface IndexLink {
   label: string;
-  /** The target's repository path, or an absolute URL. */
+  /** The target's repository path, or an absolute URL when `external` is set. */
   target: string;
   /** The query with its `?`, or ''. */
   query: string;
   /** The fragment without `#`, or ''. */
   hash: string;
+  /** Set when the link is an absolute URL, which a decoded path never is, whatever it looks like. */
+  external?: true;
 }
 
 /** A row of a table in the index: its first cell, and a link from each other cell. */
@@ -125,7 +127,7 @@ export function parseDocsIndex(markdown: string): DocsIndex {
 export function pagesOf(index: DocsIndex): Set<string> {
   const pages = new Set([OVERVIEW_PATH, INDEX_PATH]);
   for (const link of index.links) {
-    if (!isExternal(link.target) && /\.mdx?$/i.test(link.target)) {
+    if (!link.external && /\.mdx?$/i.test(link.target)) {
       pages.add(link.target);
     }
   }
@@ -134,7 +136,7 @@ export function pagesOf(index: DocsIndex): Set<string> {
 
 /** The URL of a link in a version: a page's URL there, an absolute URL, or the file on GitHub. */
 export function urlOf(link: IndexLink, urls: IndexUrls): string {
-  if (isExternal(link.target)) {
+  if (link.external) {
     return link.target;
   }
   const url = urls.pages.has(link.target) ? urls.pagePath(link.target) : urls.githubUrl(link.target);
@@ -145,7 +147,7 @@ function indexLink(url: string, label: string): IndexLink {
   const link = resolveLink(url, INDEX_PATH);
   switch (link.kind) {
     case 'external':
-      return {label, target: url, query: '', hash: ''};
+      return {label, target: url, query: '', hash: '', external: true};
     case 'self':
       return {label, target: INDEX_PATH, query: link.query, hash: link.hash};
     case 'repo':

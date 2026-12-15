@@ -38,7 +38,7 @@ const SECTIONS: IndexSection[] = [
           {column: 'Configuration', link: {label: 'Configuration', target: 'cmd/pdp/README.md', query: '', hash: 'configuration'}},
         ],
       },
-      {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', query: '', hash: ''}},
+      {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', query: '', hash: '', external: true}},
     ],
   },
 ];
