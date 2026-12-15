@@ -77,11 +77,18 @@
   stroke: var(--ifm-color-primary);
   stroke-width: 2.5;
   stroke-dasharray: 7 6;
-  animation: flow 0.9s linear infinite;
 }
 
-.path.on.back {
-  animation-direction: reverse;
+/* The dashes move only while the walkthrough plays, so Pause, or picking a
+   step, stops all motion, and never for a reader who prefers less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .moving .path.on {
+    animation: flow 0.9s linear infinite;
+  }
+
+  .moving .path.on.back {
+    animation-direction: reverse;
+  }
 }
 
 @keyframes flow {
@@ -141,7 +148,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .path.on {
-    animation: none;
     stroke-dasharray: none;
   }
 

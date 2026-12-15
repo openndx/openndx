@@ -22,27 +22,41 @@ export default function QueryWalkthrough({howItWorks}: {howItWorks: string}): Re
   const [playing, setPlaying] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
   const pausedByReader = useRef(false);
+  const playedByReader = useRef(false);
+  const lessMotion = useRef(false);
   const root = useRef<HTMLDivElement>(null);
 
   // Start once half of it is on screen, unless the reader prefers less motion
-  // or has paused it.
+  // or has paused it. A reader who turns on reduced motion later stops the
+  // automatic playback, but not playback they started with Play.
   useEffect(() => {
     const element = root.current;
     if (!element) {
       return undefined;
     }
-    const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    lessMotion.current = motion.matches;
+    const onMotionChange = (event: MediaQueryListEvent): void => {
+      lessMotion.current = event.matches;
+      if (event.matches && !playedByReader.current) {
+        setPlaying(false);
+      }
+    };
+    motion.addEventListener('change', onMotionChange);
     const observer = new IntersectionObserver(
       ([entry]) => {
         setOnScreen(entry.isIntersecting);
-        if (entry.isIntersecting && !lessMotion && !pausedByReader.current) {
+        if (entry.isIntersecting && !lessMotion.current && !pausedByReader.current) {
           setPlaying(true);
         }
       },
       {threshold: 0.5},
     );
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', onMotionChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -55,19 +69,22 @@ export default function QueryWalkthrough({howItWorks}: {howItWorks: string}): Re
 
   const pick = (index: number): void => {
     pausedByReader.current = true;
+    playedByReader.current = false;
     setPlaying(false);
     setStep(index);
   };
   const toggle = (): void => {
     pausedByReader.current = playing;
+    playedByReader.current = !playing;
     setPlaying(!playing);
   };
+  const moving = playing && onScreen;
 
   return (
     <div ref={root} className={styles.walkthrough}>
       <div className={styles.stage}>
-        <Drawing layout={LAYOUTS.wide} step={STEPS[step]} className={styles.wide} />
-        <Drawing layout={LAYOUTS.tall} step={STEPS[step]} className={styles.tall} />
+        <Drawing layout={LAYOUTS.wide} step={STEPS[step]} moving={moving} className={styles.wide} />
+        <Drawing layout={LAYOUTS.tall} step={STEPS[step]} moving={moving} className={styles.tall} />
       </div>
       <div>
         <ol className={styles.steps}>
@@ -95,9 +112,10 @@ export default function QueryWalkthrough({howItWorks}: {howItWorks: string}): Re
   );
 }
 
-function Drawing({layout, step, className}: {layout: Layout; step: Step; className: string}): ReactNode {
+/** The drawing at one step. Its lit paths' dashes move only while it plays, so Pause stops all motion. */
+function Drawing({layout, step, moving, className}: {layout: Layout; step: Step; moving: boolean; className: string}): ReactNode {
   return (
-    <svg className={className} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={SUMMARY}>
+    <svg className={classes(className, moving && styles.moving)} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={SUMMARY}>
       <rect className={styles.panel} x={layout.panel.x} y={layout.panel.y} width={layout.panel.w} height={layout.panel.h} rx={18} />
       <text className={styles.caption} x={layout.panelCaption.x} y={layout.panelCaption.y} textAnchor="middle">
         OPENNDX
