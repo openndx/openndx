@@ -14,6 +14,7 @@ describe('markerOf', () => {
   it("reads a marker's component and the file it names, from the page's folder", () => {
     assert.deepEqual(markerOf(MARKER, PAGE), {component: 'FieldAccessExplorer', file: 'internal/pdp/decision/testdata/decide.golden.json'});
     assert.deepEqual(markerOf('<!--docs-site:field-access-explorer data.json-->\n', 'docs/README.md'), {component: 'FieldAccessExplorer', file: 'docs/data.json'});
+    assert.deepEqual(markerOf('<!-- docs-site: api-reference openapi.yaml -->', 'cmd/pb/API.md'), {component: 'ApiReference', file: 'cmd/pb/openapi.yaml'});
   });
 
   it('leaves other comments alone', () => {
@@ -23,7 +24,7 @@ describe('markerOf', () => {
 
   it('rejects a marker in the wrong form, with an unknown name, or naming no file of the repository', () => {
     assert.throws(() => markerOf('<!-- docs-site: field-access-explorer -->', PAGE), /isn't in the form <!-- docs-site: <name> <file> -->/);
-    assert.throws(() => markerOf('<!-- docs-site: policy-quiz quiz.json -->', PAGE), /names "policy-quiz", which isn't one of field-access-explorer/);
+    assert.throws(() => markerOf('<!-- docs-site: policy-quiz quiz.json -->', PAGE), /names "policy-quiz", which isn't one of api-reference, field-access-explorer/);
     assert.throws(() => markerOf('<!-- docs-site: field-access-explorer https://example.com/d.json -->', PAGE), /isn't a file of the repository/);
     assert.throws(() => markerOf('<!-- docs-site: field-access-explorer ../../../d.json -->', PAGE), /leaves the repository/);
     assert.throws(() => markerOf('<!-- docs-site: field-access-explorer /d.json -->', PAGE), /starts at the repository root/);
@@ -31,7 +32,7 @@ describe('markerOf', () => {
 
   it('rejects the names of properties that every object inherits', () => {
     for (const name of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
-      assert.throws(() => markerOf(`<!-- docs-site: ${name} data.json -->`, PAGE), new RegExp(`names "${name}", which isn't one of field-access-explorer`));
+      assert.throws(() => markerOf(`<!-- docs-site: ${name} data.json -->`, PAGE), new RegExp(`names "${name}", which isn't one of api-reference, field-access-explorer`));
     }
   });
 });

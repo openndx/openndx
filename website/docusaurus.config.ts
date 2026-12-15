@@ -15,7 +15,7 @@ import {themes as prismThemes} from 'prism-react-renderer';
 import {homeSections} from './src/lib/home.ts';
 import {urlOf} from './src/lib/docsIndex.ts';
 import {ORGANIZATION, OVERVIEW_PATH, pagePathOf, PROJECT, REPOSITORY_URL, slugOf} from './src/lib/site.ts';
-import {includedFiles, locateDoc, readIndex, readVersionsMeta, rootVersion, urlsOf} from './src/lib/versions.ts';
+import {apiPagesIn, includedFiles, locateDoc, readIndex, readVersionsMeta, rootVersion, urlsOf} from './src/lib/versions.ts';
 import repoLinks from './src/remark/repoLinks.ts';
 import siteComponents from './src/remark/siteComponents.ts';
 
@@ -65,13 +65,14 @@ const config: Config = {
     mermaid: true,
     hooks: {onBrokenMarkdownLinks: 'throw'},
     // The docs have no front matter of their own: a page's URL comes from its
-    // repository path, and every page shows the sidebar.
+    // repository path, and every page shows a sidebar, an API page the APIs
+    // tab's and any other the docs'.
     parseFrontMatter: async (params) => {
       const result = await params.defaultParseFrontMatter(params);
       const doc = locateDoc(params.filePath);
       if (doc) {
         result.frontMatter.slug ??= slugOf(doc.repoPath);
-        result.frontMatter.displayed_sidebar ??= 'docs';
+        result.frontMatter.displayed_sidebar ??= apiPagesIn(doc.version).has(doc.repoPath) ? 'apis' : 'docs';
         // The docs plugin reads every version's pages from each version's
         // folder; a page of another version only is left out of this one.
         if (!doc.version.pages.has(doc.repoPath)) {
@@ -166,6 +167,7 @@ const config: Config = {
       title: 'OpenNDX',
       items: [
         {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
+        {type: 'docSidebar', sidebarId: 'apis', position: 'left', label: 'APIs'},
         ...(latest ? [{type: 'docsVersionDropdown', position: 'right'} as const] : []),
         {href: REPOSITORY_URL, label: 'GitHub', position: 'right'},
       ],

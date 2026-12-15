@@ -10,7 +10,7 @@
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {pagesOf, parseDocsIndex} from './docsIndex.ts';
+import {apiPagesOf, pagesOf, parseDocsIndex} from './docsIndex.ts';
 import type {DocsIndex, IndexUrls} from './docsIndex.ts';
 import {githubUrl, INDEX_PATH, pagePathOf, REPO_ROOT, SITE_DIR, VERSIONED_DOCS_DIR, VERSIONS_META_DIR} from './site.ts';
 
@@ -76,6 +76,18 @@ export function readCurrentIndex(): DocsIndex {
 /** A version's documentation index. */
 export function readIndex(version: DocsVersion): DocsIndex {
   return version.name === 'current' ? readCurrentIndex() : parseDocsIndex(fs.readFileSync(path.join(version.dir, INDEX_PATH), 'utf8'));
+}
+
+const apiPages = new Map<string, Set<string>>();
+
+/** A version's API pages, which show the APIs tab's sidebar. */
+export function apiPagesIn(version: DocsVersion): Set<string> {
+  let pages = apiPages.get(version.name);
+  if (!pages) {
+    pages = new Set(apiPagesOf(readIndex(version).sections).map(({page}) => page));
+    apiPages.set(version.name, pages);
+  }
+  return pages;
 }
 
 /** How a version turns links into URLs: its pages under its base path, other files on GitHub at its ref. */

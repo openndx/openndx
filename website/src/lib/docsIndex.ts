@@ -15,7 +15,7 @@ import remarkParse from 'remark-parse';
 import {unified} from 'unified';
 import {visit} from 'unist-util-visit';
 import {definitionsOf, resolveLink, suffixOf, unresolvedLink} from './links.ts';
-import {INDEX_PATH, OVERVIEW_PATH} from './site.ts';
+import {API_COLUMN, INDEX_PATH, OVERVIEW_PATH} from './site.ts';
 
 /** A link in the index. */
 export interface IndexLink {
@@ -123,15 +123,33 @@ export function parseDocsIndex(markdown: string): DocsIndex {
   return {sections, links};
 }
 
+/** Whether a link is to a Markdown file of the repository, which the site makes a page. */
+function isPageLink(link: IndexLink): boolean {
+  return !link.external && /\.mdx?$/i.test(link.target);
+}
+
 /** The site's pages: the overview, the index, and every Markdown file the index links. */
 export function pagesOf(index: DocsIndex): Set<string> {
   const pages = new Set([OVERVIEW_PATH, INDEX_PATH]);
   for (const link of index.links) {
-    if (!link.external && /\.mdx?$/i.test(link.target)) {
+    if (isPageLink(link)) {
       pages.add(link.target);
     }
   }
   return pages;
+}
+
+/**
+ * The API pages the index links: each table row's link in the API column to a
+ * whole page, labelled with the row's first cell, in order.
+ */
+export function apiPagesOf(sections: IndexSection[]): {label: string; page: string}[] {
+  return sections.flatMap((section) =>
+    section.entries.flatMap((entry) => {
+      const link = entry.kind === 'row' ? entry.cells.find((cell) => cell.column === API_COLUMN)?.link : undefined;
+      return entry.kind === 'row' && link && isPageLink(link) && !link.query && !link.hash ? [{label: entry.label, page: link.target}] : [];
+    }),
+  );
 }
 
 /** The URL of a link in a version: a page's URL there, an absolute URL, or the file on GitHub. */

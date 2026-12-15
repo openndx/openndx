@@ -3,12 +3,13 @@
  * Copyright (c) 2026 Lanka Software Foundation
  */
 
-// Builds a docs version's sidebar from its documentation index: the overview,
-// then a category per section of the index, and a sub-category per row of its
-// tables. sidebars.ts builds main's; scripts/generate-versions.ts writes each
-// released version's as JSON.
+// Builds a docs version's sidebars from its documentation index. The docs
+// sidebar has the overview, then a category per section of the index, and a
+// sub-category per row of its tables. The APIs tab's sidebar has each API page
+// the index links. sidebars.ts builds main's; scripts/generate-versions.ts
+// writes each released version's as JSON.
 
-import {urlOf} from './docsIndex.ts';
+import {apiPagesOf, urlOf} from './docsIndex.ts';
 import type {IndexLink, IndexSection, IndexUrls} from './docsIndex.ts';
 import {OVERVIEW_PATH} from './site.ts';
 
@@ -58,6 +59,15 @@ export function buildSidebar(sections: IndexSection[], urls: IndexUrls): Sidebar
     items.push({type: 'category', label: section.title, key: keyOf(section.title), collapsed: false, items: sectionItems});
   }
   return items;
+}
+
+/**
+ * A version's sidebars: `docs`, and `apis`, the APIs tab's, with a doc item per
+ * API page the index links. A version whose index links none has no `apis`.
+ */
+export function buildSidebars(sections: IndexSection[], urls: IndexUrls): Record<string, SidebarItem[]> {
+  const apis = apiPagesOf(sections).map(({label, page}): SidebarItem => ({type: 'doc', id: docIdOf(page), label, key: docIdOf(page)}));
+  return {docs: buildSidebar(sections, urls), ...(apis.length > 0 ? {apis} : {})};
 }
 
 /** The Docusaurus doc id of a page: its repository path without the extension. */

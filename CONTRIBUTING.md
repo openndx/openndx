@@ -231,14 +231,14 @@ The site has a version for each release line from 0.8, built from the line's new
 
 To preview your changes, run `make docs-site-serve` and open <http://localhost:3000/openndx/>. Once a release has docs, that address shows the release, and your changes are the `main (unreleased)` version, at <http://localhost:3000/openndx/next/>. The server reloads when you change a page, but reads `docs/README.md` only at startup, so restart it after you change the index. Search works only in a full build: run `make docs-site`, then `pnpm serve` in `website/`, and open the same address.
 
-A page can show one of the site's components with a marker comment, which GitHub doesn't show. For example, `<!-- docs-site: field-access-explorer ../../internal/pdp/decision/testdata/decide.golden.json -->` in the [policy model](cmd/pdp/POLICY_MODEL.md) shows the field access explorer, with the decisions in that file. The file's path is relative to the page, as an image's is, so each version's page reads its own release's file. [`website/src/lib/siteComponents.ts`](website/src/lib/siteComponents.ts) lists the names a marker can use. A marker with another name, or naming a missing file, fails the build.
+A page can show one of the site's components with a marker comment, which GitHub doesn't show. For example, `<!-- docs-site: field-access-explorer ../../internal/pdp/decision/testdata/decide.golden.json -->` in the [policy model](cmd/pdp/POLICY_MODEL.md) shows the field access explorer, with the decisions in that file. The file's path is relative to the page, as an image's is, so each version's page reads its own release's file. [`website/src/lib/siteComponents.ts`](website/src/lib/siteComponents.ts) lists the names a marker can use. A marker with another name, or naming a missing file, fails the build. Each service's `API.md` shows its `openapi.yaml` with `<!-- docs-site: api-reference openapi.yaml -->`, and the pages that the index's HTTP API column links make up the sidebar of the site's APIs tab.
 
 ## Making Changes
 
 - Keep each pull request focused on a single issue. If a change is large, consider splitting it into a series of smaller pull requests.
 - Write code, configuration and tests as [Code Rules](#code-rules) describes.
 - Update the documentation that your change affects, including the component's README, as [Writing Documentation](#writing-documentation) describes.
-- Each service describes its API in `cmd/<svc>/openapi.yaml`. Any change to a route, a request or response body, a query parameter, a status code, an error code, a required scope or a validation rule must update the specification in the same pull request.
+- Each service describes its API in `cmd/<svc>/openapi.yaml`. Any change to a route, a request or response body, a query parameter, a status code, an error code, a required scope or a validation rule must update the specification in the same pull request. Its `API.md` shows the specification on the [documentation site](#documentation-site).
 - The Admin and Member portals are paused prototypes. Please do not change them.
 
 ### Writing Documentation

@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {pagesOf, parseDocsIndex, urlOf} from './docsIndex.ts';
+import {apiPagesOf, pagesOf, parseDocsIndex, urlOf} from './docsIndex.ts';
 import type {IndexUrls} from './docsIndex.ts';
 
 // An index in the shape of docs/README.md: a lead paragraph, then sections
@@ -116,6 +116,26 @@ describe('parseDocsIndex', () => {
     assert.throws(() => parseDocsIndex('- [OE](/cmd/oe/README.md)\n'), /docs\/README\.md: the link "\/cmd\/oe\/README\.md" starts at the repository root/);
     assert.throws(() => parseDocsIndex('- [Outside](../../outside.md)\n'), /the link "\.\.\/\.\.\/outside\.md" leaves the repository/);
     assert.throws(() => parseDocsIndex('- [Bad](bad%E0.md)\n'), /the link "bad%E0\.md" has a % escape that doesn't decode/);
+  });
+});
+
+describe('apiPagesOf', () => {
+  it("lists each table row's API page, labelled by its first cell, and skips a link to a file or to part of a page", () => {
+    const index = parseDocsIndex(`## Reference
+
+| Component             | HTTP API                                  |
+| --------------------- | ----------------------------------------- |
+| Orchestration Engine  | [API reference](../cmd/oe/API.md)         |
+| Consent Engine        | [openapi.yaml](../cmd/ce/openapi.yaml)    |
+| Portal Backend        | [API reference](../cmd/pb/API.md#members) |
+| Policy Decision Point | [API reference](../cmd/pdp/API.md)        |
+
+- [Consent Engine API](../cmd/ce/API.md)
+`);
+    assert.deepEqual(apiPagesOf(index.sections), [
+      {label: 'Orchestration Engine', page: 'cmd/oe/API.md'},
+      {label: 'Policy Decision Point', page: 'cmd/pdp/API.md'},
+    ]);
   });
 });
 

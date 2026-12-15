@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 import type {IndexSection} from './docsIndex.ts';
-import {buildSidebar, docIdOf} from './sidebar.ts';
+import {buildSidebar, buildSidebars, docIdOf} from './sidebar.ts';
 import type {SidebarItem} from './sidebar.ts';
 import {githubUrl, pagePathOf} from './site.ts';
 
@@ -112,6 +112,25 @@ describe('buildSidebar', () => {
       released.items.slice(1).map((item) => item.type === 'link' && item.href),
       ['/0.8/cmd/oe/#how-it-works', 'https://github.com/openndx/openndx/blob/v0.8.0/AGENTS.md'],
     );
+  });
+});
+
+describe('buildSidebars', () => {
+  const urls = {pages: PAGES, pagePath: (repoPath: string) => pagePathOf('', repoPath), githubUrl: (repoPath: string) => githubUrl('main', repoPath)};
+
+  it('adds the APIs sidebar, a doc item per API page the index links, labelled by its row', () => {
+    const apiRow = (label: string, page: string) => ({kind: 'row' as const, label, cells: [{column: 'HTTP API', link: {label: 'API reference', target: page, query: '', hash: ''}}]});
+    const sections: IndexSection[] = [{title: 'Reference', entries: [apiRow('Orchestration Engine', 'cmd/oe/API.md'), apiRow('Portal Backend', 'cmd/pb/API.md')]}];
+    const sidebars = buildSidebars(sections, {...urls, pages: new Set([...PAGES, 'cmd/oe/API.md', 'cmd/pb/API.md'])});
+    assert.deepEqual(Object.keys(sidebars), ['docs', 'apis']);
+    assert.deepEqual(sidebars.apis, [
+      {type: 'doc', id: 'cmd/oe/API', label: 'Orchestration Engine', key: 'cmd/oe/API'},
+      {type: 'doc', id: 'cmd/pb/API', label: 'Portal Backend', key: 'cmd/pb/API'},
+    ]);
+  });
+
+  it('has no APIs sidebar for an index that links no API page', () => {
+    assert.deepEqual(Object.keys(buildSidebars(SECTIONS, urls)), ['docs']);
   });
 });
 

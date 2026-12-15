@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pagesOf, parseDocsIndex} from '../src/lib/docsIndex.ts';
 import {shownFilesOf} from '../src/lib/shownFiles.ts';
-import {buildSidebar} from '../src/lib/sidebar.ts';
+import {buildSidebars} from '../src/lib/sidebar.ts';
 import {INDEX_PATH, REPO_ROOT, REPOSITORY, VERSIONED_DOCS_DIR, VERSIONED_SIDEBARS_DIR, VERSIONS_FILE, VERSIONS_META_DIR} from '../src/lib/site.ts';
 import {treeFileOf, urlsOf, versionDirOf} from '../src/lib/versions.ts';
 import type {ReleasedVersion, VersionsMeta} from '../src/lib/versions.ts';
@@ -124,13 +124,13 @@ function main(): void {
     versions.push({name, tag, pages});
   }
 
-  // A version's sidebar links its pages' sections by URL, and the URL depends
+  // A version's sidebars link its pages' sections by URL, and the URL depends
   // on whether the version is the newest, which is served at the root.
   fs.mkdirSync(VERSIONED_SIDEBARS_DIR, {recursive: true});
   for (const [i, version] of versions.entries()) {
     const urls = urlsOf({pages: new Set(version.pages), base: i === 0 ? '' : `/${version.name}`, ref: version.tag});
-    const sidebar = buildSidebar(parseDocsIndex(git('show', `${version.tag}:${INDEX_PATH}`)).sections, urls);
-    fs.writeFileSync(path.join(VERSIONED_SIDEBARS_DIR, `version-${version.name}-sidebars.json`), `${JSON.stringify({docs: sidebar}, null, 2)}\n`);
+    const sidebars = buildSidebars(parseDocsIndex(git('show', `${version.tag}:${INDEX_PATH}`)).sections, urls);
+    fs.writeFileSync(path.join(VERSIONED_SIDEBARS_DIR, `version-${version.name}-sidebars.json`), `${JSON.stringify(sidebars, null, 2)}\n`);
   }
 
   const meta: VersionsMeta = {latestRelease: all[0]?.tag, versions};

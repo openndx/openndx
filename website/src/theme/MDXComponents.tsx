@@ -8,9 +8,11 @@
 // markers use but this map lacks fails the build.
 
 import MDXComponents from '@theme-original/MDXComponents';
+import ApiReference from '../components/ApiReference';
 import FieldAccessExplorer from '../components/FieldAccessExplorer';
 
 export default {
   ...MDXComponents,
+  ApiReference,
   FieldAccessExplorer,
 };

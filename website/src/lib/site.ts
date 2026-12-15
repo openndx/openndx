@@ -29,6 +29,12 @@ export const INDEX_PATH = 'docs/README.md';
 /** The project's README: each version's overview page, at `/overview/`. */
 export const OVERVIEW_PATH = 'README.md';
 
+/**
+ * The column of the index's tables that links each service's API page. Those
+ * pages make up the APIs tab's sidebar.
+ */
+export const API_COLUMN = 'HTTP API';
+
 // What scripts/generate-versions.ts writes. Docusaurus reads the first three.
 export const VERSIONED_DOCS_DIR = path.join(SITE_DIR, 'versioned_docs');
 export const VERSIONED_SIDEBARS_DIR = path.join(SITE_DIR, 'versioned_sidebars');

@@ -23,7 +23,10 @@ import {resolveLink, unresolvedLink} from './links.ts';
  * because looking up a marker's name in an object would also find the
  * properties every object inherits, such as `toString`.
  */
-export const SITE_COMPONENTS: ReadonlyMap<string, string> = new Map([['field-access-explorer', 'FieldAccessExplorer']]);
+export const SITE_COMPONENTS: ReadonlyMap<string, string> = new Map([
+  ['api-reference', 'ApiReference'],
+  ['field-access-explorer', 'FieldAccessExplorer'],
+]);
 
 export interface Marker {
   /** The React component's name. */

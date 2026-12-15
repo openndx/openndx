@@ -12,6 +12,7 @@ catalog:
   "@docusaurus/module-type-aliases": 3.10.2
   "@docusaurus/plugin-content-docs": 3.10.2
   "@docusaurus/preset-classic": 3.10.2
+  "@docusaurus/theme-common": 3.10.2
   "@docusaurus/theme-mermaid": 3.10.2
   "@docusaurus/tsconfig": 3.10.2
   "@docusaurus/types": 3.10.2
@@ -19,6 +20,9 @@ catalog:
 allowBuilds:
   "@swc/core": false
   core-js: false
+  # Its script only switches its files between Vue 2 and 3; it ships Vue 3's,
+  # which Scalar's API reference uses.
+  vue-demi: false
 
 # Every copy of the docs plugin is the site's own. The search plugin depends on
 # it too, and a second copy would come with React contexts that the site's

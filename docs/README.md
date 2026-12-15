@@ -27,14 +27,14 @@ A data consumer sends OpenNDX one query. OpenNDX checks the consumer's access, g
 
 ## Reference
 
-| Component             | Overview                                    | Configuration                                                    | HTTP API                                |
-| --------------------- | ------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------- |
-| Orchestration Engine  | [README](../cmd/oe/README.md)               | [CONFIGURATION.md](../cmd/oe/CONFIGURATION.md)                   | [openapi.yaml](../cmd/oe/openapi.yaml)  |
-| Policy Decision Point | [README](../cmd/pdp/README.md)              | [Configuration](../cmd/pdp/README.md#configuration)              | [openapi.yaml](../cmd/pdp/openapi.yaml) |
-| Consent Engine        | [README](../cmd/ce/README.md)               | [Configuration](../cmd/ce/README.md#configuration)               | [openapi.yaml](../cmd/ce/openapi.yaml)  |
-| Portal Backend        | [README](../cmd/pb/README.md)               | [CONFIGURATION.md](../cmd/pb/CONFIGURATION.md)                   | [openapi.yaml](../cmd/pb/openapi.yaml)  |
-| `ondx` CLI            | [README](../cmd/ondx/README.md)             | [Configuration](../cmd/ondx/README.md#configuration)             | n/a                                     |
-| Consent Portal        | [README](../portals/apps/consent/README.md) | [Configuration](../portals/apps/consent/README.md#configuration) | n/a                                     |
+| Component             | Overview                                    | Configuration                                                    | HTTP API                           |
+| --------------------- | ------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------- |
+| Orchestration Engine  | [README](../cmd/oe/README.md)               | [CONFIGURATION.md](../cmd/oe/CONFIGURATION.md)                   | [API reference](../cmd/oe/API.md)  |
+| Policy Decision Point | [README](../cmd/pdp/README.md)              | [Configuration](../cmd/pdp/README.md#configuration)              | [API reference](../cmd/pdp/API.md) |
+| Consent Engine        | [README](../cmd/ce/README.md)               | [Configuration](../cmd/ce/README.md#configuration)               | [API reference](../cmd/ce/API.md)  |
+| Portal Backend        | [README](../cmd/pb/README.md)               | [CONFIGURATION.md](../cmd/pb/CONFIGURATION.md)                   | [API reference](../cmd/pb/API.md)  |
+| `ondx` CLI            | [README](../cmd/ondx/README.md)             | [Configuration](../cmd/ondx/README.md#configuration)             | n/a                                |
+| Consent Portal        | [README](../portals/apps/consent/README.md) | [Configuration](../portals/apps/consent/README.md#configuration) | n/a                                |
 
 - [Portals workspace](../portals/README.md), including the paused Admin and Member Portals
 - [Token validation](../internal/authn/README.md), shared by the services
