@@ -37,10 +37,11 @@ export const VERSIONS_META_DIR = path.join(SITE_DIR, '.versions');
 
 /**
  * The slug of the page for a Markdown file: its repository path, lowercased,
- * with `_` as `-` and without the extension. A README is its folder's page.
- * `cmd/ce/CONSENT_LIFECYCLE.md` becomes `/cmd/ce/consent-lifecycle`, and
- * `cmd/ce/README.md` becomes `/cmd/ce`. The project's README is `/overview`,
- * since the site's home page is its own.
+ * without the extension, and with every character but a letter, a digit, `.`
+ * and `-` turned into `-`, so a URL reads it as plain path. A README is its
+ * folder's page. `cmd/ce/CONSENT_LIFECYCLE.md` becomes
+ * `/cmd/ce/consent-lifecycle`, and `cmd/ce/README.md` becomes `/cmd/ce`. The
+ * project's README is `/overview`, since the site's home page is its own.
  */
 export function slugOf(repoPath: string): string {
   if (repoPath === OVERVIEW_PATH) {
@@ -50,7 +51,7 @@ export function slugOf(repoPath: string): string {
   if (parts.at(-1)?.toLowerCase() === 'readme') {
     parts.pop();
   }
-  return `/${parts.map((part) => part.toLowerCase().replaceAll('_', '-')).join('/')}`;
+  return `/${parts.map((part) => part.toLowerCase().replace(/[^a-z0-9.-]/g, '-')).join('/')}`;
 }
 
 /** The URL path of a page, under its version's base path, with the trailing slash. */

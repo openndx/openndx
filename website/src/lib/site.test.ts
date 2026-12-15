@@ -13,6 +13,14 @@ describe('slugOf', () => {
     assert.equal(slugOf('docs/ARCHITECTURE.md'), '/docs/architecture');
   });
 
+  it('turns any other character a URL would read specially into a hyphen', () => {
+    assert.equal(slugOf('dev/guide#one.md'), '/dev/guide-one');
+    assert.equal(slugOf('dev/why?.md'), '/dev/why-');
+    assert.equal(slugOf('docs/notes:v1.md'), '/docs/notes-v1');
+    assert.equal(slugOf('docs/a b%20c.md'), '/docs/a-b-20c');
+    assert.equal(slugOf('docs/v1.2/README.md'), '/docs/v1.2');
+  });
+
   it("gives a README its folder's slug, and the project's README /overview", () => {
     assert.equal(slugOf('cmd/ce/README.md'), '/cmd/ce');
     assert.equal(slugOf('docs/README.md'), '/docs');
