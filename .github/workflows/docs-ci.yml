@@ -45,7 +45,9 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
-          PATTERN: '\.md$|\.drawio$|\.svg$|\.markdownlint-cli2\.jsonc$|^lychee\.toml$|^\.vale\.ini$|^\.github/styles/|^\.github/workflows/docs-(ci|site)\.yml$|^scripts/diagrams\.sh$|^Makefile$|^website/'
+          # The site also reads each file a page's docs-site marker names, such
+          # as the PDP's decisions for the field access explorer.
+          PATTERN: '\.md$|\.drawio$|\.svg$|\.markdownlint-cli2\.jsonc$|^lychee\.toml$|^\.vale\.ini$|^\.github/styles/|^\.github/workflows/docs-(ci|site)\.yml$|^scripts/diagrams\.sh$|^Makefile$|^website/|^internal/pdp/decision/testdata/decide\.golden\.json$'
         run: |
           # A manual run has no pull request to compare, so it checks everything.
           if [ -z "$BASE" ]; then

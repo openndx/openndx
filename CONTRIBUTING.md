@@ -229,7 +229,7 @@ The site has a version for each release line from 0.8, built from the line's new
 
 To preview your changes, run `make docs-site-serve` and open <http://localhost:3000/openndx/>. Once a release has docs, that address shows the release, and your changes are the `main (unreleased)` version, at <http://localhost:3000/openndx/next/>. The server reloads when you change a page, but reads `docs/README.md` only at startup, so restart it after you change the index. Search works only in a full build: run `make docs-site`, then `pnpm serve` in `website/`, and open the same address.
 
-A page can show one of the site's components with a marker comment, which GitHub doesn't show. For example, `<!-- docs-site: field-access-explorer ../../internal/pdp/decision/testdata/decide.golden.json -->` in the [policy model](cmd/pdp/POLICY_MODEL.md) shows the field access explorer, with the decisions in that file. The file's path is relative to the page, as an image's is, so each version's page reads its own release's file. [`website/src/lib/siteComponents.ts`](website/src/lib/siteComponents.ts) lists the names a marker can use. A marker with another name, or naming a missing file, fails the build.
+A page can show one of the site's components with a marker comment, which GitHub doesn't show. For example, `<!-- docs-site: field-access-explorer ../../internal/pdp/decision/testdata/decide.golden.json -->` in the [policy model](cmd/pdp/POLICY_MODEL.md) shows the field access explorer, with the decisions in that file. The file's path is relative to the page, as an image's is, so each version's page reads its own release's file. [`website/src/lib/siteComponents.ts`](website/src/lib/siteComponents.ts) lists the names a marker can use. A marker with another name, or naming a missing file, fails the build. Add the file a new marker names to `PATTERN` in the `changes` job of the Docs CI workflow, [`.github/workflows/docs-ci.yml`](.github/workflows/docs-ci.yml), so that a pull request changing only that file still checks the site.
 
 ## Making Changes
 
@@ -360,7 +360,7 @@ Each component's validate workflow runs when a pull request changes that compone
 
 The integration tests run when a pull request changes the Orchestration Engine, the Policy Decision Point or the Consent Engine, a shared package they use, `go.mod`, `go.sum` or `tests/integration`. The `paths` filters in `.github/workflows/integration-tests.yml` list them.
 
-The Docs CI workflow runs `make mdlint`, `make linkcheck`, `make prose`, `make docs-site-test` and `make docs-site` when a pull request changes a Markdown file, a docs check setting or the [documentation site](#documentation-site). The prose check lists Vale's findings without failing; add a word it doesn't know to [`.github/styles/config/vocabularies/OpenNDX/accept.txt`](.github/styles/config/vocabularies/OpenNDX/accept.txt).
+The Docs CI workflow runs `make mdlint`, `make linkcheck`, `make prose`, `make docs-site-test` and `make docs-site` when a pull request changes a Markdown file, a docs check setting, the [documentation site](#documentation-site) or a file that a page's marker names. The prose check lists Vale's findings without failing; add a word it doesn't know to [`.github/styles/config/vocabularies/OpenNDX/accept.txt`](.github/styles/config/vocabularies/OpenNDX/accept.txt).
 
 A TruffleHog secret scan and the [license header check](#license-headers) run on every pull request, and CodeRabbit, an automated reviewer, also comments on pull requests.
 
