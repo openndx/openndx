@@ -4,8 +4,10 @@
 # Weekly version updates for the Go modules, the portal packages, the GitHub
 # Actions and the Docker base images. Minor and patch updates arrive grouped,
 # one pull request per ecosystem; a major update arrives on its own, for
-# review. Updates for vulnerable dependencies, indirect ones included, come
-# from Dependabot security updates, a repository setting, not from this file.
+# review. Node's majors, the Consent Portal's base image and the types, are
+# ignored: they move with engines.node in each package.json, by hand. Updates
+# for vulnerable dependencies, indirect ones included, come from Dependabot
+# security updates, a repository setting, not from this file.
 version: 2
 
 updates:
@@ -51,6 +53,11 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # Node's types follow engines.node in portals/package.json.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
     groups:
       # Peer-coupled packages, which must move in lockstep, majors included.
       react-ecosystem:
@@ -86,6 +93,11 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # Node's types follow engines.node in website/package.json.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
     groups:
       # Docusaurus packages share one version, and the search plugin builds on
       # them, so they move together, majors included.
@@ -135,6 +147,12 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      # The Consent Portal builds on the Node line of engines.node in
+      # portals/package.json.
+      - dependency-name: node
+        update-types:
+          - version-update:semver-major
     groups:
       minor-and-patch:
         update-types:
