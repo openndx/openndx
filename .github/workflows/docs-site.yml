@@ -4,12 +4,12 @@
 # Builds the documentation site from the repository's Markdown (website/) and
 # deploys it to GitHub Pages, at https://openndx.github.io/openndx/.
 #
-# It runs on every push to main, which updates main's docs. The pages also show
-# files that aren't Markdown, such as the diagrams' SVGs, so a list of paths to
-# watch would miss changes. release.yml dispatches it once a release is
-# published, which adds or updates that release line's docs: a release created
-# with GITHUB_TOKEN triggers no workflow, and a dispatch is the exception. A
-# manual run on main redeploys.
+# A push to main deploys only if it changes a file main's docs show, or the
+# site itself; `pnpm shown-files` in website/ lists the files the docs show.
+# release.yml dispatches it once a release is published, which adds or updates
+# that release line's docs: a release created with GITHUB_TOKEN triggers no
+# workflow, and a dispatch is the exception. A dispatch, from release.yml or by
+# hand on main, always deploys.
 name: Docs Site
 
 on:
@@ -19,17 +19,85 @@ on:
 
 permissions: {}
 
-# One deployment at a time. A newer run waits for the one in progress, rather
-# than cancelling it, and every run rebuilds the whole site.
+# One run at a time. A newer run waits for the one in progress, rather than
+# cancelling it, and replaces a run that is still waiting. Nothing is lost
+# that way: a push's check compares with the last successful run, and every
+# deploy rebuilds the whole site.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  changes:
+    name: Check for site changes
+    # Only a push is checked: a dispatch always deploys. Forks don't deploy,
+    # and only main is deployed.
+    if: github.event_name == 'push' && github.repository_owner == 'openndx' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read # list this workflow's runs
+      contents: read
+    outputs:
+      deploy: ${{ steps.match.outputs.deploy }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # The last successful run's commit can be any number of commits back.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: website/package.json
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: website/package.json
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+
+      - name: List the files main's docs show
+        working-directory: website
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --silent run shown-files > "$RUNNER_TEMP/shown-files"
+
+      - name: Match changed files
+        id: match
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The last successful run, not the previous push: a run that failed,
+          # or that a newer run replaced while it waited, deployed nothing.
+          BASE=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow docs-site.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "No earlier successful run to compare with, so the site is deployed."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # --no-renames lists both paths of a rename.
+          CHANGED=$(git diff --no-renames --name-only "$BASE" HEAD)
+          # The site itself: its code, its Makefile target and this workflow.
+          SITE='^(website/|Makefile$|\.github/workflows/docs-site\.yml$)'
+          if grep -qE "$SITE" <<< "$CHANGED" || grep -qxF -f "$RUNNER_TEMP/shown-files" <<< "$CHANGED"; then
+            echo "Since $BASE, a file main's docs show, or the site itself, changed, so the site is deployed."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Since $BASE, no file main's docs show changed, nor the site, so the site isn't deployed."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: Build
-    # Forks don't deploy, and only main is deployed.
-    if: github.repository_owner == 'openndx' && github.ref == 'refs/heads/main'
+    needs: changes
+    # Forks don't deploy, and only main is deployed. A push builds only if the
+    # check found a change; a dispatch skips the check.
+    if: >-
+      ${{ !cancelled() && github.repository_owner == 'openndx' && github.ref == 'refs/heads/main'
+      && (github.event_name != 'push' || needs.changes.outputs.deploy == 'true') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -70,7 +138,9 @@ jobs:
   deploy:
     name: Deploy
     needs: build
-    if: github.repository_owner == 'openndx' && github.ref == 'refs/heads/main'
+    # After a dispatch the check is skipped, which would skip this job too
+    # without a condition of its own; the build runs only on main, in openndx.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

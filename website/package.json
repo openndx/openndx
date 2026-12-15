@@ -10,6 +10,7 @@
   },
   "scripts": {
     "versions": "jiti scripts/generate-versions.ts",
+    "shown-files": "jiti scripts/shown-files.ts",
     "start": "pnpm run versions && docusaurus start",
     "build": "pnpm run versions && docusaurus build",
     "serve": "docusaurus serve",
