@@ -24,6 +24,7 @@ const version = {
       'Makefile',
       'cmd/oe/README.md',
       'cmd/oe/config.example.yaml',
+      'cmd/oe/config#sample.yaml',
       'cmd/oe/flow.svg',
       'internal/oe/federator/federator.go',
       'portals/apps/admin/README.md',
@@ -45,6 +46,10 @@ describe('rewriteLink', () => {
   it('points a link to a folder at its GitHub tree', () => {
     assert.equal(rewriteLink('../../internal/oe/', 'cmd/oe/README.md', version), `${TREE}/internal/oe`);
     assert.equal(rewriteLink('./', 'README.md', version), `${TREE}/`);
+  });
+
+  it("keeps a decoded # in the file's name when it links the file on GitHub", () => {
+    assert.equal(rewriteLink('config%23sample.yaml#L2', 'cmd/oe/README.md', version), `${BLOB}/cmd/oe/config%23sample.yaml#L2`);
   });
 
   it('keeps the query and fragment', () => {

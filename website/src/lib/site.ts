@@ -58,7 +58,10 @@ export function pagePathOf(base: string, repoPath: string): string {
   return `${base}${slugOf(repoPath)}/`;
 }
 
-/** The GitHub URL of a file or folder at a ref. */
+/**
+ * The GitHub URL of a file or folder at a ref. Each part of the path is
+ * escaped, so a `#` or `?` in a name stays in the path.
+ */
 export function githubUrl(ref: string, repoPath: string, kind: 'blob' | 'tree' = 'blob'): string {
-  return `${REPOSITORY_URL}/${kind}/${ref}/${encodeURI(repoPath)}`;
+  return `${REPOSITORY_URL}/${kind}/${ref}/${repoPath.split('/').map(encodeURIComponent).join('/')}`;
 }
