@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {isExternal, pagesOf, parseDocsIndex, urlOf} from './docsIndex.ts';
+import {pagesOf, parseDocsIndex, urlOf} from './docsIndex.ts';
 import type {IndexUrls} from './docsIndex.ts';
 
 // An index in the shape of docs/README.md: a lead paragraph, then sections
@@ -43,9 +43,9 @@ describe('parseDocsIndex', () => {
 
   it("resolves each link from docs/, and keeps its label as plain text and its fragment", () => {
     assert.deepEqual(sections[0].entries, [
-      {kind: 'link', link: {label: 'Local end-to-end walkthrough', target: 'dev/WALKTHROUGH.md', hash: ''}},
-      {kind: 'link', link: {label: 'Manage members with the ondx CLI', target: 'cmd/ondx/README.md', hash: ''}},
-      {kind: 'link', link: {label: 'How the Orchestration Engine answers a query', target: 'cmd/oe/README.md', hash: 'how-it-works'}},
+      {kind: 'link', link: {label: 'Local end-to-end walkthrough', target: 'dev/WALKTHROUGH.md', query: '', hash: ''}},
+      {kind: 'link', link: {label: 'Manage members with the ondx CLI', target: 'cmd/ondx/README.md', query: '', hash: ''}},
+      {kind: 'link', link: {label: 'How the Orchestration Engine answers a query', target: 'cmd/oe/README.md', query: '', hash: 'how-it-works'}},
     ]);
   });
 
@@ -55,9 +55,9 @@ describe('parseDocsIndex', () => {
       kind: 'row',
       label: 'Orchestration Engine',
       cells: [
-        {column: 'Overview', link: {label: 'README', target: 'cmd/oe/README.md', hash: ''}},
-        {column: 'Configuration', link: {label: 'CONFIGURATION.md', target: 'cmd/oe/CONFIGURATION.md', hash: ''}},
-        {column: 'HTTP API', link: {label: 'openapi.yaml', target: 'cmd/oe/openapi.yaml', hash: ''}},
+        {column: 'Overview', link: {label: 'README', target: 'cmd/oe/README.md', query: '', hash: ''}},
+        {column: 'Configuration', link: {label: 'CONFIGURATION.md', target: 'cmd/oe/CONFIGURATION.md', query: '', hash: ''}},
+        {column: 'HTTP API', link: {label: 'openapi.yaml', target: 'cmd/oe/openapi.yaml', query: '', hash: ''}},
       ],
     });
     assert.equal(cli.kind === 'row' && cli.label, 'ondx CLI');
@@ -75,14 +75,36 @@ describe('parseDocsIndex', () => {
 [sample providers]: ../dev/README.md#sample-people
 `).sections;
     assert.deepEqual(section.entries, [
-      {kind: 'link', link: {label: 'Walkthrough', target: 'dev/WALKTHROUGH.md', hash: ''}},
-      {kind: 'link', link: {label: 'Sample providers', target: 'dev/README.md', hash: 'sample-people'}},
+      {kind: 'link', link: {label: 'Walkthrough', target: 'dev/WALKTHROUGH.md', query: '', hash: ''}},
+      {kind: 'link', link: {label: 'Sample providers', target: 'dev/README.md', query: '', hash: 'sample-people'}},
     ]);
   });
 
   it('keeps an absolute URL as it is', () => {
     const last = sections[1].entries.at(-1);
-    assert.deepEqual(last, {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', hash: ''}});
+    assert.deepEqual(last, {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', query: '', hash: ''}});
+  });
+
+  it('keeps the query apart from the path, so the file still counts as a page', () => {
+    const index = parseDocsIndex('## Guides\n\n- [Guide](GUIDE.md?source=index#setup)\n');
+    assert.deepEqual(index.links, [{label: 'Guide', target: 'docs/GUIDE.md', query: '?source=index', hash: 'setup'}]);
+    assert.ok(pagesOf(index).has('docs/GUIDE.md'));
+  });
+
+  it('decodes every escape in the path, # included', () => {
+    const [link] = parseDocsIndex('- [Guide](../dev/guide%23one%20two.md)\n').links;
+    assert.equal(link.target, 'dev/guide#one two.md');
+  });
+
+  it('resolves a link to a fragment alone to the index itself', () => {
+    const [link] = parseDocsIndex('- [Reference](#reference)\n').links;
+    assert.deepEqual(link, {label: 'Reference', target: 'docs/README.md', query: '', hash: 'reference'});
+  });
+
+  it('rejects a link that starts at the repository root, leaves the repository or does not decode', () => {
+    assert.throws(() => parseDocsIndex('- [OE](/cmd/oe/README.md)\n'), /docs\/README\.md: the link "\/cmd\/oe\/README\.md" starts at the repository root/);
+    assert.throws(() => parseDocsIndex('- [Outside](../../outside.md)\n'), /the link "\.\.\/\.\.\/outside\.md" leaves the repository/);
+    assert.throws(() => parseDocsIndex('- [Bad](bad%E0.md)\n'), /the link "bad%E0\.md" has a % escape that doesn't decode/);
   });
 });
 
@@ -134,26 +156,23 @@ See also the [policy model](../cmd/pdp/POLICY_MODEL.md).
 
 describe('urlOf', () => {
   const urls: IndexUrls = {
-    pages: new Set(['cmd/oe/README.md']),
-    pagePath: (repoPath) => `/next/${repoPath.replace('/README.md', '')}/`,
+    pages: new Set(['cmd/oe/README.md', 'docs/README.md']),
+    pagePath: (repoPath) => `/next/${repoPath.replace(/\/?README\.md$/, '')}/`,
     githubUrl: (repoPath) => `https://github.com/openndx/openndx/blob/main/${repoPath}`,
   };
 
+  it('puts back the query and the fragment', () => {
+    assert.equal(urlOf({label: 'OE', target: 'cmd/oe/README.md', query: '?source=index', hash: 'how-it-works'}, urls), '/next/cmd/oe/?source=index#how-it-works');
+    assert.equal(urlOf({label: 'Spec', target: 'cmd/oe/openapi.yaml', query: '?plain=1', hash: ''}, urls), 'https://github.com/openndx/openndx/blob/main/cmd/oe/openapi.yaml?plain=1');
+    assert.equal(urlOf({label: 'Reference', target: 'docs/README.md', query: '', hash: 'reference'}, urls), '/next/docs/#reference');
+  });
+
   it("gives a page its URL in the version, keeping the fragment", () => {
-    assert.equal(urlOf({label: 'OE', target: 'cmd/oe/README.md', hash: 'how-it-works'}, urls), '/next/cmd/oe/#how-it-works');
+    assert.equal(urlOf({label: 'OE', target: 'cmd/oe/README.md', query: '', hash: 'how-it-works'}, urls), '/next/cmd/oe/#how-it-works');
   });
 
   it('sends a file that is not a page to GitHub, and keeps an absolute URL', () => {
-    assert.equal(urlOf({label: 'Spec', target: 'cmd/oe/openapi.yaml', hash: ''}, urls), 'https://github.com/openndx/openndx/blob/main/cmd/oe/openapi.yaml');
-    assert.equal(urlOf({label: 'Site', target: 'https://example.com/', hash: ''}, urls), 'https://example.com/');
-  });
-});
-
-describe('isExternal', () => {
-  it('tells absolute URLs from repository paths', () => {
-    assert.equal(isExternal('https://example.com/'), true);
-    assert.equal(isExternal('mailto:security@opensource.lk'), true);
-    assert.equal(isExternal('../cmd/oe/README.md'), false);
-    assert.equal(isExternal('cmd/oe/openapi.yaml'), false);
+    assert.equal(urlOf({label: 'Spec', target: 'cmd/oe/openapi.yaml', query: '', hash: ''}, urls), 'https://github.com/openndx/openndx/blob/main/cmd/oe/openapi.yaml');
+    assert.equal(urlOf({label: 'Site', target: 'https://example.com/', query: '', hash: ''}, urls), 'https://example.com/');
   });
 });

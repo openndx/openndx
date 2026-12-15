@@ -8,13 +8,13 @@
 // home page's cards (home.ts): listing a doc in the index is what puts it on
 // the site.
 
-import path from 'node:path';
 import type {Nodes} from 'mdast';
 import {toString} from 'mdast-util-to-string';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import {unified} from 'unified';
 import {visit} from 'unist-util-visit';
+import {isExternal, resolveLink, suffixOf, unresolvedLink} from './links.ts';
 import {INDEX_PATH, OVERVIEW_PATH} from './site.ts';
 
 /** A link in the index. */
@@ -22,6 +22,8 @@ export interface IndexLink {
   label: string;
   /** The target's repository path, or an absolute URL. */
   target: string;
+  /** The query with its `?`, or ''. */
+  query: string;
   /** The fragment without `#`, or ''. */
   hash: string;
 }
@@ -139,19 +141,19 @@ export function urlOf(link: IndexLink, urls: IndexUrls): string {
     return link.target;
   }
   const url = urls.pages.has(link.target) ? urls.pagePath(link.target) : urls.githubUrl(link.target);
-  return link.hash ? `${url}#${link.hash}` : url;
-}
-
-/** Whether a link target is an absolute URL, such as `https://…` or `mailto:…`. */
-export function isExternal(url: string): boolean {
-  return /^[a-z][a-z0-9+.-]*:/i.test(url);
+  return url + suffixOf(link);
 }
 
 function indexLink(url: string, label: string): IndexLink {
-  const [target, hash = ''] = url.split('#', 2);
-  if (isExternal(target)) {
-    return {label, target: url, hash: ''};
+  const link = resolveLink(url, INDEX_PATH);
+  switch (link.kind) {
+    case 'external':
+      return {label, target: url, query: '', hash: ''};
+    case 'self':
+      return {label, target: INDEX_PATH, query: link.query, hash: link.hash};
+    case 'repo':
+      return {label, target: link.path, query: link.query, hash: link.hash};
+    default:
+      throw unresolvedLink(INDEX_PATH, url, link.kind);
   }
-  // The index's links are relative to its own folder, docs/.
-  return {label, target: path.posix.join(path.posix.dirname(INDEX_PATH), decodeURI(target)), hash};
 }

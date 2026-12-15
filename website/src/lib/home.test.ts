@@ -18,7 +18,7 @@ const URLS: IndexUrls = {
 describe('homeSections', () => {
   const sections = homeSections(
     [
-      {title: 'Get started', entries: [{kind: 'link', link: {label: 'Walkthrough', target: 'dev/WALKTHROUGH.md', hash: ''}}]},
+      {title: 'Get started', entries: [{kind: 'link', link: {label: 'Walkthrough', target: 'dev/WALKTHROUGH.md', query: '', hash: ''}}]},
       {
         title: 'Reference',
         entries: [
@@ -26,12 +26,12 @@ describe('homeSections', () => {
             kind: 'row',
             label: 'Orchestration Engine',
             cells: [
-              {column: 'Overview', link: {label: 'README', target: 'cmd/oe/README.md', hash: ''}},
-              {column: 'HTTP API', link: {label: 'openapi.yaml', target: 'cmd/oe/openapi.yaml', hash: ''}},
+              {column: 'Overview', link: {label: 'README', target: 'cmd/oe/README.md', query: '', hash: ''}},
+              {column: 'HTTP API', link: {label: 'openapi.yaml', target: 'cmd/oe/openapi.yaml', query: '', hash: ''}},
             ],
           },
           {kind: 'row', label: 'Unlinked', cells: []},
-          {kind: 'link', link: {label: 'PDP configuration', target: 'cmd/pdp/README.md', hash: 'configuration'}},
+          {kind: 'link', link: {label: 'PDP configuration', target: 'cmd/pdp/README.md', query: '', hash: 'configuration'}},
         ],
       },
     ],

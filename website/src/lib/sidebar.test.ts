@@ -14,9 +14,9 @@ const SECTIONS: IndexSection[] = [
   {
     title: 'Understand OpenNDX',
     entries: [
-      {kind: 'link', link: {label: 'Architecture', target: 'docs/ARCHITECTURE.md', hash: ''}},
-      {kind: 'link', link: {label: 'How a query is answered', target: 'cmd/oe/README.md', hash: 'how-it-works'}},
-      {kind: 'link', link: {label: 'Agent guidance', target: 'AGENTS.md', hash: ''}},
+      {kind: 'link', link: {label: 'Architecture', target: 'docs/ARCHITECTURE.md', query: '', hash: ''}},
+      {kind: 'link', link: {label: 'How a query is answered', target: 'cmd/oe/README.md', query: '', hash: 'how-it-works'}},
+      {kind: 'link', link: {label: 'Agent guidance', target: 'AGENTS.md', query: '', hash: ''}},
     ],
   },
   {
@@ -26,19 +26,19 @@ const SECTIONS: IndexSection[] = [
         kind: 'row',
         label: 'Orchestration Engine',
         cells: [
-          {column: 'Overview', link: {label: 'README', target: 'cmd/oe/README.md', hash: ''}},
-          {column: 'HTTP API', link: {label: 'openapi.yaml', target: 'cmd/oe/openapi.yaml', hash: ''}},
+          {column: 'Overview', link: {label: 'README', target: 'cmd/oe/README.md', query: '', hash: ''}},
+          {column: 'HTTP API', link: {label: 'openapi.yaml', target: 'cmd/oe/openapi.yaml', query: '', hash: ''}},
         ],
       },
       {
         kind: 'row',
         label: 'Policy Decision Point',
         cells: [
-          {column: 'Overview', link: {label: 'README', target: 'cmd/pdp/README.md', hash: ''}},
-          {column: 'Configuration', link: {label: 'Configuration', target: 'cmd/pdp/README.md', hash: 'configuration'}},
+          {column: 'Overview', link: {label: 'README', target: 'cmd/pdp/README.md', query: '', hash: ''}},
+          {column: 'Configuration', link: {label: 'Configuration', target: 'cmd/pdp/README.md', query: '', hash: 'configuration'}},
         ],
       },
-      {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', hash: ''}},
+      {kind: 'link', link: {label: 'Discussions', target: 'https://github.com/openndx/openndx/discussions', query: '', hash: ''}},
     ],
   },
 ];
@@ -89,6 +89,15 @@ describe('buildSidebar', () => {
     );
     assert.deepEqual(pdp.items[1], {type: 'link', href: '/next/cmd/pdp/#configuration', label: 'Configuration', key: 'reference/policy-decision-point/configuration'});
     assert.deepEqual(discussions, {type: 'link', href: 'https://github.com/openndx/openndx/discussions', label: 'Discussions', key: 'reference/discussions'});
+  });
+
+  it('links a page with a query in this version, since a doc item has no query', () => {
+    const [, section] = buildSidebar(
+      [{title: 'Guides', entries: [{kind: 'link', link: {label: 'Architecture', target: 'docs/ARCHITECTURE.md', query: '?view=all', hash: ''}}]}],
+      {pages: PAGES, pagePath: (repoPath) => pagePathOf('/next', repoPath), githubUrl: (repoPath) => githubUrl('main', repoPath)},
+    );
+    assert.ok(section.type === 'category');
+    assert.deepEqual(section.items[0], {type: 'link', href: '/next/docs/architecture/?view=all', label: 'Architecture', key: 'guides/architecture'});
   });
 
   it('gives every item a unique key, though labels repeat', () => {

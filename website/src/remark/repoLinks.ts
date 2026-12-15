@@ -12,9 +12,9 @@
 // It runs before Docusaurus's own link handling, which would otherwise copy
 // a linked file into the site as an asset.
 
-import path from 'node:path';
 import type {Definition, Root} from 'mdast';
 import {visit} from 'unist-util-visit';
+import {resolveLink, suffixOf, unresolvedLink} from '../lib/links.ts';
 import {githubUrl} from '../lib/site.ts';
 import {locateDoc} from '../lib/versions.ts';
 import type {DocsVersion} from '../lib/versions.ts';
@@ -62,33 +62,22 @@ export function rewriteLinks(tree: Root, fromPath: string, version: LinkVersion)
 
 /** The URL a link in the Markdown file at `fromPath` should have on the site. */
 export function rewriteLink(url: string, fromPath: string, version: LinkVersion): string {
-  if (url === '' || url.startsWith('#') || url.startsWith('//') || /^[a-z][a-z0-9+.-]*:/i.test(url)) {
-    return url;
-  }
-  const [, rawPath, suffix] = /^([^?#]*)(.*)$/s.exec(url)!;
-  if (rawPath === '') {
-    return url;
-  }
-  if (rawPath.startsWith('/')) {
+  const link = resolveLink(url, fromPath);
+  if (link.kind === 'rooted') {
     // Docusaurus would resolve it against main's files, whatever the version.
-    throw new Error(`${fromPath}: the link "${url}" starts at the repository root; make it relative to the file, as GitHub resolves it.`);
+    throw unresolvedLink(fromPath, url, link.kind);
   }
-  let decoded: string;
-  try {
-    decoded = decodeURIComponent(rawPath);
-  } catch {
-    return url;
-  }
-  const target = path.posix.normalize(path.posix.join(path.posix.dirname(fromPath), decoded)).replace(/\/$/, '');
-  if (target.startsWith('..') || version.pages.has(target)) {
+  // A link within the page, an absolute URL, a link to a page of the version
+  // and a link that names no file are Docusaurus's to resolve.
+  if (link.kind !== 'repo' || version.pages.has(link.path)) {
     return url;
   }
   const {files, dirs} = version.tree();
-  if (files.has(target)) {
-    return githubUrl(version.ref, target) + suffix;
+  if (files.has(link.path)) {
+    return githubUrl(version.ref, link.path) + suffixOf(link);
   }
-  if (target === '.' || dirs.has(target)) {
-    return githubUrl(version.ref, target === '.' ? '' : target, 'tree') + suffix;
+  if (link.path === '' || dirs.has(link.path)) {
+    return githubUrl(version.ref, link.path, 'tree') + suffixOf(link);
   }
   return url;
 }

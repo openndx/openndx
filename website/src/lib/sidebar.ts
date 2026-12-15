@@ -37,7 +37,7 @@ export function buildSidebar(sections: IndexSection[], urls: IndexUrls): Sidebar
     return key;
   };
   const item = (link: IndexLink, label: string, key: string): SidebarItem =>
-    urls.pages.has(link.target) && !link.hash
+    urls.pages.has(link.target) && !link.query && !link.hash
       ? {type: 'doc', id: docIdOf(link.target), label, key}
       : {type: 'link', href: urlOf(link, urls), label, key};
 
