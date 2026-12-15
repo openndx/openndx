@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {describe, it} from 'node:test';
 import {REPO_ROOT} from '../../lib/site.ts';
-import {decisionFor, GRANT_CHOICES, parseDecisions, POLICIES, resultOf} from './decisions.ts';
+import {decisionFor, GRANT_CHOICES, outcomesOf, parseDecisions, POLICIES, resultOf, TONE_OF, TONES} from './decisions.ts';
 
 const rows = parseDecisions(fs.readFileSync(path.join(REPO_ROOT, 'internal/pdp/decision/testdata/decide.golden.json'), 'utf8'));
 
@@ -57,5 +57,15 @@ describe('the field access explorer', () => {
 
   it("rejects a decision whose outcome it doesn't describe", () => {
     assert.throws(() => parseDecisions('[{"case": "new", "outcome": "inactive"}]'), /the outcome "inactive", which the field access explorer doesn't describe/);
+  });
+
+  it('gives every outcome a badge colour, and its key explains each colour once', () => {
+    for (const row of rows) {
+      assert.ok(TONE_OF[row.outcome], `${row.outcome} has a badge colour`);
+    }
+    const listed = TONES.map(({tone}) => tone);
+    assert.equal(new Set(listed).size, listed.length, 'the key lists each colour once');
+    assert.deepEqual([...new Set(Object.values(TONE_OF))].sort(), [...listed].sort(), 'the key lists exactly the colours the badges use');
+    assert.deepEqual(outcomesOf('refused'), ['deny', 'expired']);
   });
 });

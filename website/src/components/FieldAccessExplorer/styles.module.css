@@ -4,8 +4,9 @@
  */
 
 /*
- * Each outcome has its own border, and the outcome's name is always written
- * in the cell, so the colours are never the only cue.
+ * Every policy has the same border. Its outcome is a badge, coloured by what
+ * the application gets, as the key under the grid says, and the outcome's
+ * name is written in it, so the colours are never the only cue.
  */
 
 .explorer {
@@ -106,36 +107,67 @@
   width: 100%;
   min-height: 5.5rem;
   padding: 0.75rem 0.9rem;
-  border-width: 2px;
   text-align: left;
 }
 
-/* The selected policy's ring sits inside its border, so the focus outline,
-   outside the border, still shows when the selected policy has focus. */
+/* The selected policy's border turns dark and thickens inward, so the focus
+   outline, outside the border, still shows when it has focus. */
 .matrix button[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 3px var(--ifm-heading-color);
+  border-color: var(--ifm-heading-color);
+  box-shadow: inset 0 0 0 1.5px var(--ifm-heading-color);
 }
 
 .policy {
   font-weight: 600;
 }
 
-.matrix .allow {
-  border-color: var(--ifm-color-primary);
+/* The badge colours, one per tone in decisions.ts: what the application gets. */
+.data {
+  --badge: var(--ifm-color-primary);
 }
 
-.matrix .consent_required {
-  border-color: var(--site-accent);
+.consent {
+  --badge: var(--site-accent);
 }
 
-.matrix .expired {
-  border-style: dashed;
-  border-color: var(--site-accent);
+.refused {
+  --badge: var(--ifm-color-emphasis-600);
 }
 
-.matrix .deny {
-  border-style: dashed;
-  border-color: var(--ifm-color-emphasis-600);
+.matrix button code,
+.key code {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--badge) 55%, var(--ifm-background-color));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--badge) 14%, var(--ifm-background-color));
+  color: var(--ifm-heading-color);
+}
+
+.key,
+.key ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.1rem;
+}
+
+.key {
+  margin-bottom: 1rem;
+  color: var(--ifm-color-content-secondary);
+  font-size: 0.875rem;
+}
+
+.key ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.key li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .result p {

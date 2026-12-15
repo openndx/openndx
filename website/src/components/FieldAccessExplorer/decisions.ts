@@ -47,6 +47,29 @@ export const POLICIES: ReadonlyArray<{requiresAllowlist: boolean; requiresConsen
 
 const OUTCOMES: ReadonlySet<string> = new Set<Outcome>(['allow', 'deny', 'expired', 'consent_required']);
 
+/** A badge colour: what the application gets for a field. */
+export type Tone = 'data' | 'consent' | 'refused';
+
+/** Each outcome's badge colour. `deny` and `expired` share one: both refuse the whole query. */
+export const TONE_OF: Readonly<Record<Outcome, Tone>> = {
+  allow: 'data',
+  consent_required: 'consent',
+  deny: 'refused',
+  expired: 'refused',
+};
+
+/** What each badge colour means, as the key under the grid lists them. */
+export const TONES: ReadonlyArray<{tone: Tone; meaning: string}> = [
+  {tone: 'data', meaning: "the field's data"},
+  {tone: 'consent', meaning: 'the data once the owner approves'},
+  {tone: 'refused', meaning: 'nothing: the whole query is refused'},
+];
+
+/** The outcomes whose badges have this colour. */
+export function outcomesOf(tone: Tone): Outcome[] {
+  return (Object.keys(TONE_OF) as Outcome[]).filter((outcome) => TONE_OF[outcome] === tone);
+}
+
 /** The rows of the golden file. A row with an outcome the explorer doesn't know fails the build. */
 export function parseDecisions(json: string): DecisionRow[] {
   const rows = JSON.parse(json) as DecisionRow[];

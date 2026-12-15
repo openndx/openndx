@@ -8,9 +8,9 @@
 // policy, then what the application gets for the one picked. `data` is the
 // golden file of the PDP's decision test, which the page's marker names.
 
-import {useMemo, useState} from 'react';
+import {useId, useMemo, useState} from 'react';
 import type {ReactNode} from 'react';
-import {decisionFor, GRANT_CHOICES, parseDecisions, POLICIES, resultOf} from './decisions.ts';
+import {decisionFor, GRANT_CHOICES, outcomesOf, parseDecisions, POLICIES, resultOf, TONE_OF, TONES} from './decisions.ts';
 import type {DecisionRow, GrantState} from './decisions.ts';
 import styles from './styles.module.css';
 
@@ -21,6 +21,7 @@ export default function FieldAccessExplorer({data}: {data: string}): ReactNode {
   const policy = POLICIES[picked];
   const decision = decisionFor(rows, policy.requiresAllowlist, policy.requiresConsent, grant);
   const grantLabel = GRANT_CHOICES.find((choice) => choice.grant === grant)?.label ?? grant;
+  const keyLabel = useId();
 
   return (
     <div className={styles.explorer}>
@@ -59,7 +60,7 @@ export default function FieldAccessExplorer({data}: {data: string}): ReactNode {
                   <td key={String(requiresConsent)}>
                     <button
                       type="button"
-                      className={styles[cell?.outcome ?? 'deny']}
+                      className={styles[TONE_OF[cell?.outcome ?? 'deny']]}
                       aria-pressed={index === picked}
                       aria-label={`${POLICIES[index].label}: ${cell?.outcome ?? 'no decision'}`}
                       onClick={() => setPicked(index)}>
@@ -73,6 +74,19 @@ export default function FieldAccessExplorer({data}: {data: string}): ReactNode {
           ))}
         </tbody>
       </table>
+      <div className={styles.key}>
+        <span id={keyLabel}>The application gets:</span>
+        <ul aria-labelledby={keyLabel}>
+          {TONES.map(({tone, meaning}) => (
+            <li key={tone} className={styles[tone]}>
+              {outcomesOf(tone).map((outcome) => (
+                <code key={outcome}>{outcome}</code>
+              ))}
+              <span>{meaning}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className={styles.result} aria-live="polite">
         {decision && <Result row={decision} policy={policy.label} grant={grantLabel} />}
       </div>
