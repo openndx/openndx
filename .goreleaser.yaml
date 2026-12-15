@@ -65,7 +65,7 @@ homebrew_casks:
       # secret is missing), and skip_upload is checked before the token is read.
       token: "{{ .Env.TAP_TOKEN }}"
     directory: Casks
-    homepage: https://github.com/openndx/openndx
+    homepage: https://openndx.github.io/openndx/
     description: OpenNDX management CLI
     # Skip the tap push for prereleases and for any release that isn't the
     # highest, which would downgrade the cask, and when TAP_TOKEN isn't

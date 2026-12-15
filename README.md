@@ -81,7 +81,7 @@ The [Helm chart](deploy/helm/openndx/README.md) installs the four services and t
 
 ## Documentation
 
-The [documentation index](docs/README.md) lists every guide and reference, grouped by what you want to do. If you're new, start with the [end-to-end walkthrough](dev/WALKTHROUGH.md).
+The [documentation index](docs/README.md) lists every guide and reference, grouped by what you want to do, and the [docs site](https://openndx.github.io/openndx/) publishes them as a website you can search. If you're new, start with the [end-to-end walkthrough](dev/WALKTHROUGH.md).
 
 ## Get help
 

@@ -11,7 +11,7 @@ type: application
 # these by hand.
 version: 0.0.0
 appVersion: "0.0.0"
-home: https://github.com/openndx/openndx
+home: https://openndx.github.io/openndx/
 sources:
   - https://github.com/openndx/openndx
 keywords:

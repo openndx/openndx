@@ -1,6 +1,6 @@
 # OpenNDX documentation
 
-A data consumer sends OpenNDX one query. OpenNDX checks the consumer's access, gets the data owner's consent where required, and returns the data from the organizations that hold it. If you're new, start with the [walkthrough](../dev/WALKTHROUGH.md).
+A data consumer sends OpenNDX one query. OpenNDX checks the consumer's access, gets the data owner's consent where required, and returns the data from the organizations that hold it. If you're new, start with the [walkthrough](../dev/WALKTHROUGH.md). The [docs site](https://openndx.github.io/openndx/) publishes these pages as a website you can search.
 
 ## Get started
 
