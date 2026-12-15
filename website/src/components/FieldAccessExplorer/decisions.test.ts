@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {describe, it} from 'node:test';
 import {REPO_ROOT} from '../../lib/site.ts';
+import {codeIn} from '../TextWithCode/parts.ts';
 import {decisionFor, GRANT_CHOICES, outcomesOf, parseDecisions, POLICIES, resultOf, TONE_OF, TONES} from './decisions.ts';
 import type {DecisionRow} from './decisions.ts';
 
@@ -60,7 +61,7 @@ describe('the field access explorer', () => {
 
   it("names only the Orchestration Engine's error codes and response fields", () => {
     const configuration = fs.readFileSync(path.join(REPO_ROOT, 'cmd/oe/CONFIGURATION.md'), 'utf8');
-    const named = new Set(rows.flatMap((row) => [...resultOf(row).matchAll(/`([^`]+)`/g)].map((match) => match[1])));
+    const named = new Set(rows.flatMap((row) => codeIn(resultOf(row))));
     assert.deepEqual([...named].sort(), ['CE_NOT_APPROVED', 'PDP_NOT_ALLOWED', 'expiredFields', 'unauthorizedFields']);
     for (const name of named) {
       assert.ok(configuration.includes(`\`${name}\``), `${name} is in cmd/oe/CONFIGURATION.md`);

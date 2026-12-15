@@ -10,6 +10,7 @@
 import Link from '@docusaurus/Link';
 import {useEffect, useId, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
+import TextWithCode from '../TextWithCode';
 import {LAYOUTS, OPENNDX_NODES, STEPS, SUMMARY} from './steps.ts';
 import type {Layout, NodeDrawing, NodeId, PathId, Step} from './steps.ts';
 import styles from './styles.module.css';
@@ -93,7 +94,7 @@ export default function QueryWalkthrough({howItWorks}: {howItWorks: string}): Re
               <button type="button" aria-current={index === step ? 'step' : undefined} onClick={() => pick(index)}>
                 <span className={styles.number}>{index + 1}</span>
                 <span className={styles.title}>{item.title}</span>
-                <span className={styles.text}>{withCode(item.text)}</span>
+                <span className={styles.text}><TextWithCode text={item.text} /></span>
               </button>
             </li>
           ))}
@@ -174,11 +175,6 @@ function NodeBox({node, openndx, on}: {node: NodeDrawing; openndx: boolean; on: 
       )}
     </g>
   );
-}
-
-/** Text with each part in backticks shown as code. */
-function withCode(text: string): ReactNode[] {
-  return text.split('`').map((part, index) => (index % 2 === 1 ? <code key={index}>{part}</code> : part));
 }
 
 function classes(...names: (string | false | undefined)[]): string {

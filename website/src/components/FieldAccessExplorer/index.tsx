@@ -10,6 +10,7 @@
 
 import {useId, useMemo, useState} from 'react';
 import type {ReactNode} from 'react';
+import TextWithCode from '../TextWithCode';
 import {decisionFor, GRANT_CHOICES, outcomesOf, parseDecisions, POLICIES, resultOf, TONE_OF, TONES} from './decisions.ts';
 import type {DecisionRow, GrantState} from './decisions.ts';
 import styles from './styles.module.css';
@@ -116,13 +117,8 @@ function Result({row, policy, grant}: {row: DecisionRow; policy: string; grant: 
         .
       </p>
       <p>
-        <b>The application gets:</b> {withCode(resultOf(row))}
+        <b>The application gets:</b> <TextWithCode text={resultOf(row)} />
       </p>
     </>
   );
-}
-
-/** Text with each part in backticks shown as code. */
-function withCode(text: string): ReactNode[] {
-  return text.split('`').map((part, index) => (index % 2 === 1 ? <code key={index}>{part}</code> : part));
 }

@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {describe, it} from 'node:test';
 import {REPO_ROOT} from '../../lib/site.ts';
+import {codeIn} from '../TextWithCode/parts.ts';
 import {LAYOUTS, STEPS} from './steps.ts';
 import type {Box, NodeId, PathId} from './steps.ts';
 
@@ -66,7 +67,7 @@ function errorCodes(): Set<string> {
 describe('the query walkthrough', () => {
   it("names only the Orchestration Engine's error codes", () => {
     const codes = errorCodes();
-    const named = STEPS.flatMap((step) => [...step.text.matchAll(/`([^`]+)`/g)].map((match) => match[1]));
+    const named = STEPS.flatMap((step) => codeIn(step.text));
     assert.deepEqual(named, ['PDP_NOT_ALLOWED', 'CE_NOT_APPROVED', 'PROVIDER_ERROR']);
     for (const code of named) {
       assert.ok(codes.has(code), `${code} is in cmd/oe/CONFIGURATION.md's error codes`);
