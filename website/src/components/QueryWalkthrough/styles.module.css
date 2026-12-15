@@ -97,6 +97,10 @@
   }
 }
 
+.arrow {
+  fill: var(--ifm-color-primary);
+}
+
 .node rect {
   fill: var(--ifm-background-color);
   stroke-width: 2;

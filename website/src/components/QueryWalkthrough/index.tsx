@@ -8,7 +8,7 @@
 // reader prefers less motion, and a reader can pause it or pick a step.
 
 import Link from '@docusaurus/Link';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
 import {LAYOUTS, OPENNDX_NODES, STEPS, SUMMARY} from './steps.ts';
 import type {Layout, NodeDrawing, NodeId, PathId, Step} from './steps.ts';
@@ -112,10 +112,21 @@ export default function QueryWalkthrough({howItWorks}: {howItWorks: string}): Re
   );
 }
 
-/** The drawing at one step. Its lit paths' dashes move only while it plays, so Pause stops all motion. */
+/**
+ * The drawing at one step. Its lit paths' dashes move only while it plays, so
+ * Pause stops all motion, and an arrowhead on each lit path shows which way it
+ * goes, with or without motion.
+ */
 function Drawing({layout, step, moving, className}: {layout: Layout; step: Step; moving: boolean; className: string}): ReactNode {
+  // The page has two drawings, so each needs its own marker id.
+  const arrow = `arrow-${useId().replace(/[^\w-]/g, '')}`;
   return (
     <svg className={classes(className, moving && styles.moving)} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={SUMMARY}>
+      <defs>
+        <marker id={arrow} viewBox="0 0 10 10" refX={10} refY={5} markerWidth={4} markerHeight={4} orient="auto-start-reverse">
+          <path className={styles.arrow} d="M0 0L10 5L0 10z" />
+        </marker>
+      </defs>
       <rect className={styles.panel} x={layout.panel.x} y={layout.panel.y} width={layout.panel.w} height={layout.panel.h} rx={18} />
       <text className={styles.caption} x={layout.panelCaption.x} y={layout.panelCaption.y} textAnchor="middle">
         OPENNDX
@@ -123,9 +134,20 @@ function Drawing({layout, step, moving, className}: {layout: Layout; step: Step;
       <text className={styles.caption} x={layout.providersCaption.x} y={layout.providersCaption.y} textAnchor="middle">
         PROVIDERS
       </text>
-      {(Object.entries(layout.paths) as [PathId, string][]).map(([id, d]) => (
-        <path key={id} d={d} className={classes(styles.path, step.paths.includes(id) && styles.on, step.back && styles.back)} />
-      ))}
+      {(Object.entries(layout.paths) as [PathId, string][]).map(([id, d]) => {
+        const on = step.paths.includes(id);
+        // A path is drawn towards the box it leads to; a step that goes back points the other way.
+        const head = on ? `url(#${arrow})` : undefined;
+        return (
+          <path
+            key={id}
+            d={d}
+            className={classes(styles.path, on && styles.on, step.back && styles.back)}
+            markerEnd={step.back ? undefined : head}
+            markerStart={step.back ? head : undefined}
+          />
+        );
+      })}
       {(Object.entries(layout.nodes) as [NodeId, NodeDrawing][]).map(([id, node]) => (
         <NodeBox key={id} node={node} openndx={OPENNDX_NODES.has(id)} on={step.nodes.includes(id)} />
       ))}
