@@ -8,29 +8,28 @@
 // reader prefers less motion, and a reader can pause it or pick a step.
 
 import Link from '@docusaurus/Link';
-import {useEffect, useId, useRef, useState} from 'react';
+import {useEffect, useId, useRef, useState, useSyncExternalStore} from 'react';
 import type {ReactNode} from 'react';
 import type {HomeLink} from '../../lib/home.ts';
 import TextWithCode from '../TextWithCode';
 import {LAYOUTS, OPENNDX_NODES, STEPS, SUMMARY} from './steps.ts';
-import type {Beat, Box, Layout, NodeDrawing, NodeId, PathId, Step} from './steps.ts';
+import type {Box, Layout, NodeDrawing, NodeId, PathId, Step} from './steps.ts';
 import styles from './styles.module.css';
+import {TRAVEL_MS, WORK_MS, timeline} from './timeline.ts';
 
-/** How long a token takes along a path, and a node works on the query, while playing. */
-const TRAVEL_MS = 700;
-const WORK_MS = 900;
-/** The pause after a step's last beat, before the next step shows. */
-const PAUSE_MS = 300;
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
-/** When each of a step's beats starts while playing, and how long the step shows. */
-function timeline(step: Step): {beats: {beat: Beat; at: number}[]; ms: number} {
-  let at = 0;
-  const beats = step.beats.map((beat) => {
-    const start = at;
-    at += 'travel' in beat ? TRAVEL_MS : WORK_MS;
-    return {beat, at: start};
-  });
-  return {beats, ms: at + PAUSE_MS};
+/** Whether the reader prefers less motion, kept current as they change it. The server renders without motion. */
+function useLessMotion(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(REDUCED_MOTION);
+      query.addEventListener('change', onChange);
+      return () => query.removeEventListener('change', onChange);
+    },
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => true,
+  );
 }
 
 export default function QueryWalkthrough({howItWorks}: {howItWorks?: HomeLink}): ReactNode {
@@ -39,43 +38,38 @@ export default function QueryWalkthrough({howItWorks}: {howItWorks?: HomeLink}):
   const [onScreen, setOnScreen] = useState(false);
   const pausedByReader = useRef(false);
   const playedByReader = useRef(false);
-  const lessMotion = useRef(false);
+  const lessMotion = useLessMotion();
   const stage = useRef<HTMLDivElement>(null);
 
   // Start once half of the drawing is on screen, unless the reader prefers
   // less motion or has paused it. The drawing, not the whole walkthrough: on a
   // small phone the steps under it make the walkthrough more than twice the
-  // screen's height, so half of it never fits. A reader who turns on reduced motion
-  // later stops the automatic playback, but not playback they started with Play.
+  // screen's height, so half of it never fits.
   useEffect(() => {
     const element = stage.current;
     if (!element) {
       return undefined;
     }
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    lessMotion.current = motion.matches;
-    const onMotionChange = (event: MediaQueryListEvent): void => {
-      lessMotion.current = event.matches;
-      if (event.matches && !playedByReader.current) {
-        setPlaying(false);
-      }
-    };
-    motion.addEventListener('change', onMotionChange);
     const observer = new IntersectionObserver(
       ([entry]) => {
         setOnScreen(entry.isIntersecting);
-        if (entry.isIntersecting && !lessMotion.current && !pausedByReader.current) {
+        if (entry.isIntersecting && !window.matchMedia(REDUCED_MOTION).matches && !pausedByReader.current) {
           setPlaying(true);
         }
       },
       {threshold: 0.5},
     );
     observer.observe(element);
-    return () => {
-      observer.disconnect();
-      motion.removeEventListener('change', onMotionChange);
-    };
+    return () => observer.disconnect();
   }, []);
+
+  // A reader who turns on reduced motion stops the automatic playback, but not
+  // playback they started with Play; either way the drawing stops moving.
+  useEffect(() => {
+    if (lessMotion && !playedByReader.current) {
+      setPlaying(false);
+    }
+  }, [lessMotion]);
 
   useEffect(() => {
     if (!playing || !onScreen) {
@@ -96,7 +90,9 @@ export default function QueryWalkthrough({howItWorks}: {howItWorks?: HomeLink}):
     playedByReader.current = !playing;
     setPlaying(!playing);
   };
-  const moving = playing && onScreen;
+  // Playing on screen moves the drawing, unless the reader prefers less
+  // motion: then it advances as when paused, with no tokens and no pulses.
+  const moving = playing && onScreen && !lessMotion;
 
   return (
     <div className={styles.walkthrough}>
@@ -133,10 +129,11 @@ export default function QueryWalkthrough({howItWorks}: {howItWorks?: HomeLink}):
 }
 
 /**
- * The drawing at one step. While it plays, the step's beats run in turn:
+ * The drawing at one step. While it moves, the step's beats run in turn:
  * tokens travel the lit paths, and a ring pulses round each node while it
- * works on the query. Paused, nothing moves: each lit path has an arrowhead at
- * each end a token travels to, and a ring stays round each node that works.
+ * works on the query. Otherwise, paused or for a reader who prefers less
+ * motion, nothing moves: each lit path has an arrowhead at each end a token
+ * travels to, and a ring stays round each node that works.
  */
 function Drawing({layout, step, moving, className}: {layout: Layout; step: Step; moving: boolean; className: string}): ReactNode {
   // The page has two drawings, so each needs its own ids.
@@ -160,10 +157,9 @@ function Drawing({layout, step, moving, className}: {layout: Layout; step: Step;
   const beats = useRef<SVGGElement>(null);
 
   // SVG animations run on the page's clock, so a step's beats wait for this to
-  // start them, each at its time, when the step shows. Not for a reader who
-  // prefers less motion: the styles then show the step's rings, and no tokens.
+  // start them, each at its time, when the step shows.
   useEffect(() => {
-    if (!moving || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!moving) {
       return;
     }
     beats.current?.querySelectorAll<SVGAnimationElement>('[data-at]').forEach((animation) => {

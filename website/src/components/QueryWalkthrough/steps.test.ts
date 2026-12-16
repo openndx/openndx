@@ -108,6 +108,14 @@ describe('the query walkthrough', () => {
     }
   });
 
+  // The Orchestration Engine is lit in every step, so a step with no beat
+  // would look like the step before it.
+  it('moves a token or rings a node in every step', () => {
+    for (const step of STEPS) {
+      assert.ok(step.beats.length > 0, `"${step.title}" has a beat`);
+    }
+  });
+
   it('lights up both ends of every trip, and every node that works', () => {
     for (const step of STEPS) {
       for (const beat of step.beats) {

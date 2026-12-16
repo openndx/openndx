@@ -87,8 +87,8 @@
   fill: var(--ifm-color-primary);
 }
 
-/* Tokens are drawn only while the walkthrough plays. The outline keeps a
-   token clear of the blue path under it. */
+/* Tokens are drawn only while the drawing moves. The outline keeps a token
+   clear of the blue path under it. */
 .token {
   fill: var(--site-accent);
   stroke: var(--ifm-background-color);
@@ -150,19 +150,9 @@
   fill: var(--site-on-accent);
 }
 
-/* For a reader who prefers less motion, even after Play, nothing moves or
-   blinks: the step's rings stay, as when paused, the arrowheads show the way,
-   and no tokens are drawn. The drawing starts no beats then, so this rule
-   decides the rings' visibility. */
+/* For a reader who prefers less motion, the drawing draws no tokens or pulses
+   (index.tsx), and the fills change without fading. */
 @media (prefers-reduced-motion: reduce) {
-  .token {
-    display: none;
-  }
-
-  .ring {
-    visibility: visible;
-  }
-
   .node rect,
   .node text {
     transition: none;
