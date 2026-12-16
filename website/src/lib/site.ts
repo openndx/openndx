@@ -35,6 +35,13 @@ export const OVERVIEW_PATH = 'README.md';
  */
 export const API_COLUMN = 'HTTP API';
 
+/**
+ * The index's section that makes up the Community tab: its sidebar, and the
+ * cards of its landing page, at COMMUNITY_SLUG under the version's base path.
+ */
+export const COMMUNITY_SECTION = 'Community';
+export const COMMUNITY_SLUG = '/community';
+
 // What scripts/generate-versions.ts writes. Docusaurus reads the first three.
 export const VERSIONED_DOCS_DIR = path.join(SITE_DIR, 'versioned_docs');
 export const VERSIONED_SIDEBARS_DIR = path.join(SITE_DIR, 'versioned_sidebars');

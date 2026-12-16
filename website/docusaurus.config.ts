@@ -5,7 +5,7 @@
 
 // The OpenNDX documentation site. Its pages are the repository's Markdown
 // files, read where they are: the documentation index, docs/README.md, lists
-// them, and its sections are the sidebar and the home page's cards. Each
+// them, and its sections are the sidebars and the home page's cards. Each
 // release line's docs come from its newest release tag
 // (scripts/generate-versions.ts), and main's are served beside them.
 
@@ -17,7 +17,7 @@ import {homeSections} from './src/lib/home.ts';
 import type {HomeData} from './src/lib/home.ts';
 import {linkTo, urlOf} from './src/lib/docsIndex.ts';
 import {githubUrl, ORGANIZATION, OVERVIEW_PATH, pagePathOf, PROJECT, REPOSITORY_URL, slugOf} from './src/lib/site.ts';
-import {apiPagesIn, docsVersions, includedFiles, locateDoc, readIndex, readVersionsMeta, rootVersion, urlsOf} from './src/lib/versions.ts';
+import {apiPagesIn, communityPagesIn, docsVersions, includedFiles, locateDoc, readIndex, readVersionsMeta, rootVersion, urlsOf} from './src/lib/versions.ts';
 import repoLinks from './src/remark/repoLinks.ts';
 import siteComponents from './src/remark/siteComponents.ts';
 
@@ -83,14 +83,19 @@ const config: Config = {
     mermaid: true,
     hooks: {onBrokenMarkdownLinks: 'throw'},
     // The docs have no front matter of their own: a page's URL comes from its
-    // repository path, and every page shows a sidebar, an API page the APIs
-    // tab's and any other the docs'.
+    // repository path, and every page shows a sidebar: an API page the APIs
+    // tab's, a page of the index's Community section the Community tab's, and
+    // any other the docs'.
     parseFrontMatter: async (params) => {
       const result = await params.defaultParseFrontMatter(params);
       const doc = locateDoc(params.filePath);
       if (doc) {
         result.frontMatter.slug ??= slugOf(doc.repoPath);
-        result.frontMatter.displayed_sidebar ??= apiPagesIn(doc.version).has(doc.repoPath) ? 'apis' : 'docs';
+        result.frontMatter.displayed_sidebar ??= apiPagesIn(doc.version).has(doc.repoPath)
+          ? 'apis'
+          : communityPagesIn(doc.version).has(doc.repoPath)
+            ? 'community'
+            : 'docs';
         // The docs plugin reads every version's pages from each version's
         // folder; a page of another version only is left out of this one.
         if (!doc.version.pages.has(doc.repoPath)) {
@@ -189,6 +194,10 @@ const config: Config = {
         // A version whose docs have no API pages has no apis sidebar, so the
         // tab shows only where a version it can link to has one.
         {type: 'custom-optionalDocSidebar', sidebarId: 'apis', position: 'left', label: 'APIs'},
+        {href: `${REPOSITORY_URL}/releases`, label: 'Releases', position: 'left'},
+        // Likewise, a version whose index has no Community section has no
+        // community sidebar.
+        {type: 'custom-optionalDocSidebar', sidebarId: 'community', position: 'left', label: 'Community'},
         ...(latest ? [{type: 'docsVersionDropdown', position: 'right'} as const] : []),
         {href: REPOSITORY_URL, label: 'GitHub', position: 'right'},
       ],

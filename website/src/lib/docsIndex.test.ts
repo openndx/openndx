@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {apiPagesOf, linkTo, pagesOf, parseDocsIndex, urlOf} from './docsIndex.ts';
+import {apiPagesOf, communityPagesOf, linkTo, pagesOf, parseDocsIndex, urlOf} from './docsIndex.ts';
 import type {IndexUrls} from './docsIndex.ts';
 
 // An index in the shape of docs/README.md: a lead paragraph, then sections
@@ -43,7 +43,7 @@ describe('parseDocsIndex', () => {
 
   it("resolves each link from docs/, and keeps its label as plain text and its fragment", () => {
     assert.deepEqual(sections[0].entries, [
-      {kind: 'link', link: {label: 'Local end-to-end walkthrough', target: 'dev/WALKTHROUGH.md', query: '', hash: ''}},
+      {kind: 'link', link: {label: 'Local end-to-end walkthrough', target: 'dev/WALKTHROUGH.md', query: '', hash: ''}, description: 'Run the platform on one machine.'},
       {kind: 'link', link: {label: 'Manage members with the ondx CLI', target: 'cmd/ondx/README.md', query: '', hash: ''}},
       {kind: 'link', link: {label: 'How the Orchestration Engine answers a query', target: 'cmd/oe/README.md', query: '', hash: 'how-it-works'}},
     ]);
@@ -75,9 +75,47 @@ describe('parseDocsIndex', () => {
 [sample providers]: ../dev/README.md#sample-people
 `).sections;
     assert.deepEqual(section.entries, [
-      {kind: 'link', link: {label: 'Walkthrough', target: 'dev/WALKTHROUGH.md', query: '', hash: ''}},
+      {kind: 'link', link: {label: 'Walkthrough', target: 'dev/WALKTHROUGH.md', query: '', hash: ''}, description: 'Run the platform on one machine.'},
       {kind: 'link', link: {label: 'Sample providers', target: 'dev/README.md', query: '', hash: 'sample-people'}},
     ]);
+  });
+
+  it("keeps the text after an item's link and a colon as its description, with a capital letter unless it starts with code", () => {
+    const [section] = parseDocsIndex(`## Community
+
+- [Discussions](https://github.com/openndx/openndx/discussions): ask questions and discuss ideas
+- [Contributing guide](../CONTRIBUTING.md): \`make\` targets, and the [CLA](../CLA.md) to sign
+- [Make a release](RELEASE.md): open the release pull request,
+  and merge it
+- [Security policy](../SECURITY.md)
+- [Token validation](../internal/authn/README.md), shared by the services
+- See the [Code of Conduct](../CODE_OF_CONDUCT.md): how to behave
+- [Empty](EMPTY.md):
+`).sections;
+    assert.deepEqual(
+      section.entries.map((entry) => entry.kind === 'link' && entry.description),
+      ['Ask questions and discuss ideas', 'make targets, and the CLA to sign', 'Open the release pull request, and merge it', undefined, undefined, undefined, undefined],
+    );
+  });
+
+  it('keeps the paragraph right after a heading as its lead, and no paragraph that follows a list or a table', () => {
+    const index = parseDocsIndex(`## Community
+
+Everyone is welcome
+to contribute.
+
+- [Discussions](https://github.com/openndx/openndx/discussions)
+
+## Reference
+
+- [Architecture](ARCHITECTURE.md)
+
+See also the [policy model](../cmd/pdp/POLICY_MODEL.md).
+`);
+    assert.deepEqual(
+      index.sections.map((section) => section.intro),
+      ['Everyone is welcome to contribute.', undefined],
+    );
   });
 
   it("takes a reference-style link's URL from its identifier's first definition", () => {
@@ -136,6 +174,28 @@ describe('apiPagesOf', () => {
       {label: 'Orchestration Engine', page: 'cmd/oe/API.md'},
       {label: 'Policy Decision Point', page: 'cmd/pdp/API.md'},
     ]);
+  });
+});
+
+describe('communityPagesOf', () => {
+  it("lists the pages the Community section links whole, and skips a link to part of a page, to another file or out of the site", () => {
+    const index = parseDocsIndex(`## Run OpenNDX
+
+- [Make a release](RELEASE.md)
+
+## Community
+
+- [Discussions](https://github.com/openndx/openndx/discussions): ask questions
+- [Contributing guide](../CONTRIBUTING.md)
+- [Viewing audit records](../CONTRIBUTING.md#viewing-audit-records)
+- [License](../LICENSE)
+- [Code of Conduct](../CODE_OF_CONDUCT.md)
+`);
+    assert.deepEqual(communityPagesOf(index.sections), ['CONTRIBUTING.md', 'CODE_OF_CONDUCT.md']);
+  });
+
+  it('is empty for an index with no Community section', () => {
+    assert.deepEqual(communityPagesOf(parseDocsIndex(INDEX).sections), []);
   });
 });
 

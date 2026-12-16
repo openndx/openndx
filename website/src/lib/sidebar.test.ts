@@ -129,8 +129,51 @@ describe('buildSidebars', () => {
     ]);
   });
 
-  it('has no APIs sidebar for an index that links no API page', () => {
+  it('has no APIs sidebar for an index that links no API page, and no Community sidebar for one with no Community section', () => {
     assert.deepEqual(Object.keys(buildSidebars(SECTIONS, urls)), ['docs']);
+  });
+
+  describe('with a Community section', () => {
+    const community: IndexSection = {
+      title: 'Community',
+      intro: 'Everyone is welcome to contribute.',
+      entries: [
+        {kind: 'link', link: {label: 'GitHub Discussions', target: 'https://github.com/openndx/openndx/discussions', query: '', hash: '', external: true}, description: 'Ask questions'},
+        {kind: 'link', link: {label: 'Architecture', target: 'docs/ARCHITECTURE.md', query: '', hash: ''}, description: 'Components and ports'},
+        {kind: 'link', link: {label: 'How a query is answered', target: 'cmd/oe/README.md', query: '', hash: 'how-it-works'}},
+      ],
+    };
+    const sidebars = buildSidebars([...SECTIONS, community], urls);
+
+    it('gives it a sidebar of its own, which the docs sidebar leaves out', () => {
+      assert.deepEqual(Object.keys(sidebars), ['docs', 'community']);
+      assert.deepEqual(
+        sidebars.docs.map((item) => item.label),
+        ['Overview', 'Understand OpenNDX', 'Reference'],
+      );
+    });
+
+    it('makes it one category whose landing page shows the lead paragraph and a card per entry, with its description', () => {
+      assert.deepEqual(sidebars.community, [
+        {
+          type: 'category',
+          label: 'Community',
+          key: 'community',
+          collapsed: false,
+          link: {type: 'generated-index', slug: '/community', title: 'Community', description: 'Everyone is welcome to contribute.'},
+          items: [
+            {type: 'link', href: 'https://github.com/openndx/openndx/discussions', label: 'GitHub Discussions', key: 'community/github-discussions', customProps: {description: 'Ask questions'}},
+            {type: 'doc', id: 'docs/ARCHITECTURE', label: 'Architecture', key: 'community/architecture', customProps: {description: 'Components and ports'}},
+            {type: 'link', href: '/cmd/oe/#how-it-works', label: 'How a query is answered', key: 'community/how-a-query-is-answered'},
+          ],
+        },
+      ]);
+    });
+
+    it('gives the landing page no description when the section has no lead paragraph', () => {
+      const [category] = buildSidebars([{...community, intro: undefined}], urls).community;
+      assert.deepEqual(category.type === 'category' && category.link, {type: 'generated-index', slug: '/community', title: 'Community'});
+    });
   });
 });
 

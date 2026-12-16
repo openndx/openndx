@@ -223,7 +223,7 @@ Many of the tests are skipped, rather than failed, when a database or service th
 
 ### Documentation Site
 
-The Markdown files are also published as a website on GitHub Pages, built with [Docusaurus](https://docusaurus.io/) from [`website/`](website). Its pages are the files the [documentation index](docs/README.md) links, read where they are, and the index's sections are the site's sidebar and its home page's cards. The project's README is the Overview page. A Markdown file the index doesn't link stays on GitHub only. A link to any other file, such as a Go package or a `config.example.yaml`, opens it on GitHub.
+The Markdown files are also published as a website on GitHub Pages, built with [Docusaurus](https://docusaurus.io/) from [`website/`](website). Its pages are the files the [documentation index](docs/README.md) links, read where they are, and the index's sections are the site's sidebar and its home page's cards. The Community section makes up the Community tab instead: its sidebar, and a landing page with a card per entry. A card shows the entry's description, the text after its link and a colon. The project's README is the Overview page. A Markdown file the index doesn't link stays on GitHub only. A link to any other file, such as a Go package or a `config.example.yaml`, opens it on GitHub.
 
 The home page's walkthrough of one query restates [how the Orchestration Engine answers a query](cmd/oe/README.md#how-it-works), from [`website/src/components/QueryWalkthrough/steps.ts`](website/src/components/QueryWalkthrough/steps.ts). Change the two together. A test checks that every error code the walkthrough names is in the Orchestration Engine's [error codes](cmd/oe/CONFIGURATION.md#error-codes).
 

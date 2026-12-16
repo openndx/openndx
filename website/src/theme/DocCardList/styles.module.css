@@ -1,0 +1,10 @@
+/**
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright (c) 2026 Lanka Software Foundation
+ */
+
+/* A card shows its whole title and description, where Docusaurus cuts each to
+   one line: most of the index's descriptions are longer. */
+.cards :global(.card .text--truncate) {
+  white-space: normal;
+}

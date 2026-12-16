@@ -14,7 +14,6 @@ A data consumer sends OpenNDX one query. OpenNDX checks the consumer's access, g
 - [Set up the identity provider, ThunderID](../thunderid/README.md)
 - [Add a data provider](../cmd/oe/PROVIDER_CONFIGURATION.md)
 - [Manage members, schemas and applications with the `ondx` CLI](../cmd/ondx/README.md)
-- [Make a release](RELEASE.md)
 
 ## Understand OpenNDX
 
@@ -41,11 +40,17 @@ A data consumer sends OpenNDX one query. OpenNDX checks the consumer's access, g
 - [Token validation](../internal/authn/README.md), shared by the services
 - [Consent Engine metrics](../cmd/ce/README.md#metrics)
 
-## Contribute
+## Community
 
+Everyone is welcome to ask questions, report problems and contribute.
+
+- [GitHub Discussions](https://github.com/openndx/openndx/discussions): ask questions and discuss ideas
+- [Issue forms](https://github.com/openndx/openndx/issues/new/choose): report a bug, or ask for an improvement or a new feature
 - [Contributing guide](../CONTRIBUTING.md): the Contributor License Agreement, prerequisites, `make` targets, ways to run the platform and pull requests
-- [Integration tests](../tests/integration/README.md)
-- [Viewing audit records](../CONTRIBUTING.md#viewing-audit-records)
-- [Guidance for AI coding agents](../AGENTS.md)
-- [Code of Conduct](../CODE_OF_CONDUCT.md)
-- [Security policy](../SECURITY.md)
+- [Integration tests](../tests/integration/README.md): run the Policy Decision Point, the Consent Engine and the Orchestration Engine together in Docker
+- [Viewing audit records](../CONTRIBUTING.md#viewing-audit-records): send the audit records to a local OpenObserve
+- [Guidance for AI coding agents](../AGENTS.md): the commands, architecture and conventions of this repository, for AI coding agents
+- [Make a release](RELEASE.md): open the release pull request, and what merging it publishes
+- [Code of Conduct](../CODE_OF_CONDUCT.md): the behaviour expected in the community, and how to report a problem
+- [Security policy](../SECURITY.md): the supported versions, and how to report a vulnerability privately
+- [Contributors](https://github.com/openndx/openndx/graphs/contributors): the people who have contributed to this repository

@@ -10,7 +10,7 @@
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {apiPagesOf, pagesOf, parseDocsIndex} from './docsIndex.ts';
+import {apiPagesOf, communityPagesOf, pagesOf, parseDocsIndex} from './docsIndex.ts';
 import type {DocsIndex, IndexUrls} from './docsIndex.ts';
 import {githubUrl, INDEX_PATH, pagePathOf, REPO_ROOT, SITE_DIR, VERSIONED_DOCS_DIR, VERSIONED_SIDEBARS_DIR, VERSIONS_META_DIR, VERSIONS_META_FILE} from './site.ts';
 
@@ -93,16 +93,27 @@ export function readIndex(version: DocsVersion): DocsIndex {
   return version.name === 'current' ? readCurrentIndex() : parseDocsIndex(fs.readFileSync(path.join(version.dir, INDEX_PATH), 'utf8'));
 }
 
-const apiPages = new Map<string, Set<string>>();
+const tabPages = new Map<string, {apis: Set<string>; community: Set<string>}>();
+
+/** A version's pages that show another tab's sidebar than the docs': the APIs tab's or the Community tab's. */
+function tabPagesIn(version: DocsVersion): {apis: Set<string>; community: Set<string>} {
+  let pages = tabPages.get(version.name);
+  if (!pages) {
+    const {sections} = readIndex(version);
+    pages = {apis: new Set(apiPagesOf(sections).map(({page}) => page)), community: new Set(communityPagesOf(sections))};
+    tabPages.set(version.name, pages);
+  }
+  return pages;
+}
 
 /** A version's API pages, which show the APIs tab's sidebar. */
 export function apiPagesIn(version: DocsVersion): Set<string> {
-  let pages = apiPages.get(version.name);
-  if (!pages) {
-    pages = new Set(apiPagesOf(readIndex(version).sections).map(({page}) => page));
-    apiPages.set(version.name, pages);
-  }
-  return pages;
+  return tabPagesIn(version).apis;
+}
+
+/** A version's community pages, which show the Community tab's sidebar. */
+export function communityPagesIn(version: DocsVersion): Set<string> {
+  return tabPagesIn(version).community;
 }
 
 /** How a version turns links into URLs: its pages under its base path, other files on GitHub at its ref. */

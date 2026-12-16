@@ -4,18 +4,18 @@
  */
 
 // Reads the documentation index, docs/README.md. Every Markdown file it links
-// is a page of the site, and its sections are the sidebar (sidebar.ts) and the
-// home page's cards (home.ts): listing a doc in the index is what puts it on
-// the site.
+// is a page of the site, and its sections are the sidebars (sidebar.ts) and
+// the home page's cards (home.ts): listing a doc in the index is what puts it
+// on the site.
 
-import type {Nodes} from 'mdast';
+import type {ListItem, Nodes} from 'mdast';
 import {toString} from 'mdast-util-to-string';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import {unified} from 'unified';
 import {visit} from 'unist-util-visit';
 import {definitionsOf, resolveLink, suffixOf, unresolvedLink} from './links.ts';
-import {API_COLUMN, INDEX_PATH, OVERVIEW_PATH} from './site.ts';
+import {API_COLUMN, COMMUNITY_SECTION, INDEX_PATH, OVERVIEW_PATH} from './site.ts';
 
 /** A link in the index. */
 export interface IndexLink {
@@ -36,10 +36,21 @@ export interface IndexRow {
   cells: {column: string; link: IndexLink}[];
 }
 
+/**
+ * A list item's first link. A card shows the item's description, which is the
+ * text after the link in an item written "[Label](target): description".
+ */
+export interface IndexItem {
+  link: IndexLink;
+  description?: string;
+}
+
 export interface IndexSection {
   title: string;
+  /** The paragraph right after the heading, as plain text. */
+  intro?: string;
   /** The first link of each list item, and the rows of each table, in order. */
-  entries: ({kind: 'link'; link: IndexLink} | ({kind: 'row'} & IndexRow))[];
+  entries: (({kind: 'link'} & IndexItem) | ({kind: 'row'} & IndexRow))[];
 }
 
 export interface DocsIndex {
@@ -101,11 +112,14 @@ export function parseDocsIndex(markdown: string): DocsIndex {
     if (node.type === 'heading' && node.depth === 2) {
       section = {title: toString(node), entries: []};
       sections.push(section);
+    } else if (section && node.type === 'paragraph' && section.intro === undefined && section.entries.length === 0) {
+      section.intro = oneLine(toString(node));
     } else if (section && node.type === 'list') {
       for (const item of node.children) {
         const link = firstLink(item);
         if (link) {
-          section.entries.push({kind: 'link', link});
+          const description = descriptionOf(item);
+          section.entries.push({kind: 'link', link, ...(description ? {description} : {})});
         }
       }
     } else if (section && node.type === 'table') {
@@ -121,6 +135,33 @@ export function parseDocsIndex(markdown: string): DocsIndex {
     }
   }
   return {sections, links};
+}
+
+/**
+ * A list item's description: the text after its link, when the item opens with
+ * the link and a colon follows it. A card shows it on its own, so it starts
+ * with a capital letter, unless it starts with code.
+ */
+function descriptionOf(item: ListItem): string | undefined {
+  const [paragraph] = item.children;
+  if (paragraph?.type !== 'paragraph') {
+    return undefined;
+  }
+  const [link, colon, ...rest] = paragraph.children;
+  if ((link?.type !== 'link' && link?.type !== 'linkReference') || colon?.type !== 'text' || !colon.value.startsWith(':')) {
+    return undefined;
+  }
+  const lead = colon.value.slice(1).trimStart();
+  const text = oneLine(lead + rest.map((node) => toString(node)).join(''));
+  if (!text) {
+    return undefined;
+  }
+  return /^\p{Ll}/u.test(lead) ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+
+/** Text with each run of whitespace, a line break included, as one space. */
+function oneLine(text: string): string {
+  return text.replace(/\s+/g, ' ').trim();
 }
 
 /** Whether a link is to a Markdown file of the repository, which the site makes a page. */
@@ -150,6 +191,23 @@ export function apiPagesOf(sections: IndexSection[]): {label: string; page: stri
       return entry.kind === 'row' && link && isPageLink(link) && !link.query && !link.hash ? [{label: entry.label, page: link.target}] : [];
     }),
   );
+}
+
+/** The index's Community section, which makes up the Community tab, or undefined when it has none. */
+export function communitySectionOf(sections: IndexSection[]): IndexSection | undefined {
+  return sections.find((section) => section.title === COMMUNITY_SECTION);
+}
+
+/** The pages the Community section links whole, which show the Community tab's sidebar. */
+export function communityPagesOf(sections: IndexSection[]): string[] {
+  const section = communitySectionOf(sections);
+  if (!section) {
+    return [];
+  }
+  return section.entries
+    .flatMap((entry) => (entry.kind === 'link' ? [entry.link] : entry.cells.map((cell) => cell.link)))
+    .filter((link) => isPageLink(link) && !link.query && !link.hash)
+    .map((link) => link.target);
 }
 
 /** The index's first link to a file, or to one of its sections, or undefined when it has none. */
