@@ -63,7 +63,7 @@ If `CHANGELOG.md` doesn't exist yet, create it with this header. Keep the line a
 
 All notable changes to OpenNDX are recorded here for the people who deploy and run it, and for the members and integrators who call its APIs and CLI. Each GitHub Release repeats its section from this file, then adds the image digests and the list of pull requests merged since the previous release.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0, a minor release (0.x.0) may contain breaking changes; they are always listed under **Upgrade notes**. Release dates are the day of release in UTC. Releases 0.7.0 and earlier are described on [GitHub Releases](https://github.com/openndx/openndx/releases).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0, a minor release (0.x.0) may contain breaking changes; they are always listed under **Upgrade notes**. Release dates are the day of release in UTC. Releases 0.7.1 and earlier are described on [GitHub Releases](https://github.com/openndx/openndx/releases).
 
 ## [Unreleased]
 ```
