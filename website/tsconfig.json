@@ -2,8 +2,11 @@
   // For editors and `pnpm typecheck`. Docusaurus doesn't read it to build.
   "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
-    // @docusaurus/tsconfig sets baseUrl, which TypeScript 6 deprecates.
-    "ignoreDeprecations": "6.0",
+    // @docusaurus/tsconfig sets baseUrl and paths, which resolve from its own
+    // folder. TypeScript 7 removed baseUrl, so this unsets it, and @site/*
+    // resolves from the site's folder, as the alias does in Docusaurus's build.
+    "baseUrl": null,
+    "paths": {"@site/*": ["./*"]},
     "strict": true,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
