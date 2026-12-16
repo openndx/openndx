@@ -5,6 +5,8 @@
     "useDefineForClassFields": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
+    // No @types package is global here: the app runs in the browser, not Node.
+    "types": [],
     "skipLibCheck": true,
 
     /* Bundler mode */
