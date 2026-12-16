@@ -6,7 +6,7 @@ How a deployment puts OpenNDX on the network: which paths callers reach through 
 
 ## What to expose
 
-Callers reach OpenNDX only through API gateways, and each gateway routes only these paths. Each service's README says why its other routes stay internal.
+Expose OpenNDX only through API gateways, and route only these paths. The Orchestration Engine's, Consent Engine's and Portal Backend's READMEs say why their other routes stay internal.
 
 | Path                                           | Service                                                             | Called by                                                                | Gateway                |
 | ---------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ | ---------------------- |
@@ -17,8 +17,8 @@ Callers reach OpenNDX only through API gateways, and each gateway routes only th
 | `/api/v1/*`                                    | [Portal Backend](../cmd/pb/README.md#security-and-deployment)       | Operators and member staff, with the [`ondx` CLI](../cmd/ondx/README.md) | Management API gateway |
 
 - The management API gateway keeps the Portal Backend's access rules apart from the public ones. It can be a gateway of its own or a host of its own on the same gateway.
-- The gateway that exposes ThunderID refuses `PUT /users/me` ([Refuse self-service attribute changes](../deploy/helm/openndx/README.md#refuse-self-service-attribute-changes)).
-- Nothing routes to the Policy Decision Point, the Consent Engine's `/internal` API, PostgreSQL or the OpenTelemetry backend. The PDP and the `/internal` API don't authenticate their callers.
+- Refuse `PUT /users/me` at the gateway that exposes ThunderID ([Refuse self-service attribute changes](../deploy/helm/openndx/README.md#refuse-self-service-attribute-changes)).
+- Route nothing to the Policy Decision Point, the Consent Engine's `/internal` API, PostgreSQL or the OpenTelemetry backend. The PDP and the `/internal` API don't authenticate their callers.
 
 ## Data integrators
 

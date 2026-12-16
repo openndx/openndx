@@ -260,7 +260,7 @@ These rules cover the Markdown docs, the OpenAPI specifications and code comment
 
 #### Diagrams
 
-Draw a diagram in Mermaid, in a ` ```mermaid ` block. GitHub renders it, and it stays text that's easy to review and change.
+Draw a diagram in Mermaid, in a ```` ```mermaid ```` block. GitHub renders it, and it stays text that's easy to review and change.
 
 - Draw a flowchart top-down (`flowchart TD`), with short labels and one scenario. GitHub scales a wide diagram down to fit the page, which makes its text small.
 - Number the messages of a sequence diagram with `autonumber`, and put a step inside one component in a `Note over` it.
