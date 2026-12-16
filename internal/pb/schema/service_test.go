@@ -853,12 +853,19 @@ func TestSchemaService_ContextPropagation(t *testing.T) {
 
 		ctx, cancel := context.WithCancel(context.Background())
 
-		// Cancel the request context when the PDP call is in flight, simulating
-		// a client disconnect after the DB insert already succeeded.
+		// Cancel the request context when the PDP call is in flight, then fail
+		// with 500 so compensation runs while the request context is canceled.
 		mockTransport := &MockRoundTripper{
 			RoundTripFunc: func(req *http.Request) (*http.Response, error) {
 				cancel()
-				return nil, req.Context().Err()
+				if err := req.Context().Err(); err != nil {
+					return nil, err
+				}
+				return &http.Response{
+					StatusCode: http.StatusInternalServerError,
+					Body:       io.NopCloser(bytes.NewBufferString(`{"error": "pdp error"}`)),
+					Header:     make(http.Header),
+				}, nil
 			},
 		}
 		pdpService := policy.NewClient("http://mock-pdp")
@@ -885,9 +892,54 @@ func TestSchemaService_ContextPropagation(t *testing.T) {
 		resp, err := service.CreateSchema(ctx, req)
 
 		assert.Error(t, err)
-		assert.ErrorIs(t, err, context.Canceled)
+		assert.Contains(t, err.Error(), "status 500")
 		assert.NotContains(t, err.Error(), "failed to compensate")
 		assert.Nil(t, resp)
+		assert.NoError(t, mock.ExpectationsWereMet())
+	})
+
+	t.Run("CreateSchema_PDPCallSurvivesCanceledContext", func(t *testing.T) {
+		db, mock, cleanup := dbtest.SetupMockDB(t)
+		defer cleanup()
+
+		ctx, cancel := context.WithCancel(context.Background())
+
+		// Simulate a client disconnect while the PDP call is in flight; the PDP
+		// call must stay live and succeed without triggering a DB rollback.
+		mockTransport := &MockRoundTripper{
+			RoundTripFunc: func(req *http.Request) (*http.Response, error) {
+				cancel()
+				if err := req.Context().Err(); err != nil {
+					return nil, err
+				}
+				return &http.Response{
+					StatusCode: http.StatusCreated,
+					Body:       io.NopCloser(bytes.NewBufferString(`{"records": [{"id": "record-1", "fieldName": "email"}]}`)),
+					Header:     make(http.Header),
+				}, nil
+			},
+		}
+		pdpService := policy.NewClient("http://mock-pdp")
+		pdpService.HTTPClient = &http.Client{Transport: mockTransport}
+
+		service := NewService(db, pdpService)
+
+		mock.ExpectQuery(`INSERT INTO "schemas"`).
+			WillReturnRows(sqlmock.NewRows([]string{"schema_id"}).AddRow("sch_123"))
+
+		req := &CreateSchemaRequest{
+			SchemaName: "Direct Fields Schema",
+			Endpoint:   "http://example.com/graphql",
+			MemberID:   "member-123",
+			Fields: []policy.FieldPolicyCreateRequestRecord{
+				{FieldName: "email", Source: policy.SourcePrimary, RequiresAllowlist: new(true), RequiresConsent: new(false)},
+			},
+		}
+
+		resp, err := service.CreateSchema(ctx, req)
+
+		assert.NoError(t, err)
+		assert.NotNil(t, resp)
 		assert.NoError(t, mock.ExpectationsWereMet())
 	})
 }

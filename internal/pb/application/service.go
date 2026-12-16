@@ -137,7 +137,10 @@ func (s *Service) CreateApplication(ctx context.Context, req *CreateApplicationR
 		GrantDuration: policy.GrantDurationTypeOneMonth, // Default duration
 	}
 
-	_, err := s.policyService.CreateAccessGrants(ctx, policyReq)
+	// A disconnect must not cut this call short: the PDP may still commit,
+	// and the compensation below would then leave its grants behind. The
+	// PDP client's timeout still bounds the call.
+	_, err := s.policyService.CreateAccessGrants(context.WithoutCancel(ctx), policyReq)
 	if err != nil {
 		// Compensation: Attempt both cleanup operations regardless of individual failures,
 		// giving each its own bounded detached context so a slow DB delete cannot exhaust

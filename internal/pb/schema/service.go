@@ -97,11 +97,15 @@ func (s *Service) CreateSchema(ctx context.Context, req *CreateSchemaRequest) (*
 	}
 
 	// Step 2: Create field policies in PDP (Saga Pattern)
+	// A disconnect must not cut this call short: the PDP may still commit,
+	// and the compensation below would then leave its field policies
+	// without a schema. The PDP client's timeout still bounds the call.
+	pdpCtx := context.WithoutCancel(ctx)
 	var err error
 	if hasFields {
-		_, err = s.policyService.CreateFieldPoliciesFromRecords(ctx, schema.SchemaID, req.Fields)
+		_, err = s.policyService.CreateFieldPoliciesFromRecords(pdpCtx, schema.SchemaID, req.Fields)
 	} else {
-		_, err = s.policyService.CreateFieldPolicies(ctx, schema.SchemaID, schema.SDL)
+		_, err = s.policyService.CreateFieldPolicies(pdpCtx, schema.SchemaID, schema.SDL)
 	}
 	if err != nil {
 		// Compensation: Delete the schema we just created using a non-canceled
