@@ -18,6 +18,11 @@ export const formatFieldName = (field: string): string => {
     .join(' ');
 };
 
+// Names the application that asked for a consent. A consent has no name when the Policy
+// Decision Point had none for the application, so its client ID names it instead.
+export const formatAppName = (consent: { appId: string; appName?: string | null }): string =>
+  consent.appName || consent.appId;
+
 export const formatDate = (dateString: string): string => {
   return new Date(dateString).toLocaleString();
 };

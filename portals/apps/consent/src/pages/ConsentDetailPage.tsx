@@ -14,7 +14,7 @@ import UserHeader from '../components/UserHeader';
 import { ConsentStatus } from '../constants/consentStatus';
 import { PortalAction } from '../constants/portalAction';
 import type { ConsentRecord } from '../types';
-import { formatDate, formatFieldName, formatGrantDuration } from '../utils/format';
+import { formatAppName, formatDate, formatFieldName, formatGrantDuration } from '../utils/format';
 import type { ConsentListNotice } from './ConsentListPage';
 
 // Full view of one of the owner's consent requests, reached from the self-service list. The owner
@@ -186,7 +186,7 @@ const ConsentDetailPage: React.FC = () => {
               <>
                 <div className="mb-6 flex items-start justify-between">
                   <div>
-                    <h2 className="text-xl font-semibold text-gray-800">{consent.appName || consent.appId}</h2>
+                    <h2 className="text-xl font-semibold text-gray-800">{formatAppName(consent)}</h2>
                     <p className="text-gray-600 text-sm">is requesting access to the following data</p>
                   </div>
                   <StatusBadge status={consent.status} />
@@ -268,7 +268,7 @@ const ConsentDetailPage: React.FC = () => {
                   isConfirmingRevoke ? (
                     <div className="p-4 border border-red-200 bg-red-50 rounded-lg">
                       <p className="text-sm text-red-800 mb-4">
-                        Revoke access for <strong>{consent.appName || consent.appId}</strong>? It will stop
+                        Revoke access for <strong>{formatAppName(consent)}</strong>? It will stop
                         receiving this data immediately and will have to ask you again to regain access.
                       </p>
                       <div className="flex space-x-4">

@@ -11,7 +11,7 @@ import UserHeader from '../components/UserHeader';
 import { PortalAction } from '../constants/portalAction';
 import { useConsent } from '../contexts/ConsentContext';
 import { useSignIn } from '../hooks/useSignIn';
-import { formatDate, formatFieldName } from '../utils/format';
+import { formatAppName, formatDate, formatFieldName } from '../utils/format';
 import { returnToFromSignInError } from '../utils/returnTo';
 
 const ConsentPage: React.FC = () => {
@@ -111,7 +111,7 @@ const ConsentPage: React.FC = () => {
             <div className="mb-6 p-4 bg-blue-50 rounded-lg">
               <h3 className="text-lg font-semibold text-gray-800 mb-2">Application Request</h3>
               <p className="text-gray-600">
-                <span className="font-medium">{consentRecord.appName || consentRecord.appId}</span> is requesting access to the following data fields:
+                <span className="font-medium">{formatAppName(consentRecord)}</span> is requesting access to the following data fields:
               </p>
             </div>
 

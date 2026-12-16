@@ -13,7 +13,7 @@ import StatusBadge from '../components/StatusBadge';
 import UserHeader from '../components/UserHeader';
 import { ConsentStatus } from '../constants/consentStatus';
 import type { ConsentSummary, ListConsentsResponse } from '../types';
-import { formatDate } from '../utils/format';
+import { formatAppName, formatDate } from '../utils/format';
 
 const PAGE_SIZE = 20;
 
@@ -213,7 +213,7 @@ const ConsentListPage: React.FC = () => {
                             onClick={e => e.stopPropagation()}
                             className="hover:text-indigo-700"
                           >
-                            {consent.appName || consent.appId}
+                            {formatAppName(consent)}
                           </Link>
                         </td>
                         <td className="px-4 py-3 text-gray-600 whitespace-nowrap">{formatDate(consent.createdAt)}</td>
