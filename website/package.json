@@ -48,7 +48,7 @@
     "@types/react": "19.3.3",
     "jiti": "2.7.0",
     "mdast-util-mdx-jsx": "3.2.2",
-    "typescript": "6.0.3"
+    "typescript": "7.0.2"
   },
   "browserslist": {
     "production": [
