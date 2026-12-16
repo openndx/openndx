@@ -174,10 +174,15 @@ export function locateDoc(filePath: string): {version: DocsVersion; repoPath: st
   return {version: docsVersions().get('current')!, repoPath};
 }
 
-/** A file's path within a folder, with forward slashes, or undefined when the file is outside it. */
-function pathWithin(dir: string, filePath: string): string | undefined {
+/**
+ * A file's path within a folder, with forward slashes, or undefined when the
+ * file is outside it. Only a `..` step leaves the folder, so a name that starts
+ * with two dots, such as `..hidden.md`, is still inside.
+ */
+export function pathWithin(dir: string, filePath: string): string | undefined {
   const relative = path.relative(dir, filePath);
-  return relative.startsWith('..') || path.isAbsolute(relative) ? undefined : relative.split(path.sep).join('/');
+  const outside = relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
+  return outside ? undefined : relative.split(path.sep).join('/');
 }
 
 /** The files and folders of a repository tree, from the list of its files. */
