@@ -26,7 +26,7 @@ type ConsentRecord struct {
 	// Part of conditional unique constraint for active consents (pending/approved)
 	AppID string `gorm:"column:app_id;type:varchar(255);not null;index:idx_consent_records_app_id;index:idx_consent_records_owner_app;uniqueIndex:idx_consent_active_unique,where:status = 'pending' OR status = 'approved'" json:"app_id"`
 	// AppName is the name of the consumer application
-	AppName *string `gorm:"column:app_name;type:varchar(255);" json:"app_name,omitempty"`
+	AppName *string `gorm:"column:app_name;type:text;" json:"app_name,omitempty"`
 	// Status is the status of the consent record: pending, approved, rejected, expired, revoked
 	// Filters the conditional unique constraint (via its WHERE clause) but is
 	// deliberately NOT part of the index key, so a single (owner_id, app_id) can

@@ -114,6 +114,11 @@ func TestBootstrapConsentDatabase(t *testing.T) {
 			require.Equal(t, want, databaseName)
 			require.True(t, table.Valid, "configured database must contain the consent table")
 			require.True(t, index.Valid, "configured database must contain the active-consent index")
+			var appNameType string
+			require.NoError(t, target.QueryRowContext(ctx, `SELECT data_type FROM information_schema.columns
+				WHERE table_schema = 'public' AND table_name = 'consent_records' AND column_name = 'app_name'`).
+				Scan(&appNameType))
+			require.Equal(t, "text", appNameType, "app_name must take any name the Portal Backend accepts, which sets no length limit")
 			if want != "consent_engine" {
 				var defaultExists bool
 				require.NoError(t, admin.QueryRowContext(ctx, "SELECT EXISTS (SELECT FROM pg_database WHERE datname = 'consent_engine')").Scan(&defaultExists))
