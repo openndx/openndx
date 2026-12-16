@@ -32,7 +32,7 @@ Two field lists are the same only if they list the same fields in the same order
 
 A partial unique index on `(owner_id, app_id)` for `pending` and `approved` rows enforces the one-active-consent rule in the database.
 
-Required in the request: `appId`, `consentRequirement.ownerId` and at least one entry in `consentRequirement.fields`, each with `fieldName` and `schemaId`. The fields are the `consentRequiredFields` that the Policy Decision Point returned.
+Required in the request: `appId`, `consentRequirement.ownerId` and at least one entry in `consentRequirement.fields`, each with `fieldName` and `schemaId`. The fields are the `consentRequiredFields` that the Policy Decision Point returned. The optional `appName` is the application's name, which the Policy Decision Point returned with them. The Consent Portal shows it to the owner, or the `appId` when it is missing.
 
 The response is `{consentId, status, consentPortalUrl, fields}`. `consentPortalUrl` is present only while the consent is `pending`, and has the form `<consentPortalURL>?consentId=<uuid>`.
 

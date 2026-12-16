@@ -143,10 +143,10 @@ A partial unique index on `(schema_id, field_name, application_id, consent_bypas
 
 `applications` holds the name each application is registered under in the Portal Backend, which sends it with the application's grants. A decision that requires the owner's consent returns it as `appName`, so the owner sees who is asking:
 
-| Column           | Type        | Notes                                                     |
-| ---------------- | ----------- | --------------------------------------------------------- |
-| `application_id` | text        | Primary key, OIDC `client_id`.                            |
-| `name`           | text        | Replaced by each grant request with an `applicationName`. |
-| `updated_at`     | timestamptz |                                                           |
+| Column           | Type        | Notes                                                         |
+| ---------------- | ----------- | ------------------------------------------------------------- |
+| `application_id` | text        | Primary key, OIDC `client_id`.                                |
+| `name`           | text        | Set by each grant request with a non-blank `applicationName`. |
+| `updated_at`     | timestamptz |                                                               |
 
 Source: [`internal/pdp/fieldpolicy`](../../internal/pdp/fieldpolicy) for `field_policies`, [`internal/pdp/grant`](../../internal/pdp/grant) for `access_grants` and `applications`.
