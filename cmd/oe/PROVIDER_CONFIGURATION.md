@@ -8,6 +8,8 @@ How to make the Orchestration Engine fetch data from a new provider. The example
 - Its authentication details: an API key header, or OAuth2 client-credentials (token URL, client ID, secret, scopes).
 - Its GraphQL schema: the query fields and their paths, for example `person.fullName`.
 
+A provider whose system doesn't serve GraphQL puts a [data integrator](../../docs/DEPLOYMENT.md#data-integrators) in front of it, and the provider's `url` points at the integrator.
+
 ## 1. Register the schema and its field policies
 
 The Policy Decision Point only answers for fields it has a policy for. A field with no field policy makes the whole query fail with `PDP_ERROR`. Register the provider's schema through Portal Backend, which creates the field policies in the PDP:

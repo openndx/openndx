@@ -9,6 +9,7 @@ A data consumer sends OpenNDX one query. OpenNDX checks the consumer's access, g
 
 ## Run OpenNDX
 
+- [Plan a deployment](DEPLOYMENT.md): what to expose, to whom, and where data integrators fit
 - [Deploy with Helm](../deploy/helm/openndx/README.md)
 - [Set up the identity provider, ThunderID](../thunderid/README.md)
 - [Add a data provider](../cmd/oe/PROVIDER_CONFIGURATION.md)

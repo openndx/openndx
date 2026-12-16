@@ -102,7 +102,7 @@ export interface Layout {
 /**
  * The drawings: `wide` beside the steps, and `tall` above them on a phone.
  * The providers are the walkthrough's two samples (dev/README.md): the
- * Identity Registry, a REST service behind a GraphQL adapter, and the Civil
+ * Identity Registry, a REST service behind a data integrator, and the Civil
  * Registry, which serves GraphQL itself.
  */
 export const LAYOUTS: Record<'wide' | 'tall', Layout> = {
@@ -118,7 +118,7 @@ export const LAYOUTS: Record<'wide' | 'tall', Layout> = {
       pdp: {box: {x: 240, y: 24, w: 160, h: 76}, label: 'PDP', detail: 'Policy Decision Point', big: true},
       oe: {box: {x: 240, y: 172, w: 160, h: 92}, label: 'OE', detail: 'Orchestration Engine', big: true},
       ce: {box: {x: 240, y: 340, w: 160, h: 76}, label: 'CE', detail: 'Consent Engine', big: true},
-      identity: {box: {x: 520, y: 92, w: 148, h: 84}, label: 'Identity Registry', detail: 'through an adapter'},
+      identity: {box: {x: 520, y: 92, w: 148, h: 84}, label: 'Identity Registry', detail: 'via a data integrator'},
       civil: {box: {x: 520, y: 264, w: 148, h: 84}, label: 'Civil Registry', detail: 'GraphQL'},
     },
     paths: {
@@ -142,7 +142,7 @@ export const LAYOUTS: Record<'wide' | 'tall', Layout> = {
       pdp: {box: {x: 20, y: 160, w: 96, h: 64}, label: 'PDP', big: true},
       oe: {box: {x: 146, y: 144, w: 108, h: 96}, label: 'OE', big: true},
       ce: {box: {x: 284, y: 160, w: 96, h: 64}, label: 'CE', big: true},
-      identity: {box: {x: 16, y: 428, w: 176, h: 76}, label: 'Identity Registry', detail: 'through an adapter'},
+      identity: {box: {x: 16, y: 428, w: 176, h: 76}, label: 'Identity Registry', detail: 'via a data integrator'},
       civil: {box: {x: 208, y: 428, w: 176, h: 76}, label: 'Civil Registry', detail: 'GraphQL'},
     },
     paths: {

@@ -25,10 +25,10 @@
         <mxCell id="g4" value="OpenNDX" style="rounded=1;arcSize=3;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#f1f5f9;strokeColor=none;fontColor=#475569;fontSize=14;fontStyle=1;verticalAlign=top;align=center;spacingTop=6;" vertex="1" parent="1">
           <mxGeometry x="230" y="40" width="530" height="735" as="geometry" />
         </mxCell>
-        <mxCell id="n5" value="Orchestration Engine" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#0f172a;strokeColor=#64748b;strokeWidth=2;fontColor=#ffffff;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+        <mxCell id="n5" value="Orchestration Engine" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontColor=#1e3a8a;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="330" y="95" width="330" height="86" as="geometry" />
         </mxCell>
-        <mxCell id="n5s" value="stateless, no database&#10;plans, checks, fetches, merges" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#bfdbfe;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n5">
+        <mxCell id="n5s" value="stateless, no database&#10;plans, checks, fetches, merges" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#1d4ed8;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n5">
           <mxGeometry x="0" y="38" width="330" height="38" as="geometry" />
         </mxCell>
         <mxCell id="n6" value="Consent Engine" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=2;fontColor=#1e3a8a;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
@@ -64,7 +64,7 @@
         <mxCell id="n11" value="Data providers" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=2;fontColor=#1e293b;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
           <mxGeometry x="790" y="95" width="200" height="103" as="geometry" />
         </mxCell>
-        <mxCell id="n11s" value="each serves GraphQL;&#10;an adapter can front&#10;a REST system" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#475569;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n11">
+        <mxCell id="n11s" value="each serves GraphQL;&#10;a data integrator can&#10;front a REST system" style="text;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fontColor=#475569;fontSize=13;align=center;verticalAlign=top;" vertex="1" connectable="0" parent="n11">
           <mxGeometry x="0" y="38" width="200" height="55" as="geometry" />
         </mxCell>
         <mxCell id="n12" value="ThunderID (Embedded IdP)" style="rounded=1;arcSize=10;html=0;fontFamily=Inter, Helvetica, Arial, sans-serif;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=2;fontColor=#1e293b;fontSize=16;fontStyle=1;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">

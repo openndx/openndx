@@ -260,7 +260,7 @@ These rules cover the Markdown docs, the OpenAPI specifications and code comment
 
 #### Diagrams
 
-Draw a diagram in Mermaid, in a ```` ```mermaid ```` block. GitHub renders it, and it stays text that's easy to review and change.
+Draw a diagram in Mermaid, in a ` ```mermaid ` block. GitHub renders it, and it stays text that's easy to review and change.
 
 - Draw a flowchart top-down (`flowchart TD`), with short labels and one scenario. GitHub scales a wide diagram down to fit the page, which makes its text small.
 - Number the messages of a sequence diagram with `autonumber`, and put a step inside one component in a `Note over` it.
@@ -271,9 +271,11 @@ Draw a diagram in Mermaid, in a ```` ```mermaid ```` block. GitHub renders it, a
   classDef accent fill:#0f172a,color:#ffffff,stroke:#64748b,stroke-width:2px
   classDef exchange stroke:#2563eb,stroke-width:2px
   classDef management stroke:#0d9488,stroke-width:2px
+  classDef gateway stroke:#d97706,stroke-width:2px
   ```
 
-  `accent` is for the diagram's subject, `exchange` for the rest of OpenNDX's data-exchange path (the Orchestration Engine, the PDP, the Consent Engine and the Consent Portal), and `management` for the Portal Backend and `ondx`. Any other box, such as a citizen, a consumer app, a data provider, PostgreSQL, or ThunderID, the identity provider OpenNDX embeds, gets no class. Only the borders take the colour, besides the subject's fill, so the boxes read in light and dark mode.
+  `accent` is for the diagram's subject, `exchange` for the rest of OpenNDX's data-exchange path (the Orchestration Engine, the PDP, the Consent Engine and the Consent Portal), `management` for the Portal Backend and `ondx`, and `gateway` for an API gateway in front of OpenNDX. Any other box, such as a citizen, a consumer app, a data provider, PostgreSQL, or ThunderID, the identity provider OpenNDX embeds, gets no class. Only the borders take the colour, besides the subject's fill, so the boxes read in light and dark mode.
+
 - Draw a request as a solid arrow (`-->`), and identity or audit traffic, such as tokens, keys and audit records, as a dotted one (`-.->`). The labels and line styles must say everything the colours do, so a reader who can't see colour misses nothing.
 - Describe the diagram in an `accDescr:` line, for screen readers.
 

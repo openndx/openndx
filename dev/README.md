@@ -8,11 +8,11 @@ The providers are the mock member services of [demo-farajaland](https://github.c
 
 ## What's included
 
-| Service                     | Port | Protocol        | Role                                                                                                   |
-| --------------------------- | ---- | --------------- | ------------------------------------------------------------------------------------------------------ |
-| `identity-registry-api`     | 9090 | REST            | The Identity Registry's person records, served only to requests with its API key                       |
-| `identity-registry-adapter` | 9091 | GraphQL         | GraphQL service in front of `identity-registry-api`: the OE's `identity-registry-v1` provider          |
-| `civil-registry-api`        | 8080 | GraphQL, OAuth2 | The Civil Registry's birth records: the OE's `civil-registry-v1` provider, which issues its own tokens |
+| Service                     | Port | Protocol        | Role                                                                                                                                    |
+| --------------------------- | ---- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `identity-registry-api`     | 9090 | REST            | The Identity Registry's person records, served only to requests with its API key                                                        |
+| `identity-registry-adapter` | 9091 | GraphQL         | [Data integrator](../docs/DEPLOYMENT.md#data-integrators) in front of `identity-registry-api`: the OE's `identity-registry-v1` provider |
+| `civil-registry-api`        | 8080 | GraphQL, OAuth2 | The Civil Registry's birth records: the OE's `civil-registry-v1` provider, which issues its own tokens                                  |
 
 The images are published as `ghcr.io/openndx/<service>` for linux/amd64 and linux/arm64, with the sample data built in; [compose.yml](compose.yml) pins their tags. The two Identity Registry services read their settings from [providers/](providers). [cmd/oe/config.docker.yaml](../cmd/oe/config.docker.yaml) (the OE in Compose) and [cmd/oe/config.example.yaml](../cmd/oe/config.example.yaml) (the OE run natively) point at these ports, with the providers' credentials.
 

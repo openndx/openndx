@@ -1,6 +1,6 @@
 # OpenNDX Helm Chart
 
-A single Helm chart for deploying the maintained OpenNDX services on Kubernetes.
+A single Helm chart for deploying the maintained OpenNDX services on Kubernetes. [Plan a deployment](../../../docs/DEPLOYMENT.md) says which of their paths to expose, and to whom.
 
 ## Components
 

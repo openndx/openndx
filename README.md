@@ -9,7 +9,7 @@ Open National Data Exchange (OpenNDX) is an open-source data exchange platform b
 ## Who it's for
 
 - **Data consumers:** applications that need data held by other organizations. They send one GraphQL query instead of integrating with each organization.
-- **Data providers:** organizations that hold the data. OpenNDX queries each provider over GraphQL, so a provider whose system has only a REST API puts a GraphQL adapter in front of it, as one of the [sample providers](dev/README.md) does.
+- **Data providers:** organizations that hold the data. OpenNDX queries each provider over GraphQL, so a provider whose system doesn't serve GraphQL, such as one with only a REST API, sits behind a [data integrator](docs/DEPLOYMENT.md#data-integrators), as one of the [sample providers](dev/README.md) does.
 - **Data owners:** the people the data is about. They approve, reject or revoke consent in the Consent Portal.
 - **Operators and members:** the organization that runs an exchange, and the member organizations that register their providers' schemas and their consumers' applications with the `ondx` CLI or the management API.
 
