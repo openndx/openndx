@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Lanka Software Foundation
+
+# Reports whether a pull request changes a file its workflow checks. A
+# workflow that runs on every pull request uses it to skip its checks when
+# none of its files changed, and its gate job still reports. Use it after
+# actions/checkout with fetch-depth: 0, so both commits are there to compare.
+name: Detect changes
+description: Reports whether a pull request changes any of the given paths.
+
+inputs:
+  paths:
+    description: >-
+      The paths the workflow checks, one per line: a directory followed by
+      "/**", for every file under it, or a file's exact path, each made of
+      letters, digits and . _ - /. Blank lines and lines starting with "#" are
+      left out.
+    required: true
+
+outputs:
+  run:
+    description: >-
+      "true" when a changed file matches, or when there is no pull request to
+      compare, as in a manual run; otherwise "false".
+    value: ${{ steps.match.outputs.run }}
+
+runs:
+  using: composite
+  steps:
+    - name: Match changed files
+      id: match
+      shell: bash
+      env:
+        BASE: ${{ github.event.pull_request.base.sha }}
+        HEAD: ${{ github.event.pull_request.head.sha }}
+        PATHS: ${{ inputs.paths }}
+      run: |
+        # A run with no pull request to compare checks everything.
+        if [ -z "$BASE" ]; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        # Each path becomes an anchored regular expression. A path may hold
+        # only letters, digits and . _ - /, so escaping the dots is enough,
+        # and a glob is refused rather than matched more or less than it says.
+        pattern=""
+        while read -r entry; do
+          case "$entry" in '' | '#'*) continue ;; esac
+          path=${entry%'/**'}
+          case "$path" in
+            '' | *[!A-Za-z0-9._/-]*)
+              echo "::error::Unsupported path: $entry"
+              exit 1
+              ;;
+          esac
+          regex="^${path//./\\.}"
+          if [ "$path" = "$entry" ]; then regex="$regex\$"; else regex="$regex/"; fi
+          pattern="${pattern:+$pattern|}$regex"
+        done <<< "$PATHS"
+        # --no-renames lists both paths of a rename, so a file moved out of a
+        # watched path still counts as a change to it.
+        if git diff --no-renames --name-only "$BASE...$HEAD" | grep -qE "$pattern"; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "run=false" >> "$GITHUB_OUTPUT"
+          echo "None of the changed files is one this workflow checks, so its checks are skipped."
+        fi

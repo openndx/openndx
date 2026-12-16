@@ -45,25 +45,12 @@ jobs:
 
       - name: Match changed files
         id: match
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
-          PATTERN: '^deploy/helm/|^cmd/oe/schema\.graphql$|^\.github/workflows/chart-validation\.yml$'
-        run: |
-          # A manual run has no pull request to compare, so it checks the chart.
-          if [ -z "$BASE" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # --no-renames lists both paths of a rename, so a file moved out of a
-          # watched path still counts as a change to it.
-          FILES=$(git diff --no-renames --name-only "$BASE...$HEAD")
-          if grep -qE "$PATTERN" <<< "$FILES"; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "None of the changed files is one this workflow checks, so its job is skipped."
-          fi
+        uses: ./.github/actions/detect-changes
+        with:
+          paths: |
+            deploy/helm/**
+            cmd/oe/schema.graphql
+            .github/workflows/chart-validation.yml
 
   validate-chart:
     name: Lint, Render & Package Helm Chart
@@ -101,3 +88,17 @@ jobs:
         run: |
           helm template "$CHART_NAME" "$RUNNER_TEMP"/chart/"$CHART_NAME"-*.tgz -f "$CI_VALUES" \
             --set-file 'orchestrationEngine.configFiles.schema\.graphql=cmd/oe/schema.graphql' > /dev/null
+
+  # The check main requires from this workflow. It runs whatever happened
+  # above, because a skipped required check counts as passing, and fails if
+  # a job above failed or was cancelled; a skipped job passes.
+  passed:
+    name: Helm chart checks passed
+    needs: [changes, validate-chart]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Fail if a job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

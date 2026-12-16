@@ -375,15 +375,19 @@ A title of type `feat`, `fix` or `docs` gets its label for you, and so does a br
 
 ### Checks
 
-Each component's validate workflow runs when a pull request changes that component's files, as defined by the `paths` filters in `.github/workflows/*-validate.yml`.
+Each component's validate workflow runs on every pull request, but runs its checks only when the pull request changes one of that component's files. Its **Detect changes** job compares the changed files with the paths it lists in `.github/workflows/*-validate.yml`.
 
 - For a Go service, the workflow checks that `go mod tidy` leaves `go.mod` and `go.sum` unchanged, runs golangci-lint on the changed lines, builds the service, runs the unit tests, and builds the Docker image and scans it with Trivy, failing on a fixable CRITICAL CVE (see [Image CVEs](docs/RELEASE.md#image-cves)).
 - For the Consent Portal, the workflow runs `eslint` and the unit tests, and builds and scans the Docker image in the same way.
 - For the Consent Engine, a `database` job also runs the PostgreSQL tests in `cmd/ce` and `internal/database` against PostgreSQL 17. Locally, these tests are skipped unless `TEST_DATABASE_URL` is set; see [Unit Tests](#unit-tests).
 
-The integration tests run when a pull request changes the Orchestration Engine, the Policy Decision Point or the Consent Engine, a shared package they use, `go.mod`, `go.sum` or `tests/integration`. The `paths` filters in `.github/workflows/integration-tests.yml` list them.
+The integration tests run when a pull request changes the Orchestration Engine, the Policy Decision Point or the Consent Engine, a shared package they use, `go.mod`, `go.sum` or `tests/integration`. The **Detect changes** job in `.github/workflows/integration-tests.yml` lists the paths.
+
+The Chart Validation workflow lints, renders and packages the Helm chart when a pull request changes the chart, `cmd/oe/schema.graphql` or the workflow.
 
 The Docs CI workflow runs `make mdlint`, `make linkcheck`, `make prose`, `make docs-site-test` and `make docs-site` when a pull request changes a Markdown file, a docs check setting, the [documentation site](#documentation-site) or another file the docs show, such as an image or a file a page's marker names; `pnpm shown-files` in `website/` lists the files the docs show. The prose check lists Vale's findings without failing; add a word it doesn't know to [`.github/styles/config/vocabularies/OpenNDX/accept.txt`](.github/styles/config/vocabularies/OpenNDX/accept.txt).
+
+Each of these workflows ends with a gate job named for what it covers, such as **Consent Portal checks passed**. A gate fails if a job in its workflow failed or was cancelled, and passes when every job passed or was skipped, so a pull request that changes none of a workflow's files still passes its gate. The gates are the checks `main` requires from these workflows.
 
 A TruffleHog secret scan and the [license header check](#license-headers) run on every pull request, and CodeRabbit, an automated reviewer, also comments on pull requests, with its settings in [`.coderabbit.yaml`](.coderabbit.yaml).
 
@@ -400,6 +404,7 @@ CLA Assistant, rather than a workflow, reports the `license/cla` check on every 
 The `main` branch requires:
 
 - a passing `license/cla` check, so every commit author must have signed the [Contributor License Agreement](#contributor-license-agreement);
+- passing checks: each workflow's gate job, the **Release notes label** and **Release version** checks, the license header check and the secret scan;
 - at least one approving review;
 - approval of the latest push by someone other than the person who pushed it, so a push made after an approval needs a new approval;
 - the resolution of every review conversation.

@@ -199,3 +199,17 @@ jobs:
           DOCS_VERSIONS_SOURCE: releases
           GH_TOKEN: ${{ github.token }}
         run: make docs-site
+
+  # The check main requires from this workflow. It runs whatever happened
+  # above, because a skipped required check counts as passing, and fails if
+  # a job above failed or was cancelled; a skipped job passes.
+  passed:
+    name: Docs checks passed
+    needs: [changes, markdownlint, linkcheck, prose, diagrams, docs-site]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Fail if a job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
