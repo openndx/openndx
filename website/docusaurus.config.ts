@@ -46,6 +46,10 @@ const config: Config = {
   title: 'OpenNDX',
   tagline:
     "One query to the data that organizations hold, with the consumer's access checked and the data owner's consent obtained where required.",
+  // OpenNDX's logo, as LSF's website shows it (static/img). The favicon and the
+  // dark mode logo put it on a white tile, since its navy parts need a light
+  // background.
+  favicon: 'img/favicon.png',
   url: `https://${ORGANIZATION}.github.io`,
   baseUrl: `/${PROJECT}/`,
   // GitHub Pages redirects a folder's URL without the slash to the one with it.
@@ -174,6 +178,8 @@ const config: Config = {
         : undefined,
     navbar: {
       title: 'OpenNDX',
+      // The title beside the logo names the site, so the image has no alt text of its own.
+      logo: {src: 'img/logo.png', srcDark: 'img/logo-dark.png', alt: ''},
       items: [
         {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
         // A version whose docs have no API pages has no apis sidebar, so the
