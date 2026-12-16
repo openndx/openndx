@@ -5,12 +5,15 @@ openapi: 3.0.3
 info:
   title: Data Exchange Portal Backend
   description: |
-    A secure, scalable Go-based REST Portal Backend for managing government data exchange workflows.
-    
+    The management API of OpenNDX: members, schemas and their submissions, applications and their
+    submissions, and consent bypass grants. The Portal Backend keeps the Policy Decision Point's field
+    policies and access grants, and ThunderID's application clients, in step with what it stores.
+
     ## Authentication
-    All /api/v1/ endpoints require JWT authentication using Bearer tokens from the configured OIDC-compliant
-    identity provider (ThunderID is the primary supported provider; other OIDC-compliant IdPs may also be
-    configured), enforced by a CORS -> JWT authentication middleware chain and a scope check on each route.
+    All /api/v1/ endpoints require a Bearer token that ThunderID, OpenNDX's identity provider, issued for
+    the Portal Backend: a JWT signed by a key from the `idp.jwksURL` setting, with `iss` equal to
+    `idp.issuer` and `aud` containing `idp.audience`. The Portal Backend also creates and deletes each
+    application's OAuth2 client through ThunderID's management API, so it works with ThunderID only.
 
     /health is exempt from authentication.
 
@@ -29,16 +32,6 @@ info:
     403 to such a caller whose organization unit has no member record; `GET /api/v1/members`
     filters by organization unit instead and returns an empty list. Not every operation below
     lists these 403s.
-
-    ## Features
-    - JWT authentication with pluggable OIDC identity provider integration
-    - Scope-based access control on every route
-    - Thread-safe caching for optimal performance
-    - Ownership-based resource access validation
-    - Comprehensive audit logging
-    
-    This service handles member management, schema submissions, application processing, and access control
-    with enterprise-grade security and performance optimizations.
   version: 1.0.0
   contact:
     name: OpenNDX Team
