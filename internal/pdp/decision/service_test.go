@@ -178,6 +178,10 @@ func TestService_GetPolicyDecision_ReaderErrors(t *testing.T) {
 	fields := &fakeFields{policies: []FieldPolicy{policy("f", false, false)}}
 	_, err = newFakeService(fields, &fakeGrants{err: boom}).GetPolicyDecision(t.Context(), request("app", "f"))
 	assert.ErrorIs(t, err, boom)
+
+	consent := &fakeFields{policies: []FieldPolicy{policy("f", false, true)}}
+	_, err = newFakeService(consent, &fakeGrants{nameErr: boom}).GetPolicyDecision(t.Context(), request("app", "f"))
+	assert.ErrorIs(t, err, boom, "a decision that requires consent fails when the application's name can't be read")
 }
 
 func TestService_GetPolicyDecision_AppName(t *testing.T) {
@@ -200,14 +204,6 @@ func TestService_GetPolicyDecision_AppName(t *testing.T) {
 
 	t.Run("absent when no name is recorded", func(t *testing.T) {
 		resp, err := newFakeService(fields, &fakeGrants{names: names}).GetPolicyDecision(t.Context(), request("other-app", "consent"))
-		require.NoError(t, err)
-		assert.True(t, resp.AppRequiresOwnerConsent)
-		assert.Nil(t, resp.AppName)
-	})
-
-	t.Run("a failed read does not fail the decision", func(t *testing.T) {
-		grants := &fakeGrants{names: names, nameErr: errors.New("boom")}
-		resp, err := newFakeService(fields, grants).GetPolicyDecision(t.Context(), request("app", "consent"))
 		require.NoError(t, err)
 		assert.True(t, resp.AppRequiresOwnerConsent)
 		assert.Nil(t, resp.AppName)
