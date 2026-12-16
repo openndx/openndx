@@ -50,7 +50,7 @@ docker compose -f dev/compose.yml ps
 docker compose ps -a
 ```
 
-The provider images come from openndx-farajaland with their sample data built
+The provider images come from demo-farajaland with their sample data built
 in; the Identity Registry's settings are mounted from `dev/providers/`. The root
 stack builds OpenNDX from this checkout and initializes PostgreSQL and
 ThunderID. Audit records are dropped unless an OpenTelemetry endpoint is set; to

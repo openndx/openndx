@@ -4,7 +4,7 @@ The Orchestration Engine (OE) federates each query to data providers. This folde
 
 For the complete flow, follow the **[local end-to-end walkthrough with `ondx`](WALKTHROUGH.md)**. It covers starting the stack, operator login, registering members and both provider schemas, granting an application access, approving the citizen's consent, and checking the data each provider returns.
 
-The providers are the mock member services of [openndx-farajaland](https://github.com/openndx/openndx-farajaland), a sample country implementation, run from its published images. Nothing else from that repository is needed.
+The providers are the mock member services of [demo-farajaland](https://github.com/openndx/demo-farajaland), a sample country implementation, run from its published images. Nothing else from that repository is needed.
 
 ## What's included
 

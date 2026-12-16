@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Lanka Software Foundation
 
 # Sample data providers for the Orchestration Engine: the mock member services
-# of openndx-farajaland (https://github.com/openndx/openndx-farajaland), run
+# of demo-farajaland (https://github.com/openndx/demo-farajaland), run
 # from its published images. Their sample data is built into the images; the
 # Identity Registry's two services read their settings from dev/providers/.
 #
