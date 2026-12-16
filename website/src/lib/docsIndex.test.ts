@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {apiPagesOf, pagesOf, parseDocsIndex, urlOf} from './docsIndex.ts';
+import {apiPagesOf, linkTo, pagesOf, parseDocsIndex, urlOf} from './docsIndex.ts';
 import type {IndexUrls} from './docsIndex.ts';
 
 // An index in the shape of docs/README.md: a lead paragraph, then sections
@@ -182,6 +182,18 @@ See also the [policy model](../cmd/pdp/POLICY_MODEL.md).
       index.sections[0].entries.map((entry) => (entry.kind === 'link' ? entry.link.target : entry.label)),
       ['deploy/helm/openndx/README.md', 'cmd/oe/PROVIDER_CONFIGURATION.md', 'Consent Engine'],
     );
+  });
+});
+
+describe('linkTo', () => {
+  it("finds the index's first link to a section, with its text", () => {
+    const link = linkTo(parseDocsIndex(INDEX), {target: 'cmd/oe/README.md', hash: 'how-it-works'});
+    assert.deepEqual(link, {label: 'How the Orchestration Engine answers a query', target: 'cmd/oe/README.md', query: '', hash: 'how-it-works'});
+  });
+
+  it('finds a link to a whole file only with no fragment, and nothing for a file the index does not link', () => {
+    assert.equal(linkTo(parseDocsIndex(INDEX), {target: 'cmd/oe/README.md', hash: ''})?.label, 'README');
+    assert.equal(linkTo(parseDocsIndex(INDEX), {target: 'cmd/pdp/README.md', hash: ''}), undefined);
   });
 });
 

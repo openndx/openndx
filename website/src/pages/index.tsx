@@ -14,16 +14,8 @@ import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import type {ReactNode} from 'react';
 import QueryWalkthrough from '../components/QueryWalkthrough';
-import type {HomeLink, HomeSection} from '../lib/home.ts';
+import type {HomeData} from '../lib/home.ts';
 import styles from './index.module.css';
-
-interface HomeData {
-  sections: HomeSection[];
-  start?: HomeLink;
-  overview: string;
-  /** "How it works" in the Orchestration Engine's README. */
-  howItWorks: string;
-}
 
 export default function Home(): ReactNode {
   const {siteConfig} = useDocusaurusContext();

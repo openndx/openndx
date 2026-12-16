@@ -12,10 +12,12 @@
 import type * as Preset from '@docusaurus/preset-classic';
 import type {Config} from '@docusaurus/types';
 import {themes as prismThemes} from 'prism-react-renderer';
+import {SOURCE as WALKTHROUGH_SOURCE} from './src/components/QueryWalkthrough/steps.ts';
 import {homeSections} from './src/lib/home.ts';
-import {urlOf} from './src/lib/docsIndex.ts';
+import type {HomeData} from './src/lib/home.ts';
+import {linkTo, urlOf} from './src/lib/docsIndex.ts';
 import {githubUrl, ORGANIZATION, OVERVIEW_PATH, pagePathOf, PROJECT, REPOSITORY_URL, slugOf} from './src/lib/site.ts';
-import {apiPagesIn, includedFiles, locateDoc, readIndex, readVersionsMeta, rootVersion, urlsOf} from './src/lib/versions.ts';
+import {apiPagesIn, docsVersions, includedFiles, locateDoc, readIndex, readVersionsMeta, rootVersion, urlsOf} from './src/lib/versions.ts';
 import repoLinks from './src/remark/repoLinks.ts';
 import siteComponents from './src/remark/siteComponents.ts';
 
@@ -25,11 +27,14 @@ const latest = released[0];
 // The home page shows the docs of the version served at the root.
 const root = rootVersion();
 const rootUrls = urlsOf(root);
-const home = homeSections(readIndex(root).sections, rootUrls);
+const rootIndex = readIndex(root);
+const home = homeSections(rootIndex.sections, rootUrls);
 // The first link of the index's first section. The home page's and the
 // footer's "Get started" links open it.
 const start = home[0]?.links[0];
 const [firstApiPage] = apiPagesIn(root);
+// The section the walkthrough restates, as the index links it.
+const howItWorks = linkTo(rootIndex, WALKTHROUGH_SOURCE);
 
 /** A footer link: a path of the site opens in it, and any other URL as a link out. */
 function footerLink(label: string, url: string): {label: string; to: string} | {label: string; href: string} {
@@ -122,19 +127,18 @@ const config: Config = {
         numberPrefixParser: false,
         beforeDefaultRemarkPlugins: [repoLinks, siteComponents],
         editUrl: ({version, docPath}: {version: string; docPath: string}) =>
-          version === 'current' ? `${REPOSITORY_URL}/edit/main/${docPath}` : undefined,
-        lastVersion: latest?.name ?? 'current',
-        versions: latest
-          ? {
-              current: {label: 'main (unreleased)', path: 'next', banner: 'unreleased'},
-              ...Object.fromEntries(
-                released.map((version) => [
-                  version.name,
-                  {label: version.tag, banner: version === latest ? 'none' : 'unmaintained'},
-                ]),
-              ),
-            }
-          : {current: {label: 'main'}},
+          version === 'current' ? githubUrl(docsVersions().get('current')!.ref, docPath, 'edit') : undefined,
+        // Each version's path is the base path versions.ts gives it, so the
+        // routes and the links the site writes agree.
+        lastVersion: root.name,
+        versions: Object.fromEntries(
+          [...docsVersions().values()].map((version) => [
+            version.name,
+            version.name === 'current'
+              ? {path: version.base.slice(1), label: latest ? 'main (unreleased)' : 'main', banner: latest ? 'unreleased' : 'none'}
+              : {path: version.base.slice(1), label: version.ref, banner: version.name === latest?.name ? 'none' : 'unmaintained'},
+          ]),
+        ),
       },
     ],
   ],
@@ -157,8 +161,8 @@ const config: Config = {
       sections: home,
       start,
       overview: pagePathOf(root.base, OVERVIEW_PATH),
-      howItWorks: urlOf({label: '', target: 'cmd/oe/README.md', query: '', hash: 'how-it-works'}, rootUrls),
-    },
+      howItWorks: howItWorks && {label: howItWorks.label, href: urlOf(howItWorks, rootUrls)},
+    } satisfies HomeData,
   },
 
   themeConfig: {
@@ -169,7 +173,7 @@ const config: Config = {
       !latest && latestRelease
         ? {
             id: `main-only-${latestRelease}`,
-            content: `These docs describe <code>main</code>. The docs of the latest release, ${latestRelease}, are <a href="${REPOSITORY_URL}/tree/${latestRelease}">on GitHub</a>.`,
+            content: `These docs describe <code>main</code>. The docs of the latest release, ${latestRelease}, are <a href="${githubUrl(latestRelease, '', 'tree')}">on GitHub</a>.`,
             // Theme colours from custom.css, so the bar follows dark mode.
             backgroundColor: 'var(--site-notice-background)',
             textColor: 'var(--site-notice-color)',

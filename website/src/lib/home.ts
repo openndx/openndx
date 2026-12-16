@@ -21,6 +21,17 @@ export interface HomeSection {
   links: HomeLink[];
 }
 
+/** What the config passes the home page, src/pages/index.tsx, as customFields.home. */
+export interface HomeData {
+  sections: HomeSection[];
+  /** The first link of the index's first section, for "Get started". */
+  start?: HomeLink;
+  /** The overview page's path. */
+  overview: string;
+  /** The index's link to the section the walkthrough restates, when the index has one. */
+  howItWorks?: HomeLink;
+}
+
 /** A card per section, with a link per list item and per table row (to the row's first link). */
 export function homeSections(sections: IndexSection[], urls: IndexUrls): HomeSection[] {
   return sections.map((section) => ({

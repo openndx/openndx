@@ -24,8 +24,8 @@ import path from 'node:path';
 import {pagesOf, parseDocsIndex} from '../src/lib/docsIndex.ts';
 import {shownFilesOf} from '../src/lib/shownFiles.ts';
 import {buildSidebars} from '../src/lib/sidebar.ts';
-import {INDEX_PATH, REPO_ROOT, REPOSITORY, VERSIONED_DOCS_DIR, VERSIONED_SIDEBARS_DIR, VERSIONS_FILE, VERSIONS_META_DIR} from '../src/lib/site.ts';
-import {treeFileOf, urlsOf, versionDirOf} from '../src/lib/versions.ts';
+import {INDEX_PATH, REPO_ROOT, REPOSITORY, VERSIONED_DOCS_DIR, VERSIONED_SIDEBARS_DIR, VERSIONS_FILE, VERSIONS_META_DIR, VERSIONS_META_FILE} from '../src/lib/site.ts';
+import {basePathOf, sidebarsFileOf, treeFileOf, urlsOf, versionDirOf} from '../src/lib/versions.ts';
 import type {ReleasedVersion, VersionsMeta} from '../src/lib/versions.ts';
 
 interface Release {
@@ -127,15 +127,15 @@ function main(): void {
   // A version's sidebars link its pages' sections by URL, and the URL depends
   // on whether the version is the newest, which is served at the root.
   fs.mkdirSync(VERSIONED_SIDEBARS_DIR, {recursive: true});
-  for (const [i, version] of versions.entries()) {
-    const urls = urlsOf({pages: new Set(version.pages), base: i === 0 ? '' : `/${version.name}`, ref: version.tag});
+  for (const version of versions) {
+    const urls = urlsOf({pages: new Set(version.pages), base: basePathOf(version.name, versions[0].name), ref: version.tag});
     const sidebars = buildSidebars(parseDocsIndex(git('show', `${version.tag}:${INDEX_PATH}`)).sections, urls);
-    fs.writeFileSync(path.join(VERSIONED_SIDEBARS_DIR, `version-${version.name}-sidebars.json`), `${JSON.stringify(sidebars, null, 2)}\n`);
+    fs.writeFileSync(sidebarsFileOf(version.name), `${JSON.stringify(sidebars, null, 2)}\n`);
   }
 
   const meta: VersionsMeta = {latestRelease: all[0]?.tag, versions};
   fs.mkdirSync(VERSIONS_META_DIR, {recursive: true});
-  fs.writeFileSync(path.join(VERSIONS_META_DIR, 'meta.json'), `${JSON.stringify(meta, null, 2)}\n`);
+  fs.writeFileSync(VERSIONS_META_FILE, `${JSON.stringify(meta, null, 2)}\n`);
   // Last, so that a run that failed leaves no versions.json naming missing versions.
   fs.writeFileSync(VERSIONS_FILE, `${JSON.stringify(versions.map((version) => version.name))}\n`);
 

@@ -152,6 +152,11 @@ export function apiPagesOf(sections: IndexSection[]): {label: string; page: stri
   );
 }
 
+/** The index's first link to a file, or to one of its sections, or undefined when it has none. */
+export function linkTo(index: DocsIndex, {target, hash}: Pick<IndexLink, 'target' | 'hash'>): IndexLink | undefined {
+  return index.links.find((link) => !link.external && link.target === target && link.hash === hash);
+}
+
 /** The URL of a link in a version: a page's URL there, an absolute URL, or the file on GitHub. */
 export function urlOf(link: IndexLink, urls: IndexUrls): string {
   if (link.external) {

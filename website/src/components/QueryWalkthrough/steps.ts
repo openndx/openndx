@@ -4,9 +4,12 @@
  */
 
 // The steps of the home page's query walkthrough, and the drawing they light
-// up. The steps restate "How it works" in cmd/oe/README.md, so change them
-// together. A step marks an error code with backticks, and steps.test.ts
+// up. The steps restate SOURCE, "How it works" in cmd/oe/README.md, so change
+// them together. A step marks an error code with backticks, and steps.test.ts
 // checks that each is one of the Orchestration Engine's.
+
+/** The section the steps restate. The walkthrough links it, with the documentation index's text. */
+export const SOURCE = {target: 'cmd/oe/README.md', hash: 'how-it-works'};
 
 export type NodeId = 'app' | 'owner' | 'oe' | 'pdp' | 'ce' | 'identity' | 'civil';
 export type PathId = 'query' | 'pdp' | 'ce' | 'owner' | 'identity' | 'civil';

@@ -10,6 +10,7 @@
 import Link from '@docusaurus/Link';
 import {useEffect, useId, useRef, useState} from 'react';
 import type {ReactNode} from 'react';
+import type {HomeLink} from '../../lib/home.ts';
 import TextWithCode from '../TextWithCode';
 import {LAYOUTS, OPENNDX_NODES, STEPS, SUMMARY} from './steps.ts';
 import type {Layout, NodeDrawing, NodeId, PathId, Step} from './steps.ts';
@@ -18,7 +19,7 @@ import styles from './styles.module.css';
 /** How long each step shows while playing. */
 const STEP_MS = 4500;
 
-export default function QueryWalkthrough({howItWorks}: {howItWorks: string}): ReactNode {
+export default function QueryWalkthrough({howItWorks}: {howItWorks?: HomeLink}): ReactNode {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [onScreen, setOnScreen] = useState(false);
@@ -105,9 +106,11 @@ export default function QueryWalkthrough({howItWorks}: {howItWorks: string}): Re
           </button>
           <span className={styles.note}>Pick a step to see it on its own.</span>
         </div>
-        <Link className={styles.more} to={howItWorks}>
-          How the Orchestration Engine answers a query
-        </Link>
+        {howItWorks && (
+          <Link className={styles.more} to={howItWorks.href}>
+            {howItWorks.label}
+          </Link>
+        )}
       </div>
     </div>
   );

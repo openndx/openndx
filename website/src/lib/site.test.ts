@@ -47,6 +47,10 @@ describe('githubUrl', () => {
     assert.equal(githubUrl('v0.8.0', 'internal/oe', 'tree'), 'https://github.com/openndx/openndx/tree/v0.8.0/internal/oe');
   });
 
+  it("links GitHub's editor for a file with edit", () => {
+    assert.equal(githubUrl('main', 'docs/ARCHITECTURE.md', 'edit'), 'https://github.com/openndx/openndx/edit/main/docs/ARCHITECTURE.md');
+  });
+
   it('escapes each part of the path, so a # or ? in a name stays in the path', () => {
     assert.equal(githubUrl('main', 'dev/config#sample.yaml'), 'https://github.com/openndx/openndx/blob/main/dev/config%23sample.yaml');
     assert.equal(githubUrl('main', 'dev/why?.md'), 'https://github.com/openndx/openndx/blob/main/dev/why%3F.md');

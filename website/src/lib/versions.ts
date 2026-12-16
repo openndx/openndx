@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {apiPagesOf, pagesOf, parseDocsIndex} from './docsIndex.ts';
 import type {DocsIndex, IndexUrls} from './docsIndex.ts';
-import {githubUrl, INDEX_PATH, pagePathOf, REPO_ROOT, SITE_DIR, VERSIONED_DOCS_DIR, VERSIONS_META_DIR} from './site.ts';
+import {githubUrl, INDEX_PATH, pagePathOf, REPO_ROOT, SITE_DIR, VERSIONED_DOCS_DIR, VERSIONED_SIDEBARS_DIR, VERSIONS_META_DIR, VERSIONS_META_FILE} from './site.ts';
 
 /** What scripts/generate-versions.ts records about a released version. */
 export interface ReleasedVersion {
@@ -46,13 +46,23 @@ export interface DocsVersion {
   tree(): {files: Set<string>; dirs: Set<string>};
 }
 
-const META_FILE = path.join(VERSIONS_META_DIR, 'meta.json');
-
 let meta: VersionsMeta | undefined;
 
 export function readVersionsMeta(): VersionsMeta {
-  meta ??= fs.existsSync(META_FILE) ? (JSON.parse(fs.readFileSync(META_FILE, 'utf8')) as VersionsMeta) : {versions: []};
+  meta ??= fs.existsSync(VERSIONS_META_FILE) ? (JSON.parse(fs.readFileSync(VERSIONS_META_FILE, 'utf8')) as VersionsMeta) : {versions: []};
   return meta;
+}
+
+/**
+ * The URL path a version is served under, given the newest released version
+ * with docs: that release at the root, main at `/next` once there is one, and
+ * every other release under its name, as `/0.8`.
+ */
+export function basePathOf(name: string, newest: string | undefined): string {
+  if (name === (newest ?? 'current')) {
+    return '';
+  }
+  return name === 'current' ? '/next' : `/${name}`;
 }
 
 /** The file that lists the repository's files at a released version's tag, NUL-separated. */
@@ -63,6 +73,11 @@ export function treeFileOf(name: string): string {
 /** The folder a released version's files are exported to. */
 export function versionDirOf(name: string): string {
   return path.join(VERSIONED_DOCS_DIR, `version-${name}`);
+}
+
+/** The file that holds a released version's sidebars. */
+export function sidebarsFileOf(name: string): string {
+  return path.join(VERSIONED_SIDEBARS_DIR, `version-${name}-sidebars.json`);
 }
 
 let currentIndex: DocsIndex | undefined;
@@ -112,7 +127,7 @@ export function docsVersions(): Map<string, DocsVersion> {
   versions.set('current', {
     name: 'current',
     ref: 'main',
-    base: latest ? '/next' : '',
+    base: basePathOf('current', latest),
     dir: REPO_ROOT,
     pages: pagesOf(readCurrentIndex()),
     tree: once(() => treeOf(execFileSync('git', ['ls-files', '-z'], {cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 << 20}).split('\0'))),
@@ -121,7 +136,7 @@ export function docsVersions(): Map<string, DocsVersion> {
     versions.set(version.name, {
       name: version.name,
       ref: version.tag,
-      base: version.name === latest ? '' : `/${version.name}`,
+      base: basePathOf(version.name, latest),
       dir: versionDirOf(version.name),
       pages: new Set(version.pages),
       tree: once(() => treeOf(fs.readFileSync(treeFileOf(version.name), 'utf8').split('\0'))),
@@ -145,17 +160,24 @@ export function includedFiles(): string[] {
  * undefined for any other file.
  */
 export function locateDoc(filePath: string): {version: DocsVersion; repoPath: string} | undefined {
-  const inVersioned = path.relative(VERSIONED_DOCS_DIR, filePath);
-  if (!inVersioned.startsWith('..') && !path.isAbsolute(inVersioned)) {
-    const [folder, ...rest] = inVersioned.split(path.sep);
-    const version = docsVersions().get(folder.replace(/^version-/, ''));
-    return version ? {version, repoPath: rest.join('/')} : undefined;
+  for (const version of docsVersions().values()) {
+    const repoPath = version.name === 'current' ? undefined : pathWithin(version.dir, filePath);
+    if (repoPath !== undefined) {
+      return {version, repoPath};
+    }
   }
-  const inRepo = path.relative(REPO_ROOT, filePath);
-  if (inRepo.startsWith('..') || path.isAbsolute(inRepo) || !path.relative(SITE_DIR, filePath).startsWith('..')) {
+  // main's files are the repository's, outside website/, which holds the released versions' copies.
+  const repoPath = pathWithin(REPO_ROOT, filePath);
+  if (repoPath === undefined || pathWithin(SITE_DIR, filePath) !== undefined) {
     return undefined;
   }
-  return {version: docsVersions().get('current')!, repoPath: inRepo.split(path.sep).join('/')};
+  return {version: docsVersions().get('current')!, repoPath};
+}
+
+/** A file's path within a folder, with forward slashes, or undefined when the file is outside it. */
+function pathWithin(dir: string, filePath: string): string | undefined {
+  const relative = path.relative(dir, filePath);
+  return relative.startsWith('..') || path.isAbsolute(relative) ? undefined : relative.split(path.sep).join('/');
 }
 
 /** The files and folders of a repository tree, from the list of its files. */

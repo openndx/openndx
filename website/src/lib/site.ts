@@ -40,6 +40,8 @@ export const VERSIONED_DOCS_DIR = path.join(SITE_DIR, 'versioned_docs');
 export const VERSIONED_SIDEBARS_DIR = path.join(SITE_DIR, 'versioned_sidebars');
 export const VERSIONS_FILE = path.join(SITE_DIR, 'versions.json');
 export const VERSIONS_META_DIR = path.join(SITE_DIR, '.versions');
+/** What scripts/generate-versions.ts records about the released versions. */
+export const VERSIONS_META_FILE = path.join(VERSIONS_META_DIR, 'meta.json');
 
 /**
  * The slug of the page for a Markdown file: its repository path, lowercased,
@@ -66,9 +68,10 @@ export function pagePathOf(base: string, repoPath: string): string {
 }
 
 /**
- * The GitHub URL of a file or folder at a ref. Each part of the path is
- * escaped, so a `#` or `?` in a name stays in the path.
+ * The GitHub URL of a file or folder at a ref, or of GitHub's editor for a file
+ * (`edit`). Each part of the path is escaped, so a `#` or `?` in a name stays
+ * in the path.
  */
-export function githubUrl(ref: string, repoPath: string, kind: 'blob' | 'tree' = 'blob'): string {
+export function githubUrl(ref: string, repoPath: string, kind: 'blob' | 'tree' | 'edit' = 'blob'): string {
   return `${REPOSITORY_URL}/${kind}/${ref}/${repoPath.split('/').map(encodeURIComponent).join('/')}`;
 }

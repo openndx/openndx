@@ -7,9 +7,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {describe, it} from 'node:test';
+import {linkTo} from '../../lib/docsIndex.ts';
 import {REPO_ROOT} from '../../lib/site.ts';
+import {readCurrentIndex} from '../../lib/versions.ts';
 import {codeIn} from '../TextWithCode/parts.ts';
-import {LAYOUTS, STEPS} from './steps.ts';
+import {LAYOUTS, SOURCE, STEPS} from './steps.ts';
 import type {Box, NodeId, PathId} from './steps.ts';
 
 /**
@@ -65,6 +67,10 @@ function errorCodes(): Set<string> {
 }
 
 describe('the query walkthrough', () => {
+  it("links the section it restates, which main's documentation index links", () => {
+    assert.ok(linkTo(readCurrentIndex(), SOURCE), `docs/README.md links ${SOURCE.target}#${SOURCE.hash}`);
+  });
+
   it("names only the Orchestration Engine's error codes", () => {
     const codes = errorCodes();
     const named = STEPS.flatMap((step) => codeIn(step.text));
