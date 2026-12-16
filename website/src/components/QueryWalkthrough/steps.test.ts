@@ -12,11 +12,12 @@ import {REPO_ROOT} from '../../lib/site.ts';
 import {readCurrentIndex} from '../../lib/versions.ts';
 import {codeIn} from '../TextWithCode/parts.ts';
 import {LAYOUTS, SOURCE, STEPS} from './steps.ts';
-import type {Box, NodeId, PathId} from './steps.ts';
+import type {Beat, Box, NodeId, PathId, Step} from './steps.ts';
 
 /**
- * The boxes each path joins, in the direction it's drawn. Its arrowhead goes
- * at the second, or at the first in a step that goes back.
+ * The boxes each path joins, in the direction it's drawn. A token travels from
+ * the first to the second, or back the other way, and an arrowhead points at
+ * each box a token travels to.
  */
 const PATH_ENDS: Record<PathId, [NodeId, NodeId]> = {
   query: ['app', 'oe'],
@@ -26,6 +27,20 @@ const PATH_ENDS: Record<PathId, [NodeId, NodeId]> = {
   identity: ['oe', 'identity'],
   civil: ['oe', 'civil'],
 };
+
+/** The paths a step's tokens travel. */
+function travelled(step: Step): PathId[] {
+  return step.beats.flatMap((beat) => ('travel' in beat ? beat.travel : []));
+}
+
+/** The boxes a beat starts from and ends at: its trips' ends, the way they go, or the nodes that work. */
+function beatEnds(beat: Beat): {from: NodeId[]; to: NodeId[]} {
+  if ('work' in beat) {
+    return {from: beat.work, to: beat.work};
+  }
+  const trips = beat.travel.map((path) => (beat.back ? [...PATH_ENDS[path]].reverse() : PATH_ENDS[path]));
+  return {from: trips.map(([from]) => from), to: trips.map(([, to]) => to)};
+}
 
 /** The first and last points of a path drawn with M, H, V and C commands, which are all the drawings use. */
 function endsOf(d: string): {start: [number, number]; end: [number, number]} {
@@ -86,11 +101,35 @@ describe('the query walkthrough', () => {
         for (const node of step.nodes) {
           assert.ok(layout.nodes[node], `the ${name} drawing has ${node}`);
         }
-        for (const route of step.paths) {
-          assert.ok(layout.paths[route], `the ${name} drawing has ${route}`);
+        for (const path of travelled(step)) {
+          assert.ok(layout.paths[path], `the ${name} drawing has ${path}`);
         }
       }
     }
+  });
+
+  it('lights up both ends of every trip, and every node that works', () => {
+    for (const step of STEPS) {
+      for (const beat of step.beats) {
+        const {from, to} = beatEnds(beat);
+        for (const node of [...from, ...to]) {
+          assert.ok(step.nodes.includes(node), `"${step.title}" lights up ${node}`);
+        }
+      }
+    }
+  });
+
+  it('starts every trip where the beat before it ended, round the whole cycle', () => {
+    const beats = STEPS.flatMap((step) => step.beats.map((beat) => ({title: step.title, beat})));
+    beats.forEach(({title, beat}, index) => {
+      if (!('travel' in beat)) {
+        return;
+      }
+      const reached = beatEnds(beats[(index + beats.length - 1) % beats.length].beat).to;
+      for (const node of beatEnds(beat).from) {
+        assert.ok(reached.includes(node), `"${title}" sends a token from ${node}, where the beat before it ended`);
+      }
+    });
   });
 
   it('draws every path from the box it starts at to the box its arrowhead points to', () => {

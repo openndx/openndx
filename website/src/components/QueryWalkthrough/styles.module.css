@@ -5,8 +5,9 @@
 
 /*
  * OpenNDX's components have orange borders and the parties it serves blue
- * ones; a lit node is filled with its colour. The lit paths are blue, with
- * dashes that run the way the step's request goes.
+ * ones; a lit node is filled with its colour. The lit paths are blue. Orange
+ * marks the work: the tokens that travel the paths while the walkthrough
+ * plays, and the ring round a node while it works on the query.
  */
 
 .walkthrough {
@@ -80,29 +81,24 @@
 .path.on {
   stroke: var(--ifm-color-primary);
   stroke-width: 2.5;
-  stroke-dasharray: 7 6;
-}
-
-/* The dashes move only while the walkthrough plays, so Pause, or picking a
-   step, stops all motion, and never for a reader who prefers less motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .moving .path.on {
-    animation: flow 0.9s linear infinite;
-  }
-
-  .moving .path.on.back {
-    animation-direction: reverse;
-  }
-}
-
-@keyframes flow {
-  to {
-    stroke-dashoffset: -13;
-  }
 }
 
 .arrow {
   fill: var(--ifm-color-primary);
+}
+
+/* Tokens are drawn only while the walkthrough plays. The outline keeps a
+   token clear of the blue path under it. */
+.token {
+  fill: var(--site-accent);
+  stroke: var(--ifm-background-color);
+  stroke-width: 2;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--site-accent);
+  stroke-width: 2.5;
 }
 
 .node rect {
@@ -154,9 +150,17 @@
   fill: var(--site-on-accent);
 }
 
+/* For a reader who prefers less motion, even after Play, nothing moves or
+   blinks: the step's rings stay, as when paused, the arrowheads show the way,
+   and no tokens are drawn. The drawing starts no beats then, so this rule
+   decides the rings' visibility. */
 @media (prefers-reduced-motion: reduce) {
-  .path.on {
-    stroke-dasharray: none;
+  .token {
+    display: none;
+  }
+
+  .ring {
+    visibility: visible;
   }
 
   .node rect,

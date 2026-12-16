@@ -17,15 +17,20 @@ export type PathId = 'query' | 'pdp' | 'ce' | 'owner' | 'identity' | 'civil';
 /** OpenNDX's own components. The other nodes are the parties it serves. */
 export const OPENNDX_NODES: ReadonlySet<NodeId> = new Set(['oe', 'pdp', 'ce']);
 
+/**
+ * One beat of a step: tokens travel paths at once, the way each is drawn or,
+ * with `back`, the other way; or nodes work on the query, each with a ring.
+ */
+export type Beat = {travel: PathId[]; back?: boolean} | {work: NodeId[]};
+
 export interface Step {
   title: string;
   /** Plain text, with each error code in backticks. */
   text: string;
-  /** The nodes and paths the step lights up. */
+  /** The nodes the step lights up. */
   nodes: NodeId[];
-  paths: PathId[];
-  /** The step's flow runs back along its paths, towards the app. */
-  back?: boolean;
+  /** What happens, one beat after another. The step lights up every path a token travels. */
+  beats: Beat[];
 }
 
 export const STEPS: Step[] = [
@@ -33,38 +38,38 @@ export const STEPS: Step[] = [
     title: 'One query',
     text: 'The consumer app sends one GraphQL query to the Orchestration Engine, with its access token.',
     nodes: ['app', 'oe'],
-    paths: ['query'],
+    beats: [{travel: ['query']}],
   },
   {
     title: 'Plan',
     text: 'The Orchestration Engine checks the token and the query, and plans one sub-query per provider from the consumer schema.',
     nodes: ['oe'],
-    paths: [],
+    beats: [{work: ['oe']}],
   },
   {
     title: 'Policy check',
     text: "The Policy Decision Point decides each field from its policy and the app's grants. If any field is refused, or needs the allow-list and its grant has expired, the Orchestration Engine refuses the whole query with `PDP_NOT_ALLOWED`.",
     nodes: ['oe', 'pdp'],
-    paths: ['pdp'],
+    beats: [{travel: ['pdp']}, {work: ['pdp']}, {travel: ['pdp'], back: true}],
   },
   {
+    // The owner approves out of band: the app repeats the query after it, as the text says.
     title: 'Consent',
     text: "For fields that need the data owner's consent, the Orchestration Engine asks the Consent Engine. Until the owner approves in the Consent Portal, the app gets `CE_NOT_APPROVED` and the portal's link, and then sends the query again.",
     nodes: ['oe', 'ce', 'owner'],
-    paths: ['ce', 'owner'],
+    beats: [{travel: ['ce']}, {work: ['ce']}, {work: ['owner']}, {travel: ['owner'], back: true}, {travel: ['ce'], back: true}],
   },
   {
     title: 'Parallel fetch',
     text: 'The Orchestration Engine sends each provider only its own fields, all at once.',
     nodes: ['oe', 'identity', 'civil'],
-    paths: ['identity', 'civil'],
+    beats: [{travel: ['identity', 'civil']}, {work: ['identity', 'civil']}, {travel: ['identity', 'civil'], back: true}],
   },
   {
     title: 'One answer',
     text: 'It merges the results into one response. If a provider fails, its fields come back null with `PROVIDER_ERROR`, and the others still return, except where a null in a non-null field makes a parent they share null too. OpenNDX keeps no copy of the data.',
     nodes: ['oe', 'app'],
-    paths: ['query'],
-    back: true,
+    beats: [{work: ['oe']}, {travel: ['query'], back: true}],
   },
 ];
 
