@@ -23,5 +23,7 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // The unit tests run in Node, so tsconfig.node.json checks them.
+  "exclude": ["src/**/*.test.ts"]
 }
