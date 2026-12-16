@@ -21,3 +21,10 @@ export const returnToFrom = (state: unknown): string => {
   }
   return returnTo;
 };
+
+// Where a sign-in the identity provider answered with an error (such as a cancelled one) started
+// from, so the owner can sign in again there; "/" when the error doesn't say. react-oidc-context
+// passes oidc-client-ts's ErrorResponse on as the error's innerError, and that keeps the sign-in
+// request's state.
+export const returnToFromSignInError = (error: unknown): string =>
+  returnToFrom((error as { innerError?: { state?: unknown } } | null | undefined)?.innerError?.state);

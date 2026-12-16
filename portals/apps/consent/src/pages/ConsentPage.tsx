@@ -12,6 +12,7 @@ import { PortalAction } from '../constants/portalAction';
 import { useConsent } from '../contexts/ConsentContext';
 import { useSignIn } from '../hooks/useSignIn';
 import { formatDate, formatFieldName } from '../utils/format';
+import { returnToFromSignInError } from '../utils/returnTo';
 
 const ConsentPage: React.FC = () => {
   const { consentRecord, isSubmitting, handleConsentDecision, isFetchingConsent, consentId } = useConsent();
@@ -25,7 +26,8 @@ const ConsentPage: React.FC = () => {
   // (code and state, no consentId) after sign-in has finished. Wait for the new location rather than
   // redirect to the list. A failed sign-in leaves the parameters in place, so it doesn't wait then.
   const params = new URLSearchParams(location.search);
-  const isReturningFromSignIn = (params.has('code') || params.has('error')) && params.has('state') && !authError;
+  const isSignInCallback = (params.has('code') || params.has('error')) && params.has('state');
+  const isReturningFromSignIn = isSignInCallback && !authError;
 
   // 1. Loading State
   if (isAuthLoading || isFetchingConsent || isReturningFromSignIn) {
@@ -42,8 +44,11 @@ const ConsentPage: React.FC = () => {
 
   // Without a specific request to review, show the owner all of their requests instead. This is
   // only safe once auth has settled: navigating earlier would drop the OIDC callback's query params.
+  // A sign-in the identity provider refused stays on its callback URL, which has no consentId: go
+  // back to the page it started from instead, so the owner can sign in again there.
   if (!consentId) {
-    return <Navigate to="/consents" replace />;
+    const returnTo = isSignInCallback && authError ? returnToFromSignInError(authError) : '/';
+    return <Navigate to={returnTo === '/' ? '/consents' : returnTo} replace />;
   }
 
   // 2. Not Authenticated State
