@@ -4,7 +4,7 @@
  */
 
 import { CheckCircle, ChevronRight, Inbox, RefreshCw, Shield, XCircle } from 'lucide-react';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { useAuth } from 'react-oidc-context';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import PageSpinner from '../components/PageSpinner';
@@ -66,12 +66,12 @@ const ConsentListPage: React.FC = () => {
 
   // Loads a page and sets state only in the request's callbacks, once it settles, so the effect
   // below can call it. An event handler marks the fetch as started first (startFetch).
-  const fetchConsents = useCallback((offset: number) => {
+  const fetchConsents = useCallback((offset: number, forFilter: Filter) => {
     if (!token) return;
 
     const request = async (): Promise<ListConsentsResponse> => {
       const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(offset) });
-      if (filter === 'pending') {
+      if (forFilter === 'pending') {
         params.set('status', ConsentStatus.pending);
       }
 
@@ -100,14 +100,18 @@ const ConsentListPage: React.FC = () => {
         },
       )
       .finally(() => setIsFetching(false));
-  }, [token, filter, consentEngineUrl]);
+  }, [token, consentEngineUrl]);
 
-  // Runs on sign-in and whenever the filter changes (fetchConsents depends on it)
+  // Loads the first page on sign-in and when the filter changes. The effect event reads the latest
+  // token without the effect depending on it: a token renewal would otherwise reload the list
+  // without marking the fetch as started, while Load more could still add a page to it.
+  const loadFirstPage = useEffectEvent((forFilter: Filter) => fetchConsents(0, forFilter));
+
   useEffect(() => {
     if (isAuthenticated) {
-      fetchConsents(0);
+      loadFirstPage(filter);
     }
-  }, [isAuthenticated, fetchConsents]);
+  }, [isAuthenticated, filter]);
 
   const startFetch = () => {
     setIsFetching(true);
@@ -153,7 +157,7 @@ const ConsentListPage: React.FC = () => {
                 <button className={tabClasses('all')} onClick={() => selectFilter('all')}>All</button>
               </div>
               <button
-                onClick={() => { startFetch(); fetchConsents(0); }}
+                onClick={() => { startFetch(); fetchConsents(0, filter); }}
                 disabled={isFetching}
                 className="flex items-center text-sm text-indigo-600 hover:text-indigo-800 disabled:text-gray-400"
               >
@@ -232,7 +236,7 @@ const ConsentListPage: React.FC = () => {
             {!isFetching && consents.length < total && (
               <div className="text-center mt-4">
                 <button
-                  onClick={() => { startFetch(); fetchConsents(consents.length); }}
+                  onClick={() => { startFetch(); fetchConsents(consents.length, filter); }}
                   className="text-sm text-indigo-600 hover:text-indigo-800 font-medium"
                 >
                   Load more
