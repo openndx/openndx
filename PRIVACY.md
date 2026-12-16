@@ -1,8 +1,34 @@
-# Privacy and data protection
+# Privacy and Data Protection
 
-OpenNDX lets applications, the data consumers, read records about people from the organizations that hold them, the data providers. Where a field requires it, the person a record is about, the data owner, must consent first. The [Lanka Software Foundation](https://opensource.lk) (LSF) develops and maintains it.
+OpenNDX is an open-source data exchange framework that lets applications query data across many providers in a single request, while enforcing field-level access policies and obtaining consent from data owners where required. The [Lanka Software Foundation](https://opensource.lk/) (LSF) develops and maintains it.
 
-This statement says who is responsible for personal data in an OpenNDX deployment, what the software keeps and why, and how it protects that data. The [architecture page](docs/ARCHITECTURE.md) describes the components it names.
+This statement explains what data the software handles, how it is protected, who is responsible, and the steps to be followed to ensure protection. The [architecture page](docs/ARCHITECTURE.md) describes the components it names.
+
+## Data OpenNDX handles
+
+OpenNDX does not collect or keep the records it exchanges. They stay with the data providers that hold them. OpenNDX passes each field an application is authorized to see at the moment it is requested, and keeps no copy.
+
+To work, a deployment handles the following data, some of it in systems the operator runs alongside OpenNDX:
+
+- **Exchanged records, to answer queries.** Once a query passes the authorization and consent checks, the Orchestration Engine fetches the requested fields from the providers and passes them to the application. It stores none of them and logs none of their values.
+- **Consent records, to enforce each data owner's decision and show it back to them.** Each holds the owner ID, the application, the names of the fields requested, the decision and its dates, but never the field values. The operator chooses which identifier is the owner ID.
+- **[Audit records](internal/audit/README.md), to show who asked for or changed what.** Each query's record holds the application, the names of the fields requested, the decisions and, where a field needs consent, the owner ID. It never holds a value from a provider's data. Error messages from providers are recorded as received, so providers should keep personal data out of them. Each change made through the Portal Backend records who made it. Audit records are kept only if the operator connects an OpenTelemetry backend.
+- **Accounts.** These are held in the identity provider, ThunderID, not in OpenNDX.
+- **Sign-in state.** The Consent Portal keeps the data owner's sign-in token in their own browser, for that session only.
+- **Logs, for troubleshooting.** OpenNDX's services log events and errors. As on any website, the Consent Portal's web server records visitors' IP addresses.
+
+## How personal data is protected
+
+Protection is built into how OpenNDX works, so every data provider gets the same safeguards without building its own.
+
+- **No central copy.** Records stay with the data providers that hold them. OpenNDX fetches only what a request needs and keeps nothing afterwards.
+- **Field-level access.** Each field is public, restricted to approved applications, protected by consent, or both ([policy model](cmd/pdp/POLICY_MODEL.md)). An application receives only the fields it is authorized for; if a request asks for any other field, the whole request is refused.
+- **Consent where required.** For consent-protected fields, the data owner sees which application is asking, and which fields it wants, before granting consent ([consent lifecycle](cmd/ce/CONSENT_LIFECYCLE.md)).
+- **A recorded legal basis.** Access to a consent-protected field without consent is possible only through a [grant](cmd/pdp/POLICY_MODEL.md#consent-bypass) that records its legal basis. Every such access is flagged in the audit records.
+- **A record of every release.** Each request is recorded in the audit system the operator connects, with the application, the fields requested and the outcome. Without one, no audit record is kept. Values from providers' data are never recorded.
+- **Authenticated access.** Every request to the public APIs carries an access token whose signature, issuer, audience and expiry are [checked on arrival](internal/authn/README.md#token-checks), and administrative functions need specific permissions. The internal APIs check no token; instead, [network policies](deploy/helm/openndx/README.md#network-policies), switched on by default, limit each internal service to the services it needs.
+- **Encrypted connections.** The services connect to their databases over TLS by default. The operator puts TLS in front of the services, which serve plain HTTP inside the deployment, and encrypts stored data on its own infrastructure.
+- **Data stays where the operator puts it.** OpenNDX runs on infrastructure the operator chooses, in the country it chooses. The software sends no data to LSF or any third party.
 
 ## Who is responsible
 
@@ -13,30 +39,6 @@ The operator tells people, in its own privacy notice, what it does with their da
 Each data provider is responsible for the records it holds, and each consumer for the data it receives. The law that applies, and the agreements between the operator, the providers and the consumers, set each one's exact role.
 
 LSF runs no deployment and has no access to any. OpenNDX sends no telemetry or analytics to LSF or any third party; it connects only to systems the operator configures.
-
-## Personal data in a deployment
-
-Of OpenNDX's own services, only the Consent Engine stores personal data about data owners: their ID, in each consent record. The operator chooses the identifier, for example a national ID number or a customer number: it is the value the providers look people up by, and the identity provider puts it in the sign-in token. A deployment handles these kinds of personal data, including in the parts that other systems run:
-
-- **Exchanged records, to answer queries.** Once a query passes the authorization and consent checks, the Orchestration Engine fetches the requested fields from the providers and passes them to the consumer. It stores none of them and logs none of their values.
-- **Consent records, to enforce each data owner's decision and show it back to them.** Each holds the data owner's ID, the application, the names of the fields it asked for, the status and its dates. No API deletes a consent: the Consent Engine keeps rejected, expired and revoked ones until the operator deletes them in the database.
-- **[Audit records](internal/audit/README.md), to show who asked for or changed what.** Each query's record holds the application, the names of the fields it asks for, the decisions, the data owner's ID when a field needs consent, and the errors providers return. It holds no value from a provider's data, but a provider's error holds whatever the provider put in it, which can be personal data. Each change through the Portal Backend records who made it. They are dropped unless the operator sends them to an OpenTelemetry backend, which keeps them as long as the operator chooses.
-- **Member contact details, to reach member organizations.** The Portal Backend stores each member organization's name, contact email address and phone number, which are personal data when they belong to a person. Its API changes them; only the database can delete them.
-- **Accounts, to sign people in and identify the data owner.** The identity provider, ThunderID (a separate project), holds the accounts of data owners, operators and member staff until they are deleted there.
-- **Sign-in state, to keep the data owner signed in while they decide.** The browser keeps the Consent Portal's sign-in tokens until the tab closes, and the ID of the consent being decided until the decision or sign-out.
-- **Logs, for troubleshooting.** The Consent Portal's web server logs visitors' IP addresses, and the Orchestration Engine logs the values quoted from queries that fail validation. They stay as long as the operator keeps the logs.
-
-The software deletes nothing on a schedule and makes no backups; the operator's backups hold the same data and follow its own retention. Whoever the operator gives direct access to a database, the logs or the audit backend can read everything in it. The people in the sample data and the tests are fictional.
-
-## How OpenNDX protects personal data
-
-- **Consent.** When a field needs consent, the Orchestration Engine answers only after the data owner approves. The Consent Portal shows the data owner the application's name and the name and description of each field it asks for. Only the person whose sign-in carries the consent's owner ID can decide, and an approval lasts an hour ([consent lifecycle](cmd/ce/CONSENT_LIFECYCLE.md)).
-- **Legal basis instead of consent.** An administrator can let an application skip consent only with a recorded legal basis, and the audit records mark every read made that way ([consent bypass](cmd/pdp/POLICY_MODEL.md#consent-bypass)).
-- **Data minimization.** Each field's [policy](cmd/pdp/POLICY_MODEL.md) can require a grant for the application, the data owner's consent, or both. A query that asks for a field the application may not read is refused whole.
-- **Authentication and network isolation.** The public APIs accept only access tokens from the identity provider. The Policy Decision Point and the Consent Engine's internal API rely on the Helm chart's [network policies](deploy/helm/openndx/README.md#network-policies), which are on by default.
-- **Encryption.** The services connect to their databases over TLS by default. They serve plain HTTP and don't encrypt stored data, so the operator puts TLS in front of them and encrypts the databases' storage and backups.
-- **No tracking.** The Consent Portal loads no scripts, styles or fonts from other sites, and OpenNDX uses personal data for no advertising, analytics or profiling.
-- **Vulnerabilities.** Every pull request is scanned for leaked secrets, and the image of each service it changes for known vulnerabilities. Security problems are reported privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## Before going live
 
@@ -61,6 +63,6 @@ The operator also needs to:
 
 ## People's rights and contact
 
-Data owners see their consents in the Consent Portal and can revoke an approval. The application's next query then needs a new consent while the field still requires one; a [consent bypass](cmd/pdp/POLICY_MODEL.md#consent-bypass) lifts that requirement for one application. OpenNDX can't take back what the application already received. To see, correct or delete other data about you, contact the organization that runs the deployment: the provider that holds a record corrects it, and the list above says how each kind of stored data is deleted. The law may also give you other rights, such as to object to or restrict the use of your data, and to complain to a data protection authority. The platform's own records can be [exported as JSON](docs/ARCHITECTURE.md#exporting-data).
+Data owners see their consents in the Consent Portal and can revoke an approval. The application's next query then needs a new consent while the field still requires one; a [consent bypass](cmd/pdp/POLICY_MODEL.md#consent-bypass) lifts that requirement for one application. OpenNDX can't take back what the application already received. To see, correct or delete other data about you, contact the organization that runs the deployment: the provider that holds a record corrects it. The law may also give you other rights, such as to object to or restrict the use of your data, and to complain to a data protection authority. The platform's own records can be [exported as JSON](docs/ARCHITECTURE.md#exporting-data).
 
 Send questions about this statement to [contact@opensource.lk](mailto:contact@opensource.lk).

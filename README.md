@@ -16,7 +16,7 @@ Open National Data Exchange (OpenNDX) is an open-source data exchange platform b
 ## Key features
 
 - **One query, many providers.** The [Orchestration Engine](cmd/oe/README.md) splits a GraphQL query into one sub-query per provider, runs them in parallel and merges the results.
-- **No copy of the data.** OpenNDX doesn't store the records it exchanges. Once a query passes the authorization and consent checks, the Orchestration Engine fetches its fields from the providers that hold them ([privacy](PRIVACY.md#personal-data-in-a-deployment)).
+- **No copy of the data.** OpenNDX doesn't store the records it exchanges. Once a query passes the authorization and consent checks, the Orchestration Engine fetches its fields from the providers that hold them ([privacy](PRIVACY.md#data-openndx-handles)).
 - **Field-level access control.** Each field can require an access grant, the data owner's consent, both or neither, and every request is checked field by field ([policy model](cmd/pdp/POLICY_MODEL.md)).
 - **Consent that data owners control.** Owners approve, reject or revoke each request in the [Consent Portal](portals/apps/consent/README.md), and approved consent expires ([consent lifecycle](cmd/ce/CONSENT_LIFECYCLE.md)).
 - **Audited exceptions.** An administrator can let an application read a field without consent, with a legal basis and an expiry. The Orchestration Engine flags each such read in its audit events ([consent bypass](cmd/pdp/POLICY_MODEL.md#consent-bypass)).
