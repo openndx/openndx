@@ -6,7 +6,7 @@
 import React, { type ReactNode } from 'react';
 import { AuthProvider, type AuthProviderProps } from 'react-oidc-context';
 import { useNavigate } from 'react-router-dom';
-import { returnToFrom } from '../hooks/useSignIn';
+import { returnToFrom } from '../utils/returnTo';
 
 // Sits inside BrowserRouter, so the sign-in callback navigates through React Router, which then sees
 // the new location. It replaces the callback URL (with its code and state) by the page the sign-in

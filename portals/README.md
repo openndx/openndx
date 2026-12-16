@@ -88,9 +88,10 @@ Compose and CI both use `portals/` as the build context.
 pnpm --filter consent-portal run dev       # dev server on localhost:5173
 pnpm --filter consent-portal run build     # type-check and production build
 pnpm --filter consent-portal run lint
+pnpm --filter consent-portal run test      # unit tests
 ```
 
-Apart from the license headers, the Make targets and the pre-commit hook cover Go code only; the consent portal's validation workflow builds and lints it in CI. Admin and member validation workflows can be dispatched manually; neither portal is published automatically. pnpm commands remain available for prototype exploration.
+Apart from the license headers, the Make targets and the pre-commit hook cover Go code only; the consent portal's validation workflow builds, lints and tests it in CI. Admin and member validation workflows can be dispatched manually; neither portal is published automatically. pnpm commands remain available for prototype exploration.
 
 The apps share no code: each carries its own copy of the `window.configs` typing, the audit log service, the schema and application types, the logo, and the nginx and entrypoint files.
 

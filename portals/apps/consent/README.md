@@ -98,9 +98,10 @@ All from `portals/`:
 ```bash
 pnpm --filter consent-portal run build     # type-check and production build
 pnpm --filter consent-portal run lint
+pnpm --filter consent-portal run test      # unit tests
 ```
 
-There is no test script. To run the portal against the other services, see [running the platform](../../../CONTRIBUTING.md#running-the-platform). Docker builds must use `portals/` as the build context (`docker build -f portals/apps/consent/Dockerfile portals`), as Compose does.
+The unit tests are the `src/**/*.test.ts` files, run with Node's test runner (`node --test`). To run the portal against the other services, see [running the platform](../../../CONTRIBUTING.md#running-the-platform). Docker builds must use `portals/` as the build context (`docker build -f portals/apps/consent/Dockerfile portals`), as Compose does.
 
 Source is in [`src`](src): `pages` (routes), `contexts/ConsentContext.tsx` (consent state and decisions), `components`, `types`.
 
