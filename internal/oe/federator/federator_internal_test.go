@@ -4,9 +4,11 @@
 package federator
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -566,6 +568,74 @@ func TestFederateQuery_ValidatesAgainstSchema(t *testing.T) {
 			assert.NotEmpty(t, reported["locations"])
 			assert.Nil(t, pdp.got, "an invalid query must not reach the PDP")
 			assert.Empty(t, identityRegistry.got, "an invalid query must not reach a provider")
+		})
+	}
+}
+
+// TestFederateQuery_KeepsQueryValuesOutOfTheLog sends queries whose error
+// messages quote a value from the query, such as a data owner's ID.
+func TestFederateQuery_KeepsQueryValuesOutOfTheLog(t *testing.T) {
+	schemaSDL := `
+		type Query {
+			personInfo(nic: ID!): PersonInfo
+		}
+		type PersonInfo {
+			fullName: String @sourceInfo(providerField: "person.fullName", schemaId: "identity-registry-schema")
+		}
+	`
+	// A whole number beyond 2^53-1, which a variable of type ID can't hold exactly.
+	const unsafeID = 98765432109876543210.0
+
+	tests := []struct {
+		name    string
+		request graphql.Request
+		value   string   // the value the error message quotes
+		logged  []string // what the log says instead
+	}{
+		{
+			name:    "a syntax error",
+			request: graphql.Request{Query: `query { personInfo(nic: "x") { fullName } } 4217`},
+			value:   "4217",
+			logged:  []string{"Failed to parse query"},
+		},
+		{
+			name:    "an argument of the wrong type",
+			request: graphql.Request{Query: `query { personInfo(nic: 4217.5) { fullName } }`},
+			value:   "4217.5",
+			logged:  []string{"Query failed validation against the schema", "ValuesOfCorrectType"},
+		},
+		{
+			name: "a variable of the wrong type",
+			request: graphql.Request{
+				Query:     `query ($nic: ID!) { personInfo(nic: $nic) { fullName } }`,
+				Variables: map[string]any{"nic": unsafeID},
+			},
+			value:  fmt.Sprintf("%g", unsafeID),
+			logged: []string{"Failed to normalize query"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run("keeps the value in "+tt.name+" out of the log", func(t *testing.T) {
+			var logs bytes.Buffer
+			previous := slog.Default()
+			slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+			t.Cleanup(func() { slog.SetDefault(previous) })
+
+			f, err := New(Deps{
+				Providers: fakeRegistry{"identity-registry-schema": &fakeProvider{}},
+				Schemas:   staticSchema(schemaSDL),
+			}, Options{OwnerIDArgName: "nic"})
+			require.NoError(t, err)
+
+			resp := f.FederateQuery(context.Background(), tt.request, &auth.ConsumerAssertion{ApplicationID: "app-123"})
+
+			require.Len(t, resp.Errors, 1)
+			reported := resp.Errors[0].(map[string]interface{})
+			assert.Contains(t, reported["message"], tt.value, "the consumer sees the value it sent")
+			for _, logged := range tt.logged {
+				assert.Contains(t, logs.String(), logged)
+			}
+			assert.NotContains(t, logs.String(), tt.value)
 		})
 	}
 }

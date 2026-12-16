@@ -62,10 +62,12 @@ func (f *Federator) FederateQuery(ctx context.Context, request graphql.Request, 
 	appID := consumerInfo.ApplicationID
 	ctx = f.deps.Auditor.RequestReceived(ctx, appID, request.Query)
 
-	query, invalid := parseQuery(request.Query)
-	if invalid != nil {
-		slog.InfoContext(ctx, "Failed to parse query", "errors", invalid.Errors)
-		return *invalid
+	// Errors in the consumer's query go back to the consumer but not into the
+	// log: their messages can quote the query's values, such as a data owner's ID.
+	query, parseErr := parseQuery(request.Query)
+	if parseErr != nil {
+		slog.InfoContext(ctx, "Failed to parse query")
+		return *invalidQueryResponse(gqlerror.List{parseErr})
 	}
 
 	compiled, err := f.deps.Schemas.Active(ctx)
@@ -81,14 +83,15 @@ func (f *Federator) FederateQuery(ctx context.Context, request graphql.Request, 
 		}
 	}
 
-	if invalid := validateQuery(compiled.Schema, query); invalid != nil {
-		slog.InfoContext(ctx, "Query failed validation against the schema", "errors", invalid.Errors)
-		return *invalid
+	if errs := validateQuery(compiled.Schema, query); len(errs) > 0 {
+		slog.InfoContext(ctx, "Query failed validation against the schema", "rules", failedRules(errs))
+		return *invalidQueryResponse(errs)
 	}
 
 	op, err := operation.Build(compiled, query, request.OperationName, request.Variables)
 	if err != nil {
-		slog.InfoContext(ctx, "Failed to normalize query", "Error", err)
+		// An error in a variable can quote the variable's value.
+		slog.InfoContext(ctx, "Failed to normalize query")
 		return operationErrorResponse(err)
 	}
 
