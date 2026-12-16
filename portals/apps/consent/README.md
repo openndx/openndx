@@ -103,6 +103,8 @@ pnpm --filter consent-portal run test      # unit tests
 
 The unit tests are the `src/**/*.test.ts` files, run with Node's test runner (`node --test`). To run the portal against the other services, see [running the platform](../../../CONTRIBUTING.md#running-the-platform). Docker builds must use `portals/` as the build context (`docker build -f portals/apps/consent/Dockerfile portals`), as Compose does.
 
+The build type-checks with TypeScript 7: the `@typescript/native` entry in `package.json` is an alias of `typescript` 7, and provides `tsc`. The `typescript` entry is an alias of `@typescript/typescript6`, TypeScript 6's JavaScript API, because typescript-eslint, which the lint runs, loads that API as `typescript` and refuses version 7 under that name. Dependabot skips aliased entries, so both are updated by hand. Once typescript-eslint accepts TypeScript 7 ([typescript-eslint#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)), the two can become one `typescript` entry.
+
 Source is in [`src`](src): `pages` (routes), `contexts/ConsentContext.tsx` (consent state and decisions), `components`, `types`.
 
 ## More docs
