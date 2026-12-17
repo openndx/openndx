@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS consent_records (
     consent_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     owner_id VARCHAR(255) NOT NULL,
     app_id VARCHAR(255) NOT NULL,
-    app_name VARCHAR(255),
+    app_name TEXT,
     status VARCHAR(50) NOT NULL,
     type VARCHAR(50) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,

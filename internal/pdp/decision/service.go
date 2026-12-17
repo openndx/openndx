@@ -94,6 +94,17 @@ func (s *Service) GetPolicyDecision(ctx context.Context, req *PolicyDecisionRequ
 	resp.AppAuthorized = len(resp.UnauthorizedFields) == 0
 	resp.AppAccessExpired = len(resp.ExpiredFields) > 0
 	resp.AppRequiresOwnerConsent = len(resp.ConsentRequiredFields) > 0
+	// Only a consent request shows the name to the owner, so other decisions
+	// don't read it.
+	if resp.AppRequiresOwnerConsent {
+		name, err := s.grants.ApplicationName(ctx, req.ApplicationID)
+		if err != nil {
+			return nil, err
+		}
+		if name != "" {
+			resp.AppName = &name
+		}
+	}
 	return resp, nil
 }
 
