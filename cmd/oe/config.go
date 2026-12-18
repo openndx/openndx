@@ -160,9 +160,11 @@ func (c *Config) Validate() error {
 		providerIDs[p.ID] = true
 	}
 	for i, mapping := range c.ArgMappings {
-		if mapping == nil || mapping.SchemaID == "" || mapping.TargetArgName == "" ||
-			mapping.SourceArgPath == "" || mapping.TargetArgPath == "" {
-			return fmt.Errorf("argMappings[%d] must set schemaId, targetArgName, sourceArgPath and targetArgPath", i)
+		if mapping == nil {
+			return fmt.Errorf("argMappings[%d] is empty", i)
+		}
+		if err := mapping.Validate(); err != nil {
+			return fmt.Errorf("argMappings[%d].%w", i, err)
 		}
 		if !providerIDs[mapping.SchemaID] {
 			return fmt.Errorf("argMappings[%d].schemaId %q matches no provider id", i, mapping.SchemaID)
