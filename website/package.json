@@ -45,7 +45,7 @@
     "@docusaurus/types": "catalog:",
     "@types/mdast": "4.0.4",
     "@types/node": "24.19.5",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "jiti": "2.7.0",
     "mdast-util-mdx-jsx": "3.2.2",
     "typescript": "7.0.2"
