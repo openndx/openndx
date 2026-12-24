@@ -6,13 +6,13 @@ package graphql
 import "fmt"
 
 type Response struct {
-	Data   map[string]interface{} `json:"data"`
-	Errors []interface{}          `json:"errors,omitempty"`
+	Data   map[string]any `json:"data"`
+	Errors []any          `json:"errors,omitempty"`
 }
 
 type JSONError struct {
-	Message    string                 `json:"message"`
-	Extensions map[string]interface{} `json:"extensions"`
+	Message    string         `json:"message"`
+	Extensions map[string]any `json:"extensions"`
 }
 
 // Error implements the error interface (required)

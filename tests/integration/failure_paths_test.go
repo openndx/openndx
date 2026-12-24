@@ -74,7 +74,7 @@ func TestFailurePath_PDP_ServiceUnavailable(t *testing.T) {
 				email
 			}
 		}
-	`, map[string]interface{}{"nic": testNIC}, token)
+	`, map[string]any{"nic": testNIC}, token)
 	if err != nil {
 		t.Logf("Request failed as expected when PDP is down: %v", err)
 		assert.Error(t, err, "Request should fail when PDP is unavailable")
@@ -86,14 +86,14 @@ func TestFailurePath_PDP_ServiceUnavailable(t *testing.T) {
 
 	if resp.StatusCode == http.StatusOK {
 		result := parseGraphQLResponse(t, resp)
-		if errors, ok := result["errors"].([]interface{}); ok {
+		if errors, ok := result["errors"].([]any); ok {
 			assert.NotEmpty(t, errors, "Should have errors when PDP is down")
 			t.Logf("Received errors as expected: %+v", errors)
 
 			// Verify error code indicates PDP failure
 			if len(errors) > 0 {
-				firstError := errors[0].(map[string]interface{})
-				if ext, ok := firstError["extensions"].(map[string]interface{}); ok {
+				firstError := errors[0].(map[string]any)
+				if ext, ok := firstError["extensions"].(map[string]any); ok {
 					errorCode := fmt.Sprintf("%v", ext["code"])
 					assert.Contains(t, []string{"PDP_ERROR", "SERVICE_UNAVAILABLE", "INTERNAL_ERROR"},
 						errorCode, "Error should indicate PDP failure")
@@ -153,7 +153,7 @@ func TestFailurePath_PDP_Succeeds_ConsentNotGranted(t *testing.T) {
 				address
 			}
 		}
-	`, map[string]interface{}{"nic": ownerID}, token)
+	`, map[string]any{"nic": ownerID}, token)
 	require.NoError(t, err)
 	defer resp.Body.Close()
 
@@ -166,17 +166,17 @@ func TestFailurePath_PDP_Succeeds_ConsentNotGranted(t *testing.T) {
 	errors, hasErrors := result["errors"]
 	assert.True(t, hasErrors, "Should return errors for pending consent")
 	if hasErrors {
-		errorList := errors.([]interface{})
+		errorList := errors.([]any)
 		assert.NotEmpty(t, errorList, "Error list should not be empty")
 		t.Logf("Received errors as expected: %+v", errorList)
 
 		// Check for consent-related error code
 		if len(errorList) > 0 {
-			firstError := errorList[0].(map[string]interface{})
+			firstError := errorList[0].(map[string]any)
 			message := fmt.Sprintf("%v", firstError["message"])
 			t.Logf("Error message: %s", message)
 
-			extensions, hasExtensions := firstError["extensions"].(map[string]interface{})
+			extensions, hasExtensions := firstError["extensions"].(map[string]any)
 			if hasExtensions {
 				errorCode := fmt.Sprintf("%v", extensions["code"])
 				assert.True(t, errorCode == "CE_ERROR" || errorCode == "CE_NOT_APPROVED",
@@ -255,7 +255,7 @@ func TestFailurePath_PDP_Succeeds_ConsentExpired(t *testing.T) {
 				address
 			}
 		}
-	`, map[string]interface{}{"nic": ownerID}, token)
+	`, map[string]any{"nic": ownerID}, token)
 	require.NoError(t, err)
 	defer resp.Body.Close()
 
@@ -268,17 +268,17 @@ func TestFailurePath_PDP_Succeeds_ConsentExpired(t *testing.T) {
 	errors, hasErrors := result["errors"]
 	assert.True(t, hasErrors, "Should return errors for expired consent")
 	if hasErrors {
-		errorList := errors.([]interface{})
+		errorList := errors.([]any)
 		assert.NotEmpty(t, errorList, "Error list should not be empty")
 		t.Logf("Received errors as expected: %+v", errorList)
 
 		// Check for consent-related error code
 		if len(errorList) > 0 {
-			firstError := errorList[0].(map[string]interface{})
+			firstError := errorList[0].(map[string]any)
 			message := fmt.Sprintf("%v", firstError["message"])
 			t.Logf("Error message: %s", message)
 
-			extensions, hasExtensions := firstError["extensions"].(map[string]interface{})
+			extensions, hasExtensions := firstError["extensions"].(map[string]any)
 			if hasExtensions {
 				errorCode := fmt.Sprintf("%v", extensions["code"])
 				assert.True(t, errorCode == "CE_ERROR" || errorCode == "CE_EXPIRED" || errorCode == "CE_NOT_APPROVED",
@@ -323,7 +323,7 @@ func TestFailurePath_PDP_AuthorizationFailure(t *testing.T) {
 				address
 			}
 		}
-	`, map[string]interface{}{"nic": testNIC}, token)
+	`, map[string]any{"nic": testNIC}, token)
 	require.NoError(t, err)
 	defer resp.Body.Close()
 
@@ -336,17 +336,17 @@ func TestFailurePath_PDP_AuthorizationFailure(t *testing.T) {
 	errors, hasErrors := result["errors"]
 	assert.True(t, hasErrors, "Should return errors for unauthorized app")
 	if hasErrors {
-		errorList := errors.([]interface{})
+		errorList := errors.([]any)
 		assert.NotEmpty(t, errorList, "Error list should not be empty")
 		t.Logf("Received errors as expected: %+v", errorList)
 
 		// Check for PDP-related error code
 		if len(errorList) > 0 {
-			firstError := errorList[0].(map[string]interface{})
+			firstError := errorList[0].(map[string]any)
 			message := fmt.Sprintf("%v", firstError["message"])
 			t.Logf("Error message: %s", message)
 
-			extensions, hasExtensions := firstError["extensions"].(map[string]interface{})
+			extensions, hasExtensions := firstError["extensions"].(map[string]any)
 			if hasExtensions {
 				errorCode := fmt.Sprintf("%v", extensions["code"])
 				assert.True(t, errorCode == "PDP_ERROR" || errorCode == "PDP_NOT_ALLOWED",
@@ -432,7 +432,7 @@ func TestFailurePath_ConsentEngine_ServiceUnavailable(t *testing.T) {
 				address
 			}
 		}
-	`, map[string]interface{}{"nic": testNIC}, token)
+	`, map[string]any{"nic": testNIC}, token)
 	if err != nil {
 		t.Logf("Request failed as expected when Consent Engine is down: %v", err)
 		assert.Error(t, err, "Request should fail when Consent Engine is unavailable")
@@ -444,14 +444,14 @@ func TestFailurePath_ConsentEngine_ServiceUnavailable(t *testing.T) {
 
 	if resp.StatusCode == http.StatusOK {
 		result := parseGraphQLResponse(t, resp)
-		if errors, ok := result["errors"].([]interface{}); ok {
+		if errors, ok := result["errors"].([]any); ok {
 			assert.NotEmpty(t, errors, "Should have errors when Consent Engine is down")
 			t.Logf("Received errors as expected: %+v", errors)
 
 			// Verify error code indicates Consent Engine failure
 			if len(errors) > 0 {
-				firstError := errors[0].(map[string]interface{})
-				if ext, ok := firstError["extensions"].(map[string]interface{}); ok {
+				firstError := errors[0].(map[string]any)
+				if ext, ok := firstError["extensions"].(map[string]any); ok {
 					errorCode := fmt.Sprintf("%v", ext["code"])
 					assert.Contains(t, []string{"CE_ERROR", "SERVICE_UNAVAILABLE", "INTERNAL_ERROR"},
 						errorCode, "Error should indicate Consent Engine failure")
@@ -502,7 +502,7 @@ func TestFailurePath_Provider_ServiceUnavailable(t *testing.T) {
 				email
 			}
 		}
-	`, map[string]interface{}{"nic": testNIC}, token)
+	`, map[string]any{"nic": testNIC}, token)
 	require.NoError(t, err)
 	defer resp.Body.Close()
 
@@ -512,15 +512,15 @@ func TestFailurePath_Provider_ServiceUnavailable(t *testing.T) {
 	// This test documents the expected behavior when provider fails
 	result := parseGraphQLResponse(t, resp)
 
-	if errors, ok := result["errors"].([]interface{}); ok && len(errors) > 0 {
+	if errors, ok := result["errors"].([]any); ok && len(errors) > 0 {
 		t.Logf("Received errors (provider may be unavailable): %+v", errors)
 		// If provider is down, we expect provider-related errors
-		firstError := errors[0].(map[string]interface{})
+		firstError := errors[0].(map[string]any)
 		message := fmt.Sprintf("%v", firstError["message"])
 		t.Logf("Error message: %s", message)
 	} else {
 		// If provider is available, query should succeed
-		data, ok := result["data"].(map[string]interface{})
+		data, ok := result["data"].(map[string]any)
 		if ok {
 			t.Logf("Query succeeded (provider is available): %+v", data)
 		}
@@ -583,7 +583,7 @@ func TestFailurePath_PDP_Succeeds_ConsentRejected(t *testing.T) {
 				address
 			}
 		}
-	`, map[string]interface{}{"nic": ownerID}, token)
+	`, map[string]any{"nic": ownerID}, token)
 	require.NoError(t, err)
 	defer resp.Body.Close()
 
@@ -596,17 +596,17 @@ func TestFailurePath_PDP_Succeeds_ConsentRejected(t *testing.T) {
 	errors, hasErrors := result["errors"]
 	assert.True(t, hasErrors, "Should return errors for rejected consent")
 	if hasErrors {
-		errorList := errors.([]interface{})
+		errorList := errors.([]any)
 		assert.NotEmpty(t, errorList, "Error list should not be empty")
 		t.Logf("Received errors as expected: %+v", errorList)
 
 		// Check for consent-related error code
 		if len(errorList) > 0 {
-			firstError := errorList[0].(map[string]interface{})
+			firstError := errorList[0].(map[string]any)
 			message := fmt.Sprintf("%v", firstError["message"])
 			t.Logf("Error message: %s", message)
 
-			extensions, hasExtensions := firstError["extensions"].(map[string]interface{})
+			extensions, hasExtensions := firstError["extensions"].(map[string]any)
 			if hasExtensions {
 				errorCode := fmt.Sprintf("%v", extensions["code"])
 				assert.True(t, errorCode == "CE_ERROR" || errorCode == "CE_NOT_APPROVED",

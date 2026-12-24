@@ -301,39 +301,39 @@ func TestCommittedConfigsFederate(t *testing.T) {
 			name      string
 			request   graphql.Request
 			providers []string
-			want      map[string]interface{}
+			want      map[string]any
 		}{
 			{
 				name:      "public Identity Registry literal",
 				request:   graphql.Request{Query: `query { personInfo(nic: "FL-4829105736") { fullName } }`},
 				providers: []string{"identity-registry-v1"},
-				want:      map[string]interface{}{"fullName": "Suresh Fernando"},
+				want:      map[string]any{"fullName": "Suresh Fernando"},
 			},
 			{
 				name: "public Identity Registry variable",
 				request: graphql.Request{
 					Query:     `query Person($nic: String!) { personInfo(nic: $nic) { fullName } }`,
-					Variables: map[string]interface{}{"nic": "FL-4829105736"},
+					Variables: map[string]any{"nic": "FL-4829105736"},
 				},
 				providers: []string{"identity-registry-v1"},
-				want:      map[string]interface{}{"fullName": "Suresh Fernando"},
+				want:      map[string]any{"fullName": "Suresh Fernando"},
 			},
 			{
 				name: "Civil Registry variable",
 				request: graphql.Request{
 					Query:     `query Person($nic: String!) { personInfo(nic: $nic) { birthInfo { district } } }`,
-					Variables: map[string]interface{}{"nic": "FL-4829105736"},
+					Variables: map[string]any{"nic": "FL-4829105736"},
 				},
 				providers: []string{"civil-registry-v1"},
-				want:      map[string]interface{}{"birthInfo": map[string]interface{}{"district": "Central"}},
+				want:      map[string]any{"birthInfo": map[string]any{"district": "Central"}},
 			},
 			{
 				name:      "both providers",
 				request:   graphql.Request{Query: `query { personInfo(nic: "FL-4829105736") { fullName profession birthInfo { birthPlace district } } }`},
 				providers: []string{"identity-registry-v1", "civil-registry-v1"},
-				want: map[string]interface{}{
+				want: map[string]any{
 					"fullName": "Suresh Fernando", "profession": "Software Engineer",
-					"birthInfo": map[string]interface{}{"birthPlace": "Central General Hospital", "district": "Central"},
+					"birthInfo": map[string]any{"birthPlace": "Central General Hospital", "district": "Central"},
 				},
 			},
 		} {
@@ -364,11 +364,11 @@ func TestCommittedConfigsFederate(t *testing.T) {
 							return
 						}
 						calls <- id
-						var data map[string]interface{}
+						var data map[string]any
 						if id == "identity-registry-v1" {
-							data = map[string]interface{}{"person": map[string]interface{}{"fullName": "Suresh Fernando", "profession": "Software Engineer"}}
+							data = map[string]any{"person": map[string]any{"fullName": "Suresh Fernando", "profession": "Software Engineer"}}
 						} else {
-							data = map[string]interface{}{"getPersonInfo": map[string]interface{}{"birthPlace": "Central General Hospital", "district": "Central"}}
+							data = map[string]any{"getPersonInfo": map[string]any{"birthPlace": "Central General Hospital", "district": "Central"}}
 						}
 						_ = json.NewEncoder(w).Encode(graphql.Response{Data: data})
 					}))

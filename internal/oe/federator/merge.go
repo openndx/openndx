@@ -33,7 +33,7 @@ func merge(op *operation.Operation, p *Plan, results map[*fetch]fetchResult) gra
 type merger struct {
 	plan    *Plan
 	results map[*fetch]fetchResult
-	errors  []interface{}
+	errors  []any
 }
 
 // itemScope is the provider list item that fields inside a consumer list field
@@ -46,8 +46,8 @@ type itemScope struct {
 
 // object completes fields on typeName. failed reports that a non-null field is
 // null, so the object itself must be null.
-func (m *merger) object(fields []*operation.Field, typeName string, scope *itemScope, path []any) (map[string]interface{}, bool) {
-	out := make(map[string]interface{}, len(fields))
+func (m *merger) object(fields []*operation.Field, typeName string, scope *itemScope, path []any) (map[string]any, bool) {
+	out := make(map[string]any, len(fields))
 	for _, field := range fields {
 		value, failed := m.value(field, typeName, scope, path)
 		if failed {
@@ -81,7 +81,7 @@ func (m *merger) value(field *operation.Field, parentType string, scope *itemSco
 				m.fieldError(fmt.Sprintf("Failed to fetch data from provider for schema %s", f.schemaID), errors.CodeProviderError, path)
 				return m.complete(field, parentType, nil, true, path)
 			}
-			raw = valueAt(map[string]interface{}(result.response.Data), info.ProviderField)
+			raw = valueAt(map[string]any(result.response.Data), info.ProviderField)
 		}
 		if isList && hasSelections {
 			return m.list(field, parentType, raw, info.ProviderField, path)
@@ -106,14 +106,14 @@ func (m *merger) list(field *operation.Field, parentType string, raw any, declar
 	if raw == nil {
 		return m.complete(field, parentType, nil, false, path)
 	}
-	items, ok := raw.([]interface{})
+	items, ok := raw.([]any)
 	if !ok {
 		m.fieldError(fmt.Sprintf("Expected a list from the provider, got %T", raw), errors.CodeProviderError, path)
 		return m.complete(field, parentType, nil, true, path)
 	}
 
 	elemType := field.Definition.Type.Elem
-	out := make([]interface{}, 0, len(items))
+	out := make([]any, 0, len(items))
 	for i, item := range items {
 		itemPath := append(slices.Clip(path), i)
 		var value any
@@ -172,25 +172,25 @@ func (m *merger) providerErrors() {
 }
 
 func (m *merger) fieldError(message, code string, path []any) {
-	reported := map[string]interface{}{"message": message}
+	reported := map[string]any{"message": message}
 	if len(path) > 0 {
 		reported["path"] = slices.Clone(path)
 	}
 	if code != "" {
-		reported["extensions"] = map[string]interface{}{"code": code}
+		reported["extensions"] = map[string]any{"code": code}
 	}
 	m.errors = append(m.errors, reported)
 }
 
 // providerError reads the message and the leading field names of the path of a
 // GraphQL error decoded from a provider response.
-func providerError(raw interface{}) (string, []string) {
-	reported, ok := raw.(map[string]interface{})
+func providerError(raw any) (string, []string) {
+	reported, ok := raw.(map[string]any)
 	if !ok {
 		return fmt.Sprint(raw), nil
 	}
 	message, _ := reported["message"].(string)
-	rawPath, _ := reported["path"].([]interface{})
+	rawPath, _ := reported["path"].([]any)
 	var path []string
 	for _, segment := range rawPath {
 		name, ok := segment.(string)
@@ -231,10 +231,10 @@ func valueAtSegments(data any, segments []string) any {
 		return data
 	}
 	switch current := data.(type) {
-	case map[string]interface{}:
+	case map[string]any:
 		return valueAtSegments(current[segments[0]], segments[1:])
-	case []interface{}:
-		values := make([]interface{}, 0, len(current))
+	case []any:
+		values := make([]any, 0, len(current))
 		for _, item := range current {
 			values = append(values, valueAtSegments(item, segments))
 		}

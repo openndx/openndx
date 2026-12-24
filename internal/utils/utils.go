@@ -21,7 +21,7 @@ type ErrorResponse struct {
 }
 
 // RespondWithJSON sends a JSON response with the given status code and data
-func RespondWithJSON(w http.ResponseWriter, statusCode int, data interface{}) {
+func RespondWithJSON(w http.ResponseWriter, statusCode int, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
 
@@ -59,7 +59,7 @@ func RespondWithServiceError(w http.ResponseWriter, err error, statuses ...Error
 }
 
 // RespondWithSuccess sends a JSON success response
-func RespondWithSuccess(w http.ResponseWriter, statusCode int, data interface{}) {
+func RespondWithSuccess(w http.ResponseWriter, statusCode int, data any) {
 	RespondWithJSON(w, statusCode, data)
 }
 

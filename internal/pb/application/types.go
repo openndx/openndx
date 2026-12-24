@@ -18,7 +18,7 @@ import (
 type SelectedFieldRecords []policy.SelectedFieldRecord
 
 // Scan implements the sql.Scanner interface for SelectedFieldRecords
-func (sfr *SelectedFieldRecords) Scan(value interface{}) error {
+func (sfr *SelectedFieldRecords) Scan(value any) error {
 	if value == nil {
 		*sfr = SelectedFieldRecords{}
 		return nil
@@ -70,6 +70,6 @@ func (sfr SelectedFieldRecords) GormValue(ctx context.Context, db *gorm.DB) clau
 
 	return clause.Expr{
 		SQL:  sql,
-		Vars: []interface{}{string(data)},
+		Vars: []any{string(data)},
 	}
 }

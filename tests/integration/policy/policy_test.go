@@ -65,18 +65,18 @@ type FieldPolicyCreateRequest struct {
 }
 
 type FieldPolicyResponse struct {
-	ID                string                 `json:"id"`
-	SchemaID          string                 `json:"schemaId"`
-	FieldName         string                 `json:"fieldName"`
-	DisplayName       *string                `json:"displayName,omitempty"`
-	Description       *string                `json:"description,omitempty"`
-	Source            string                 `json:"source"`
-	RequiresAllowlist bool                   `json:"requiresAllowlist"`
-	RequiresConsent   bool                   `json:"requiresConsent"`
-	AllowList         map[string]interface{} `json:"allowList"`
-	Owner             *string                `json:"owner,omitempty"`
-	CreatedAt         string                 `json:"createdAt"`
-	UpdatedAt         string                 `json:"updatedAt"`
+	ID                string         `json:"id"`
+	SchemaID          string         `json:"schemaId"`
+	FieldName         string         `json:"fieldName"`
+	DisplayName       *string        `json:"displayName,omitempty"`
+	Description       *string        `json:"description,omitempty"`
+	Source            string         `json:"source"`
+	RequiresAllowlist bool           `json:"requiresAllowlist"`
+	RequiresConsent   bool           `json:"requiresConsent"`
+	AllowList         map[string]any `json:"allowList"`
+	Owner             *string        `json:"owner,omitempty"`
+	CreatedAt         string         `json:"createdAt"`
+	UpdatedAt         string         `json:"updatedAt"`
 }
 
 type FieldPolicyCreateResponse struct {
@@ -234,7 +234,7 @@ func TestPolicy_CreateFieldPolicies_MissingSchemaID(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, resp.StatusCode, "Expected 400 Bad Request for empty schemaId")
 
 	// Verify error message
-	var errorResp map[string]interface{}
+	var errorResp map[string]any
 	err = json.NewDecoder(resp.Body).Decode(&errorResp)
 	require.NoError(t, err)
 	if errorMsg, ok := errorResp["error"].(string); ok {

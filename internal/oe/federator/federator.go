@@ -43,8 +43,8 @@ func New(providers ProviderRegistry, compiled *schema.CompiledSchema, auditor Au
 }
 
 // createErrorResponse creates a GraphQL error response with the given message and optional extensions
-func createErrorResponse(message string, extensions map[string]interface{}) graphql.Response {
-	errorMap := map[string]interface{}{
+func createErrorResponse(message string, extensions map[string]any) graphql.Response {
+	errorMap := map[string]any{
 		"message": message,
 	}
 	if extensions != nil {
@@ -52,7 +52,7 @@ func createErrorResponse(message string, extensions map[string]interface{}) grap
 	}
 	return graphql.Response{
 		Data: nil,
-		Errors: []interface{}{
+		Errors: []any{
 			errorMap,
 		},
 	}
@@ -60,7 +60,7 @@ func createErrorResponse(message string, extensions map[string]interface{}) grap
 
 // createErrorResponseWithCode creates a GraphQL error response with a message and error code
 func createErrorResponseWithCode(message string, code string) graphql.Response {
-	return createErrorResponse(message, map[string]interface{}{
+	return createErrorResponse(message, map[string]any{
 		"code": code,
 	})
 }

@@ -205,7 +205,7 @@ func (te *TokenExtractor) ExtractPrincipalFromHeader(authHeader string) (*Princi
 	return &Principal{claims: validatedClaims(claims)}, nil
 }
 
-func (te *TokenExtractor) keyFunc(token *jwt.Token) (interface{}, error) {
+func (te *TokenExtractor) keyFunc(token *jwt.Token) (any, error) {
 	if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
 		return nil, fmt.Errorf("unexpected signing method: %s", token.Method.Alg())
 	}

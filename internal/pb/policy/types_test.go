@@ -14,7 +14,7 @@ import (
 func TestSource_Scan(t *testing.T) {
 	tests := []struct {
 		name    string
-		value   interface{}
+		value   any
 		want    Source
 		wantErr bool
 	}{
@@ -68,7 +68,7 @@ func TestSource_Value(t *testing.T) {
 func TestOwner_Scan(t *testing.T) {
 	tests := []struct {
 		name    string
-		value   interface{}
+		value   any
 		want    Owner
 		wantErr bool
 	}{
@@ -116,7 +116,7 @@ func TestOwner_Value(t *testing.T) {
 func TestAllowList_Scan(t *testing.T) {
 	tests := []struct {
 		name    string
-		value   interface{}
+		value   any
 		want    AllowList
 		wantErr bool
 	}{

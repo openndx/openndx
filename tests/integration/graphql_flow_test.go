@@ -159,7 +159,7 @@ func checkDockerComposeServices(composeFiles ...string) bool {
 	}
 
 	// Try to parse as JSON to validate format
-	var services []map[string]interface{}
+	var services []map[string]any
 	if err := json.Unmarshal([]byte(outputStr), &services); err != nil {
 		// If not valid JSON array, check if it's empty array string
 		return outputStr != "[]\n" && outputStr != "[]"
@@ -294,8 +294,8 @@ func signTestToken(claims jwt.MapClaims) (string, error) {
 }
 
 // makeGraphQLRequest performs a GraphQL request to the Orchestration Engine with the given query and JWT token.
-func makeGraphQLRequest(t *testing.T, query string, variables map[string]interface{}, token string) (*http.Response, error) {
-	graphQLQuery := map[string]interface{}{
+func makeGraphQLRequest(t *testing.T, query string, variables map[string]any, token string) (*http.Response, error) {
+	graphQLQuery := map[string]any{
 		"query":     query,
 		"variables": variables,
 	}
@@ -311,8 +311,8 @@ func makeGraphQLRequest(t *testing.T, query string, variables map[string]interfa
 }
 
 // parseGraphQLResponse parses a GraphQL response body and returns the result map.
-func parseGraphQLResponse(t *testing.T, resp *http.Response) map[string]interface{} {
-	var result map[string]interface{}
+func parseGraphQLResponse(t *testing.T, resp *http.Response) map[string]any {
+	var result map[string]any
 	err := json.NewDecoder(resp.Body).Decode(&result)
 	require.NoError(t, err, "Failed to decode GraphQL response")
 	return result
@@ -328,9 +328,9 @@ func createFieldPolicies(t *testing.T, schemaID, fieldName string) {
 // field with the given policy flags. The request syncs the whole schema, so it replaces any
 // other fields' policies in schemaID.
 func createFieldPoliciesWithFlags(t *testing.T, schemaID, fieldName string, requiresAllowlist, requiresConsent bool) {
-	reqBody := map[string]interface{}{
+	reqBody := map[string]any{
 		"schemaId": schemaID,
-		"records": []map[string]interface{}{
+		"records": []map[string]any{
 			{
 				"fieldName":         fieldName,
 				"source":            "primary",
@@ -366,9 +366,9 @@ func createFieldPoliciesWithFlags(t *testing.T, schemaID, fieldName string, requ
 
 // updatePDPAllowlist grants an application access to the given schema field in the PDP.
 func updatePDPAllowlist(t *testing.T, appID, schemaID, fieldName string) {
-	allowListReq := map[string]interface{}{
+	allowListReq := map[string]any{
 		"applicationId": appID,
-		"records": []map[string]interface{}{
+		"records": []map[string]any{
 			{
 				"fieldName": fieldName,
 				"schemaId":  schemaID,
@@ -403,12 +403,12 @@ func updatePDPAllowlist(t *testing.T, appID, schemaID, fieldName string) {
 
 // createConsent creates a consent record in the Consent Engine and returns the consent ID.
 func createConsent(t *testing.T, appID, schemaID, fieldName, ownerID string) string {
-	consentReq := map[string]interface{}{
+	consentReq := map[string]any{
 		"appId": appID,
-		"consentRequirement": map[string]interface{}{
+		"consentRequirement": map[string]any{
 			"owner":   "citizen",
 			"ownerId": ownerID,
-			"fields": []map[string]interface{}{
+			"fields": []map[string]any{
 				{
 					"fieldName": fieldName,
 					"schemaId":  schemaID,
@@ -441,7 +441,7 @@ func createConsent(t *testing.T, appID, schemaID, fieldName, ownerID string) str
 		return ""
 	}
 
-	var result map[string]interface{}
+	var result map[string]any
 	err = json.NewDecoder(resp.Body).Decode(&result)
 	require.NoError(t, err)
 	t.Logf("Consent created: %+v", result)
@@ -518,7 +518,7 @@ func TestGraphQLFlow_SuccessPath(t *testing.T) {
 					email
 				}
 			}
-		`, map[string]interface{}{"nic": testNIC}, token)
+		`, map[string]any{"nic": testNIC}, token)
 		require.NoError(t, err)
 		defer resp.Body.Close()
 
@@ -533,22 +533,22 @@ func TestGraphQLFlow_SuccessPath(t *testing.T) {
 
 		// Verify no errors are present for the success path
 		// Note: If OE/CE API format mismatch exists, errors may occur even with approved consent
-		if errors, ok := result["errors"].([]interface{}); ok && len(errors) > 0 {
+		if errors, ok := result["errors"].([]any); ok && len(errors) > 0 {
 			// Log detailed error information for debugging
 			for i, err := range errors {
-				if errMap, ok := err.(map[string]interface{}); ok {
+				if errMap, ok := err.(map[string]any); ok {
 					t.Logf("Error %d: %+v", i, errMap)
 					if msg, ok := errMap["message"].(string); ok {
 						t.Logf("  Message: %s", msg)
 					}
-					if ext, ok := errMap["extensions"].(map[string]interface{}); ok {
+					if ext, ok := errMap["extensions"].(map[string]any); ok {
 						t.Logf("  Extensions: %+v", ext)
 					}
 				}
 			}
 			// Check if error is CE_ERROR - this might indicate an OE/CE API mismatch
-			firstError := errors[0].(map[string]interface{})
-			if ext, ok := firstError["extensions"].(map[string]interface{}); ok {
+			firstError := errors[0].(map[string]any)
+			if ext, ok := firstError["extensions"].(map[string]any); ok {
 				if code, ok := ext["code"].(string); ok && code == "CE_ERROR" {
 					t.Logf("WARNING: CE_ERROR detected. This may indicate an OE/CE API mismatch.")
 					// Don't fail the test - this is a known issue that needs OE code update
@@ -560,10 +560,10 @@ func TestGraphQLFlow_SuccessPath(t *testing.T) {
 		}
 
 		// Verify expected data is present
-		data, ok := result["data"].(map[string]interface{})
+		data, ok := result["data"].(map[string]any)
 		assert.True(t, ok, "Response should contain data field")
 		if ok {
-			personInfo, ok := data["personInfo"].(map[string]interface{})
+			personInfo, ok := data["personInfo"].(map[string]any)
 			assert.True(t, ok, "Data should contain personInfo")
 			if ok {
 				assert.NotEmpty(t, personInfo["email"], "Email should not be empty")
@@ -573,7 +573,7 @@ func TestGraphQLFlow_SuccessPath(t *testing.T) {
 
 	t.Run("Verify_PDP_Integration", func(t *testing.T) {
 		// Verify PDP can evaluate policies using /decide endpoint
-		evalReq := map[string]interface{}{
+		evalReq := map[string]any{
 			"consumer_id":     appID,
 			"app_id":          appID,
 			"request_id":      testRequestID,
@@ -589,7 +589,7 @@ func TestGraphQLFlow_SuccessPath(t *testing.T) {
 		t.Logf("PDP evaluation response status: %d", resp.StatusCode)
 
 		if resp.StatusCode == http.StatusOK {
-			var result map[string]interface{}
+			var result map[string]any
 			err = json.NewDecoder(resp.Body).Decode(&result)
 			require.NoError(t, err, "Failed to decode PDP evaluation response")
 			t.Logf("PDP evaluation result: %+v", result)
@@ -620,7 +620,7 @@ func TestGraphQLFlow_SuccessPath(t *testing.T) {
 		t.Logf("Consent Engine check response status: %d", resp.StatusCode)
 
 		if resp.StatusCode == http.StatusOK {
-			var result interface{}
+			var result any
 			err = json.NewDecoder(resp.Body).Decode(&result)
 			require.NoError(t, err, "Failed to decode consent engine response")
 			t.Logf("Consent check result: %+v", result)
@@ -656,7 +656,7 @@ func TestGraphQLFlow_MissingFieldPolicy(t *testing.T) {
 				profession
 			}
 		}
-	`, map[string]interface{}{"nic": testNIC}, token)
+	`, map[string]any{"nic": testNIC}, token)
 	require.NoError(t, err)
 	defer resp.Body.Close()
 
@@ -668,19 +668,19 @@ func TestGraphQLFlow_MissingFieldPolicy(t *testing.T) {
 	errors, hasErrors := result["errors"]
 	assert.True(t, hasErrors, "Should return errors for field lacking a field policy")
 	if hasErrors {
-		errorList := errors.([]interface{})
+		errorList := errors.([]any)
 		assert.NotEmpty(t, errorList, "Error list should not be empty")
 		t.Logf("Received errors as expected: %+v", errorList)
 
 		// Check if error contains PDP-related error code
 		if len(errorList) > 0 {
-			firstError := errorList[0].(map[string]interface{})
+			firstError := errorList[0].(map[string]any)
 			message := fmt.Sprintf("%v", firstError["message"])
 			t.Logf("Error message: %s", message)
 
 			// Check for PDP-related error code in extensions
 			// When the field policy is not found, PDP returns PDP_ERROR (500), not PDP_NOT_ALLOWED
-			extensions, hasExtensions := firstError["extensions"].(map[string]interface{})
+			extensions, hasExtensions := firstError["extensions"].(map[string]any)
 			if hasExtensions {
 				errorCode := fmt.Sprintf("%v", extensions["code"])
 				// Accept both PDP_ERROR (when the field policy is not found) and PDP_NOT_ALLOWED (when not authorized)
@@ -721,7 +721,7 @@ func TestGraphQLFlow_UnauthorizedApp(t *testing.T) {
 				address
 			}
 		}
-	`, map[string]interface{}{"nic": testNIC}, token)
+	`, map[string]any{"nic": testNIC}, token)
 	require.NoError(t, err)
 	defer resp.Body.Close()
 
@@ -735,19 +735,19 @@ func TestGraphQLFlow_UnauthorizedApp(t *testing.T) {
 	errors, hasErrors := result["errors"]
 	assert.True(t, hasErrors, "Should return errors for valid metadata but missing consent")
 	if hasErrors {
-		errorList := errors.([]interface{})
+		errorList := errors.([]any)
 		assert.NotEmpty(t, errorList, "Error list should not be empty")
 		t.Logf("Received errors as expected: %+v", errorList)
 
 		// Check if error contains consent-related error
 		if len(errorList) > 0 {
-			firstError := errorList[0].(map[string]interface{})
+			firstError := errorList[0].(map[string]any)
 			message := fmt.Sprintf("%v", firstError["message"])
 			t.Logf("Error message: %s", message)
 
 			// Check for consent-related error code in extensions
 			// When consent check fails (e.g., app not authorized, consent not found), OE returns CE_ERROR
-			extensions, hasExtensions := firstError["extensions"].(map[string]interface{})
+			extensions, hasExtensions := firstError["extensions"].(map[string]any)
 			if hasExtensions {
 				errorCode := fmt.Sprintf("%v", extensions["code"])
 				// Accept both CE_ERROR (general consent error) and CE_NOT_APPROVED (specific case)
@@ -782,13 +782,13 @@ func getConsentID(t *testing.T, appID, ownerID string) string {
 }
 
 // errorCode returns the extensions.code of the first GraphQL error in result, or "" if there is none.
-func errorCode(result map[string]interface{}) string {
-	errs, _ := result["errors"].([]interface{})
+func errorCode(result map[string]any) string {
+	errs, _ := result["errors"].([]any)
 	if len(errs) == 0 {
 		return ""
 	}
-	first, _ := errs[0].(map[string]interface{})
-	extensions, _ := first["extensions"].(map[string]interface{})
+	first, _ := errs[0].(map[string]any)
+	extensions, _ := first["extensions"].(map[string]any)
 	code, _ := extensions["code"].(string)
 	return code
 }
@@ -820,8 +820,8 @@ func TestGraphQLFlow_ConsentOnlyFieldWithoutAllowList(t *testing.T) {
 			}
 		}
 	`
-	queryOE := func(t *testing.T) map[string]interface{} {
-		resp, err := makeGraphQLRequest(t, query, map[string]interface{}{"nic": testNIC}, token)
+	queryOE := func(t *testing.T) map[string]any {
+		resp, err := makeGraphQLRequest(t, query, map[string]any{"nic": testNIC}, token)
 		require.NoError(t, err)
 		defer resp.Body.Close()
 		require.Equal(t, http.StatusOK, resp.StatusCode)
@@ -844,9 +844,9 @@ func TestGraphQLFlow_ConsentOnlyFieldWithoutAllowList(t *testing.T) {
 		result := queryOE(t)
 		t.Logf("Response after consent: %+v", result)
 		require.Empty(t, result["errors"], "Query should succeed once the citizen approves")
-		data, ok := result["data"].(map[string]interface{})
+		data, ok := result["data"].(map[string]any)
 		require.True(t, ok, "Response should contain data")
-		personInfo, ok := data["personInfo"].(map[string]interface{})
+		personInfo, ok := data["personInfo"].(map[string]any)
 		require.True(t, ok, "Data should contain personInfo")
 		assert.NotEmpty(t, personInfo["address"])
 	})
@@ -878,7 +878,7 @@ func TestGraphQLFlow_PublicFieldWithoutAllowList(t *testing.T) {
 				fullName
 			}
 		}
-	`, map[string]interface{}{"nic": testNIC}, token)
+	`, map[string]any{"nic": testNIC}, token)
 	require.NoError(t, err)
 	defer resp.Body.Close()
 	require.Equal(t, http.StatusOK, resp.StatusCode)
@@ -886,9 +886,9 @@ func TestGraphQLFlow_PublicFieldWithoutAllowList(t *testing.T) {
 	result := parseGraphQLResponse(t, resp)
 	t.Logf("Response: %+v", result)
 	require.Empty(t, result["errors"], "An open field should need neither an allow-list entry nor consent")
-	data, ok := result["data"].(map[string]interface{})
+	data, ok := result["data"].(map[string]any)
 	require.True(t, ok, "Response should contain data")
-	personInfo, ok := data["personInfo"].(map[string]interface{})
+	personInfo, ok := data["personInfo"].(map[string]any)
 	require.True(t, ok, "Data should contain personInfo")
 	assert.NotEmpty(t, personInfo["fullName"])
 }
@@ -956,7 +956,7 @@ func TestGraphQLFlow_ServiceTimeout(t *testing.T) {
 				fullName
 			}
 		}
-	`, map[string]interface{}{"nic": testNIC}, token)
+	`, map[string]any{"nic": testNIC}, token)
 	if err != nil {
 		t.Logf("Request failed as expected (timeout/connection error): %v", err)
 		assert.Error(t, err, "Request should fail when PDP is down")
@@ -969,7 +969,7 @@ func TestGraphQLFlow_ServiceTimeout(t *testing.T) {
 	if resp.StatusCode == http.StatusOK {
 		result := parseGraphQLResponse(t, resp)
 		t.Logf("Error response: %+v", result)
-		if errors, ok := result["errors"].([]interface{}); ok {
+		if errors, ok := result["errors"].([]any); ok {
 			assert.NotEmpty(t, errors, "Should have errors when PDP is down")
 			t.Logf("Received errors as expected: %+v", errors)
 		}
@@ -1009,7 +1009,7 @@ func TestGraphQLFlow_InvalidQuery(t *testing.T) {
 	errors, hasErrors := result["errors"]
 	assert.True(t, hasErrors, "Should return errors for invalid GraphQL query")
 	if hasErrors {
-		errorList := errors.([]interface{})
+		errorList := errors.([]any)
 		assert.NotEmpty(t, errorList, "Error list should not be empty")
 		t.Logf("Received errors as expected: %+v", errorList)
 	}
@@ -1017,7 +1017,7 @@ func TestGraphQLFlow_InvalidQuery(t *testing.T) {
 
 // TestGraphQLFlow_MissingToken tests the behavior when no JWT token is provided.
 func TestGraphQLFlow_MissingToken(t *testing.T) {
-	graphQLQuery := map[string]interface{}{
+	graphQLQuery := map[string]any{
 		"query": `
 			query TestQuery($nic: String!) {
 				personInfo(nic: $nic) {
@@ -1025,7 +1025,7 @@ func TestGraphQLFlow_MissingToken(t *testing.T) {
 				}
 			}
 		`,
-		"variables": map[string]interface{}{
+		"variables": map[string]any{
 			"nic": testNIC,
 		},
 	}
@@ -1078,7 +1078,7 @@ func TestGraphQLFlow_RejectedTokens(t *testing.T) {
 
 	for name, token := range tokens {
 		t.Run(name, func(t *testing.T) {
-			resp, err := makeGraphQLRequest(t, query, map[string]interface{}{"nic": testNIC}, token)
+			resp, err := makeGraphQLRequest(t, query, map[string]any{"nic": testNIC}, token)
 			require.NoError(t, err)
 			defer resp.Body.Close()
 

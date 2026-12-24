@@ -22,12 +22,12 @@ func policyErrorResponse(err error) graphql.Response {
 	var expired *policy.ExpiredError
 	switch {
 	case stderrors.As(err, &denied):
-		return errorResponse("Access denied", map[string]interface{}{
+		return errorResponse("Access denied", map[string]any{
 			"code":               errors.CodePDPNotAllowed,
 			"unauthorizedFields": denied.Fields,
 		})
 	case stderrors.As(err, &expired):
-		return errorResponse("Access expired", map[string]interface{}{
+		return errorResponse("Access expired", map[string]any{
 			"code":          errors.CodePDPNotAllowed,
 			"expiredFields": expired.Fields,
 		})
@@ -62,7 +62,7 @@ func consentErrorResponse(err error) graphql.Response {
 // rejected, expired or revoked. A pending consent comes with the portal URL
 // where the owner decides.
 func notApprovedResponse(outcome consent.Outcome) graphql.Response {
-	return errorResponse("Consent not approved", map[string]interface{}{
+	return errorResponse("Consent not approved", map[string]any{
 		"code":             errors.CodeCENotApproved,
 		"consentPortalUrl": outcome.PortalURL,
 		"consentStatus":    outcome.Status,
@@ -71,15 +71,15 @@ func notApprovedResponse(outcome consent.Outcome) graphql.Response {
 
 // errorResponse returns a response with one error with message and, when they
 // aren't nil, extensions.
-func errorResponse(message string, extensions map[string]interface{}) graphql.Response {
-	reported := map[string]interface{}{"message": message}
+func errorResponse(message string, extensions map[string]any) graphql.Response {
+	reported := map[string]any{"message": message}
 	if extensions != nil {
 		reported["extensions"] = extensions
 	}
-	return graphql.Response{Data: nil, Errors: []interface{}{reported}}
+	return graphql.Response{Data: nil, Errors: []any{reported}}
 }
 
 // errorResponseWithCode returns a response with one error with message and code.
 func errorResponseWithCode(message, code string) graphql.Response {
-	return errorResponse(message, map[string]interface{}{"code": code})
+	return errorResponse(message, map[string]any{"code": code})
 }

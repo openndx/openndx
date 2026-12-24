@@ -144,7 +144,7 @@ func (f *stubFederator) Prepare(context.Context, graphql.Request) (*federator.Pl
 
 func (f *stubFederator) Execute(context.Context, string, *federator.Plan) graphql.Response {
 	f.executed = true
-	return graphql.Response{Data: map[string]interface{}{}}
+	return graphql.Response{Data: map[string]any{}}
 }
 
 // recordingAuditor is an Auditor that records the trace ID of each query received.
@@ -241,8 +241,8 @@ func TestAnswer_WithMockSchema(t *testing.T) {
 	// 1. Mock Provider
 	providerServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		resp := graphql.Response{
-			Data: map[string]interface{}{
-				"person": map[string]interface{}{
+			Data: map[string]any{
+				"person": map[string]any{
 					"fullName": "John Doe",
 				},
 			},
@@ -295,7 +295,7 @@ func TestAnswer_WithMockSchema(t *testing.T) {
 	require.NotNil(t, resp.Data)
 
 	data := resp.Data
-	personInfo, ok := data["personInfo"].(map[string]interface{})
+	personInfo, ok := data["personInfo"].(map[string]any)
 	require.True(t, ok)
 
 	assert.Equal(t, "John Doe", personInfo["fullName"])
@@ -387,7 +387,7 @@ func TestAnswer_DataOwnerIdentification(t *testing.T) {
 		resp := s.Answer(context.Background(), assertion, req)
 
 		require.NotEmpty(t, resp.Errors)
-		extensions := resp.Errors[0].(map[string]interface{})["extensions"].(map[string]interface{})
+		extensions := resp.Errors[0].(map[string]any)["extensions"].(map[string]any)
 		assert.Equal(t, errors.CodeCENotApproved, extensions["code"])
 		assert.Equal(t, "123", *capturedOwnerID)
 	})
@@ -406,7 +406,7 @@ func TestAnswer_DataOwnerIdentification(t *testing.T) {
 		resp := s.Answer(context.Background(), assertion, req)
 
 		require.NotEmpty(t, resp.Errors)
-		extensions := resp.Errors[0].(map[string]interface{})["extensions"].(map[string]interface{})
+		extensions := resp.Errors[0].(map[string]any)["extensions"].(map[string]any)
 		assert.Equal(t, errors.CodeCENotApproved, extensions["code"])
 		assert.Equal(t, "123", *capturedOwnerID)
 	})
@@ -439,7 +439,7 @@ func TestAnswer_PDPDeny(t *testing.T) {
 	resp := s.Answer(context.Background(), consumerInfo, req)
 
 	require.NotEmpty(t, resp.Errors)
-	assert.Contains(t, resp.Errors[0].(map[string]interface{})["message"], "Access denied")
+	assert.Contains(t, resp.Errors[0].(map[string]any)["message"], "Access denied")
 }
 
 func TestAnswer_InjectedDeps(t *testing.T) {
@@ -460,7 +460,7 @@ func TestAnswer_InjectedDeps(t *testing.T) {
 		resp := s.Answer(context.Background(), assertion, req)
 
 		require.NotEmpty(t, resp.Errors)
-		extensions := resp.Errors[0].(map[string]interface{})["extensions"].(map[string]interface{})
+		extensions := resp.Errors[0].(map[string]any)["extensions"].(map[string]any)
 		assert.Equal(t, errors.CodeCENotApproved, extensions["code"])
 		require.NotNil(t, pdp.got)
 		assert.Equal(t, "app-123", pdp.got.AppId)
@@ -475,7 +475,7 @@ func TestAnswer_InjectedDeps(t *testing.T) {
 		resp := s.Answer(context.Background(), assertion, req)
 
 		require.NotEmpty(t, resp.Errors)
-		extensions := resp.Errors[0].(map[string]interface{})["extensions"].(map[string]interface{})
+		extensions := resp.Errors[0].(map[string]any)["extensions"].(map[string]any)
 		assert.Equal(t, errors.CodeCEError, extensions["code"])
 	})
 }
@@ -510,9 +510,9 @@ func TestAnswer_ValidatesAgainstSchema(t *testing.T) {
 			resp := s.Answer(context.Background(), &auth.ConsumerAssertion{ApplicationID: "app-123"}, graphql.Request{Query: tt.query})
 
 			require.Len(t, resp.Errors, 1)
-			reported := resp.Errors[0].(map[string]interface{})
+			reported := resp.Errors[0].(map[string]any)
 			assert.Equal(t, tt.message, reported["message"])
-			assert.Equal(t, map[string]interface{}{"code": errors.CodeBadRequest}, reported["extensions"])
+			assert.Equal(t, map[string]any{"code": errors.CodeBadRequest}, reported["extensions"])
 			assert.NotEmpty(t, reported["locations"])
 			assert.Nil(t, pdp.got, "an invalid query must not reach the PDP")
 			assert.Empty(t, identityRegistry.got, "an invalid query must not reach a provider")
@@ -534,21 +534,21 @@ func TestAnswer_ErrorResponses(t *testing.T) {
 		message string
 		// extensions of the error, beyond its code.
 		code       string
-		extensions map[string]interface{}
+		extensions map[string]any
 	}{
 		{
 			name:       "access denied",
 			policy:     &stubPolicy{err: &policy.DeniedError{Fields: fields}},
 			message:    "Access denied",
 			code:       errors.CodePDPNotAllowed,
-			extensions: map[string]interface{}{"unauthorizedFields": fields},
+			extensions: map[string]any{"unauthorizedFields": fields},
 		},
 		{
 			name:       "access expired",
 			policy:     &stubPolicy{err: &policy.ExpiredError{Fields: fields}},
 			message:    "Access expired",
 			code:       errors.CodePDPNotAllowed,
-			extensions: map[string]interface{}{"expiredFields": fields},
+			extensions: map[string]any{"expiredFields": fields},
 		},
 		{
 			name:    "no policy decision",
@@ -615,7 +615,7 @@ func TestAnswer_ErrorResponses(t *testing.T) {
 			consent:    &stubConsent{outcome: consent.Outcome{Status: consent.StatusPending, PortalURL: &portal}},
 			message:    "Consent not approved",
 			code:       errors.CodeCENotApproved,
-			extensions: map[string]interface{}{"consentPortalUrl": &portal, "consentStatus": consent.StatusPending},
+			extensions: map[string]any{"consentPortalUrl": &portal, "consentStatus": consent.StatusPending},
 		},
 		{
 			name:       "consent revoked",
@@ -623,7 +623,7 @@ func TestAnswer_ErrorResponses(t *testing.T) {
 			consent:    &stubConsent{outcome: consent.Outcome{Status: consent.StatusRevoked}},
 			message:    "Consent not approved",
 			code:       errors.CodeCENotApproved,
-			extensions: map[string]interface{}{"consentPortalUrl": (*string)(nil), "consentStatus": consent.StatusRevoked},
+			extensions: map[string]any{"consentPortalUrl": (*string)(nil), "consentStatus": consent.StatusRevoked},
 		},
 	}
 	for _, tt := range tests {
@@ -637,12 +637,12 @@ func TestAnswer_ErrorResponses(t *testing.T) {
 			resp := s.Answer(context.Background(), &auth.ConsumerAssertion{ApplicationID: "app-123"},
 				graphql.Request{Query: `query { personInfo(nic: "123") { fullName } }`})
 
-			extensions := map[string]interface{}{"code": tt.code}
+			extensions := map[string]any{"code": tt.code}
 			for key, value := range tt.extensions {
 				extensions[key] = value
 			}
 			assert.Nil(t, resp.Data)
-			assert.Equal(t, []interface{}{map[string]interface{}{"message": tt.message, "extensions": extensions}}, resp.Errors)
+			assert.Equal(t, []any{map[string]any{"message": tt.message, "extensions": extensions}}, resp.Errors)
 			assert.Equal(t, tt.policy.decision.ConsentRequired(), tt.consent.called, "consent is asked only when the decision requires it")
 			assert.False(t, f.executed, "a rejected query must not be executed")
 		})
@@ -653,8 +653,8 @@ func TestAnswer_Consent(t *testing.T) {
 	req := graphql.Request{Query: `query { personInfo(nic: "123") { fullName } }`}
 	consumer := &auth.ConsumerAssertion{ApplicationID: "app-123"}
 	newRegistry := func() fakeRegistry {
-		return fakeRegistry{"identity-registry-schema": &fakeProvider{resp: graphql.Response{Data: map[string]interface{}{
-			"person": map[string]interface{}{"fullName": "Jane Doe"},
+		return fakeRegistry{"identity-registry-schema": &fakeProvider{resp: graphql.Response{Data: map[string]any{
+			"person": map[string]any{"fullName": "Jane Doe"},
 		}}}}
 	}
 
@@ -666,7 +666,7 @@ func TestAnswer_Consent(t *testing.T) {
 		resp := s.Answer(context.Background(), consumer, req)
 
 		require.Empty(t, resp.Errors)
-		assert.Equal(t, map[string]interface{}{"fullName": "Jane Doe"}, resp.Data["personInfo"])
+		assert.Equal(t, map[string]any{"fullName": "Jane Doe"}, resp.Data["personInfo"])
 		assert.Equal(t, "app-123", p.appID)
 		assert.Equal(t, []policy.RequiredField{{FieldName: "person.fullName", SchemaID: "identity-registry-schema"}}, p.fields)
 		assert.False(t, c.called)
@@ -685,7 +685,7 @@ func TestAnswer_Consent(t *testing.T) {
 		resp := s.Answer(context.Background(), consumer, req)
 
 		require.Empty(t, resp.Errors)
-		assert.Equal(t, map[string]interface{}{"fullName": "Jane Doe"}, resp.Data["personInfo"], "approved consent serves the data")
+		assert.Equal(t, map[string]any{"fullName": "Jane Doe"}, resp.Data["personInfo"], "approved consent serves the data")
 		require.True(t, c.called)
 		assert.Equal(t, "app-123", c.appID)
 		ownerID, err := c.query.DataOwnerID("nic")

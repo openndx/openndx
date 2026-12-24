@@ -13,7 +13,7 @@ import (
 func TestSelectedFieldRecords_Scan(t *testing.T) {
 	tests := []struct {
 		name    string
-		value   interface{}
+		value   any
 		want    SelectedFieldRecords
 		wantErr bool
 	}{

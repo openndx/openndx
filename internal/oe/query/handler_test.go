@@ -43,7 +43,7 @@ func (s *stubService) Answer(_ context.Context, consumer *auth.ConsumerAssertion
 	if s.panics {
 		panic("boom")
 	}
-	return graphql.Response{Data: map[string]interface{}{"ok": true}}
+	return graphql.Response{Data: map[string]any{"ok": true}}
 }
 
 // testIdP signs consumer tokens and serves its public key as a JWKS, like the IdP OE trusts.

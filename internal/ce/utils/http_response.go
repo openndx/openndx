@@ -20,7 +20,7 @@ type ErrorResponse struct {
 }
 
 // RespondWithJSON sends a JSON response with the given status code
-func RespondWithJSON(w http.ResponseWriter, statusCode int, payload interface{}) {
+func RespondWithJSON(w http.ResponseWriter, statusCode int, payload any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
 

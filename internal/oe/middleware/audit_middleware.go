@@ -84,8 +84,8 @@ func (a *Auditor) RequestReceived(ctx context.Context, appID, _ string) {
 // PolicyCheck logs a POLICY_CHECK event after a request to the Policy Decision Point.
 func (a *Auditor) PolicyCheck(ctx context.Context, appID string, req *policy.PdpRequest, resp *policy.PdpResponse, err error) {
 	status := audit.StatusSuccess
-	requestMetadata := map[string]interface{}{"applicationId": appID}
-	responseMetadata := make(map[string]interface{})
+	requestMetadata := map[string]any{"applicationId": appID}
+	responseMetadata := make(map[string]any)
 
 	if req != nil {
 		requestMetadata["requiredFields"] = req.RequiredFields
@@ -123,8 +123,8 @@ func (a *Auditor) PolicyCheck(ctx context.Context, appID string, req *policy.Pdp
 // ConsentCheck logs a CONSENT_CHECK event after a request to the Consent Engine.
 func (a *Auditor) ConsentCheck(ctx context.Context, appID, ownerID string, req *consent.CreateConsentRequest, resp *consent.ConsentResponseInternalView, err error) {
 	status := audit.StatusSuccess
-	requestMetadata := map[string]interface{}{"applicationId": appID}
-	responseMetadata := make(map[string]interface{})
+	requestMetadata := map[string]any{"applicationId": appID}
+	responseMetadata := make(map[string]any)
 
 	if ownerID != "" {
 		requestMetadata["ownerId"] = ownerID
@@ -158,7 +158,7 @@ func (a *Auditor) ProviderFetch(ctx context.Context, fetch federator.ProviderFet
 	// Combine requested data and additional info into response metadata
 	// (since we're logging after receiving the response). The sub-query text is
 	// left out, as in RequestReceived: its arguments can identify a citizen.
-	responseMetadata := map[string]interface{}{
+	responseMetadata := map[string]any{
 		"applicationId":   fetch.ApplicationID,
 		"schemaId":        fetch.SchemaID,
 		"requestedFields": requestedFields,
@@ -171,7 +171,7 @@ func (a *Auditor) ProviderFetch(ctx context.Context, fetch federator.ProviderFet
 		if len(response.Errors) > 0 {
 			responseMetadata["errorCount"] = len(response.Errors)
 			// Include first few errors (limit to avoid large payloads)
-			errorDetails := make([]interface{}, 0)
+			errorDetails := make([]any, 0)
 			for i, gqlErr := range response.Errors {
 				if i >= maxAuditErrorsToLog {
 					break
@@ -201,10 +201,10 @@ func (a *Auditor) ProviderFetch(ctx context.Context, fetch federator.ProviderFet
 
 // logServiceEvent logs an event in which the orchestration engine (the configured actor)
 // calls the service targetID.
-func (a *Auditor) logServiceEvent(ctx context.Context, eventType, targetID string, requestMetadata, responseMetadata map[string]interface{}, status audit.Status) {
+func (a *Auditor) logServiceEvent(ctx context.Context, eventType, targetID string, requestMetadata, responseMetadata map[string]any, status audit.Status) {
 	traceID := monitoring.GetTraceIDFromContext(ctx)
 
-	meta := make(map[string]interface{})
+	meta := make(map[string]any)
 	if len(requestMetadata) > 0 {
 		meta["requestMetadata"] = requestMetadata
 	}

@@ -28,9 +28,9 @@ func onlyRecord(t *testing.T, sink *audit.CaptureSink) audit.Record {
 }
 
 // responseMetadata returns the record's response metadata.
-func responseMetadata(t *testing.T, record audit.Record) map[string]interface{} {
+func responseMetadata(t *testing.T, record audit.Record) map[string]any {
 	t.Helper()
-	meta, ok := record.Metadata["responseMetadata"].(map[string]interface{})
+	meta, ok := record.Metadata["responseMetadata"].(map[string]any)
 	if !ok {
 		t.Fatalf("Expected response metadata, got %v", record.Metadata)
 	}
@@ -183,7 +183,7 @@ func TestAuditor_ProviderFetch(t *testing.T) {
 		sink := &audit.CaptureSink{}
 		auditor := NewAuditor(sink, "SERVICE", "orchestration-engine")
 
-		auditor.ProviderFetch(context.Background(), fetch, &graphql.Response{Data: map[string]interface{}{"person": nil}}, nil)
+		auditor.ProviderFetch(context.Background(), fetch, &graphql.Response{Data: map[string]any{"person": nil}}, nil)
 
 		event := onlyRecord(t, sink)
 		if event.EventType != "PROVIDER_FETCH" || event.Status != audit.StatusSuccess {

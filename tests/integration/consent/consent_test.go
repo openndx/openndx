@@ -145,11 +145,11 @@ func TestConsent_InvalidRequest(t *testing.T) {
 		{
 			name: "Missing appId",
 			request: func() []byte {
-				req := map[string]interface{}{
-					"consentRequirement": map[string]interface{}{
+				req := map[string]any{
+					"consentRequirement": map[string]any{
 						"owner":   "citizen",
 						"ownerId": "test-owner",
-						"fields":  []map[string]interface{}{},
+						"fields":  []map[string]any{},
 					},
 				}
 				body, _ := json.Marshal(req)
@@ -171,11 +171,11 @@ func TestConsent_InvalidRequest(t *testing.T) {
 		{
 			name: "Missing ownerId",
 			request: func() []byte {
-				req := map[string]interface{}{
+				req := map[string]any{
 					"appId": "test-app",
-					"consentRequirement": map[string]interface{}{
+					"consentRequirement": map[string]any{
 						"owner":  "citizen",
-						"fields": []map[string]interface{}{},
+						"fields": []map[string]any{},
 					},
 				}
 				body, _ := json.Marshal(req)

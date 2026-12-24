@@ -30,9 +30,9 @@ func main() {
 	http.HandleFunc("/graphql", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 
-		response := map[string]interface{}{
-			"data": map[string]interface{}{
-				"person": map[string]interface{}{
+		response := map[string]any{
+			"data": map[string]any{
+				"person": map[string]any{
 					"email":      "test@example.com",
 					"fullName":   "John Doe",
 					"address":    "123 Test St",
@@ -46,7 +46,7 @@ func main() {
 
 	http.HandleFunc("GET /jwks", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"keys": []map[string]string{{
 				"kid": tokenKid,
 				"kty": "RSA",
@@ -60,7 +60,7 @@ func main() {
 
 	// POST /token signs the JSON claims in the request body as an RS256 JWT.
 	http.HandleFunc("POST /token", func(w http.ResponseWriter, r *http.Request) {
-		var claims map[string]interface{}
+		var claims map[string]any
 		if err := json.NewDecoder(r.Body).Decode(&claims); err != nil {
 			http.Error(w, "claims must be a JSON object", http.StatusBadRequest)
 			return
@@ -81,7 +81,7 @@ func main() {
 }
 
 // signRS256 returns claims as a JWT signed with key.
-func signRS256(key *rsa.PrivateKey, claims map[string]interface{}) (string, error) {
+func signRS256(key *rsa.PrivateKey, claims map[string]any) (string, error) {
 	header, err := json.Marshal(map[string]string{"alg": "RS256", "typ": "JWT", "kid": tokenKid})
 	if err != nil {
 		return "", err

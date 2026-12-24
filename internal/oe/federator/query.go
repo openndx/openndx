@@ -49,17 +49,17 @@ func failedRules(errs gqlerror.List) []string {
 // invalidQueryResponse reports errs as GraphQL errors with their locations and
 // the BAD_REQUEST code.
 func invalidQueryResponse(errs gqlerror.List) *graphql.Response {
-	reported := make([]interface{}, 0, len(errs))
+	reported := make([]any, 0, len(errs))
 	for _, err := range errs {
 		reported = append(reported, queryError(err))
 	}
 	return &graphql.Response{Data: nil, Errors: reported}
 }
 
-func queryError(err *gqlerror.Error) map[string]interface{} {
-	reported := map[string]interface{}{
+func queryError(err *gqlerror.Error) map[string]any {
+	reported := map[string]any{
 		"message":    err.Message,
-		"extensions": map[string]interface{}{"code": errors.CodeBadRequest},
+		"extensions": map[string]any{"code": errors.CodeBadRequest},
 	}
 	if len(err.Locations) > 0 {
 		locations := make([]map[string]int, 0, len(err.Locations))

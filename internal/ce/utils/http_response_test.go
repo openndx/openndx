@@ -30,7 +30,7 @@ func TestRespondWithJSON(t *testing.T) {
 
 func TestRespondWithJSON_ComplexPayload(t *testing.T) {
 	w := httptest.NewRecorder()
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"id":    "123",
 		"name":  "test",
 		"items": []string{"a", "b", "c"},
@@ -40,7 +40,7 @@ func TestRespondWithJSON_ComplexPayload(t *testing.T) {
 
 	assert.Equal(t, http.StatusCreated, w.Code)
 
-	var response map[string]interface{}
+	var response map[string]any
 	err := json.Unmarshal(w.Body.Bytes(), &response)
 	assert.NoError(t, err)
 	assert.Equal(t, "123", response["id"])

@@ -151,9 +151,9 @@ func TestPrepare_ValidatesAgainstSchema(t *testing.T) {
 			assert.Nil(t, plan, "an invalid query must not be planned")
 			require.NotNil(t, rejected)
 			require.Len(t, rejected.Errors, 1)
-			reported := rejected.Errors[0].(map[string]interface{})
+			reported := rejected.Errors[0].(map[string]any)
 			assert.Equal(t, tt.message, reported["message"])
-			assert.Equal(t, map[string]interface{}{"code": errors.CodeBadRequest}, reported["extensions"])
+			assert.Equal(t, map[string]any{"code": errors.CodeBadRequest}, reported["extensions"])
 			assert.NotEmpty(t, reported["locations"])
 		})
 	}
@@ -163,8 +163,8 @@ func TestExecute(t *testing.T) {
 	req := graphql.Request{Query: `query { personInfo(nic: "123") { fullName } }`}
 
 	t.Run("sends sub-queries through the provider client and audits them", func(t *testing.T) {
-		identityRegistry := &fakeProvider{resp: graphql.Response{Data: map[string]interface{}{
-			"person": map[string]interface{}{"fullName": "Jane Doe"},
+		identityRegistry := &fakeProvider{resp: graphql.Response{Data: map[string]any{
+			"person": map[string]any{"fullName": "Jane Doe"},
 		}}}
 		auditor := &recordingAuditor{}
 		f, err := New(
@@ -177,10 +177,10 @@ func TestExecute(t *testing.T) {
 		resp := federate(context.Background(), f, req)
 
 		require.Empty(t, resp.Errors)
-		assert.Equal(t, map[string]interface{}{"fullName": "Jane Doe"}, resp.Data["personInfo"])
+		assert.Equal(t, map[string]any{"fullName": "Jane Doe"}, resp.Data["personInfo"])
 		require.Len(t, identityRegistry.got, 1)
 		assert.Contains(t, identityRegistry.got[0].Query, `person(nic: $nic)`)
-		assert.Equal(t, map[string]interface{}{"nic": "123"}, identityRegistry.got[0].Variables)
+		assert.Equal(t, map[string]any{"nic": "123"}, identityRegistry.got[0].Variables)
 		require.Len(t, auditor.fetches, 1)
 		assert.Equal(t, ProviderFetch{
 			ApplicationID:   "app-123",
@@ -202,11 +202,11 @@ func TestExecute(t *testing.T) {
 
 		resp := federate(context.Background(), f, req)
 
-		assert.Equal(t, map[string]interface{}{"fullName": nil}, resp.Data["personInfo"])
-		assert.Equal(t, []interface{}{map[string]interface{}{
+		assert.Equal(t, map[string]any{"fullName": nil}, resp.Data["personInfo"])
+		assert.Equal(t, []any{map[string]any{
 			"message":    "Failed to fetch data from provider for schema identity-registry-schema",
 			"path":       []any{"personInfo", "fullName"},
-			"extensions": map[string]interface{}{"code": errors.CodeProviderError},
+			"extensions": map[string]any{"code": errors.CodeProviderError},
 		}}, resp.Errors)
 		require.Len(t, auditor.errs, 1)
 		assert.EqualError(t, auditor.errs[0], "connection refused")
@@ -222,7 +222,7 @@ func TestExecute(t *testing.T) {
 		resp := f.Execute(context.Background(), "app-123", plan)
 
 		assert.Nil(t, resp.Data)
-		assert.Equal(t, []interface{}{map[string]interface{}{"message": "No valid service queries found in the request"}}, resp.Errors)
+		assert.Equal(t, []any{map[string]any{"message": "No valid service queries found in the request"}}, resp.Errors)
 		assert.Empty(t, identityRegistry.got)
 	})
 }
@@ -284,7 +284,7 @@ func TestPrepare_KeepsQueryValuesOutOfTheLog(t *testing.T) {
 			assert.Nil(t, plan)
 			require.NotNil(t, rejected)
 			require.Len(t, rejected.Errors, 1)
-			reported := rejected.Errors[0].(map[string]interface{})
+			reported := rejected.Errors[0].(map[string]any)
 			assert.Contains(t, reported["message"], tt.value, "the consumer sees the value it sent")
 			for _, logged := range tt.logged {
 				assert.Contains(t, logs.String(), logged)
@@ -306,8 +306,8 @@ func TestFederate_SharedSchemaConcurrently(t *testing.T) {
 			address: String @sourceInfo(providerField: "person.address", schemaId: "identity-registry-schema")
 		}
 	`, personArgMappings)
-	identityRegistry := &fakeProvider{resp: graphql.Response{Data: map[string]interface{}{
-		"person": map[string]interface{}{"fullName": "Jane Doe", "address": "Central City"},
+	identityRegistry := &fakeProvider{resp: graphql.Response{Data: map[string]any{
+		"person": map[string]any{"fullName": "Jane Doe", "address": "Central City"},
 	}}}
 	f, err := New(fakeRegistry{"identity-registry-schema": identityRegistry}, compiled, nil)
 	require.NoError(t, err)
@@ -319,7 +319,7 @@ func TestFederate_SharedSchemaConcurrently(t *testing.T) {
 			defer wg.Done()
 			resp := federate(context.Background(), f, graphql.Request{Query: `query { personInfo(nic: "123") { fullName address } }`})
 			assert.Empty(t, resp.Errors)
-			assert.Equal(t, map[string]interface{}{"fullName": "Jane Doe", "address": "Central City"}, resp.Data["personInfo"])
+			assert.Equal(t, map[string]any{"fullName": "Jane Doe", "address": "Central City"}, resp.Data["personInfo"])
 		}()
 	}
 	wg.Wait()

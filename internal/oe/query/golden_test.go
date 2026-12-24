@@ -159,7 +159,7 @@ var goldenCases = []goldenCase{
 		name: "variables",
 		request: graphql.Request{
 			Query:     `query GetPerson($nic: String!) { personInfo(nic: $nic) { fullName birthInfo { place } } }`,
-			Variables: map[string]interface{}{"nic": "FL-2954817360"},
+			Variables: map[string]any{"nic": "FL-2954817360"},
 		},
 	},
 	{
@@ -169,9 +169,9 @@ var goldenCases = []goldenCase{
 			Query: `query Vehicles($nic: String!, $filter: VehicleFilter) {
 				personInfo(nic: $nic, vehicleFilter: $filter) { ownedVehicles { regNo make } }
 			}`,
-			Variables: map[string]interface{}{
+			Variables: map[string]any{
 				"nic":    "FL-2954817360",
-				"filter": map[string]interface{}{"makes": []interface{}{"Toyota", "Honda"}, "registeredAfter": 2020},
+				"filter": map[string]any{"makes": []any{"Toyota", "Honda"}, "registeredAfter": 2020},
 			},
 		},
 	},
@@ -309,7 +309,7 @@ var goldenCases = []goldenCase{
 				}
 			}
 			fragment names on PersonInfo { fullName }`,
-			Variables: map[string]interface{}{"withBirth": true},
+			Variables: map[string]any{"withBirth": true},
 		},
 	},
 	{
@@ -391,8 +391,8 @@ func newGoldenService(t *testing.T, env *goldenEnv) *query.Service {
 }
 
 type providerCall struct {
-	Query     string                 `json:"query"`
-	Variables map[string]interface{} `json:"variables,omitempty"`
+	Query     string         `json:"query"`
+	Variables map[string]any `json:"variables,omitempty"`
 }
 
 type auditEvent struct {
@@ -406,7 +406,7 @@ type auditEvent struct {
 
 type transcript struct {
 	Panicked         bool                           `json:"panicked,omitempty"`
-	Response         interface{}                    `json:"response"`
+	Response         any                            `json:"response"`
 	PolicyRequests   []policy.PdpRequest            `json:"policyRequests"`
 	ConsentRequests  []consent.CreateConsentRequest `json:"consentRequests"`
 	ProviderRequests map[string][]providerCall      `json:"providerRequests"`
@@ -564,7 +564,7 @@ func (e *goldenEnv) run(t *testing.T, s *query.Service, req graphql.Request) []b
 	return append(out, '\n')
 }
 
-func writeJSON(t *testing.T, w http.ResponseWriter, status int, v interface{}) {
+func writeJSON(t *testing.T, w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	if err := json.NewEncoder(w).Encode(v); err != nil {

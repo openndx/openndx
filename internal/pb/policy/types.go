@@ -33,7 +33,7 @@ const (
 )
 
 // Scan implements the sql.Scanner interface for Source
-func (s *Source) Scan(value interface{}) error {
+func (s *Source) Scan(value any) error {
 	if value == nil {
 		*s = SourceFallback
 		return nil
@@ -58,7 +58,7 @@ const (
 )
 
 // Scan implements the sql.Scanner interface for Owner
-func (o *Owner) Scan(value interface{}) error {
+func (o *Owner) Scan(value any) error {
 	if value == nil {
 		*o = OwnerCitizen
 		return nil
@@ -86,7 +86,7 @@ type AllowListEntry struct {
 type AllowList map[string]AllowListEntry
 
 // Scan implements the sql.Scanner interface for AllowList
-func (al *AllowList) Scan(value interface{}) error {
+func (al *AllowList) Scan(value any) error {
 	if value == nil {
 		*al = make(AllowList)
 		return nil
