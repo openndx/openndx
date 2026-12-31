@@ -34,22 +34,20 @@ func (f *Federator) Execute(ctx context.Context, appID string, plan *Plan) graph
 // fetchAll runs fetches concurrently and returns their results when all have
 // finished. Each provider call is audited.
 func (f *Federator) fetchAll(ctx context.Context, appID string, fetches []*fetch) map[*fetch]fetchResult {
-	results := make(map[*fetch]fetchResult, len(fetches))
-	var mu sync.Mutex
+	// Each fetch writes only its own slot, so the goroutines share nothing; the
+	// map is built once they have all finished.
+	slots := make([]fetchResult, len(fetches))
 	var wg sync.WaitGroup
 
-	for _, ft := range fetches {
+	for i, ft := range fetches {
 		client, ok := f.providers.Get(ft.schemaID)
 		if !ok {
 			slog.InfoContext(ctx, "Provider not found", "Schema ID", ft.schemaID)
-			results[ft] = fetchResult{err: fmt.Errorf("no provider is configured for schema %s", ft.schemaID)}
+			slots[i] = fetchResult{err: fmt.Errorf("no provider is configured for schema %s", ft.schemaID)}
 			continue
 		}
 
-		wg.Add(1)
-		go func(ft *fetch, client ProviderClient) {
-			defer wg.Done()
-
+		wg.Go(func() {
 			audit := ProviderFetch{
 				ApplicationID:   appID,
 				SchemaID:        ft.schemaID,
@@ -64,12 +62,14 @@ func (f *Federator) fetchAll(ctx context.Context, appID string, fetches []*fetch
 				f.auditor.ProviderFetch(ctx, audit, &response, nil)
 			}
 
-			mu.Lock()
-			results[ft] = fetchResult{response: response, err: err}
-			mu.Unlock()
-		}(ft, client)
+			slots[i] = fetchResult{response: response, err: err}
+		})
 	}
 
 	wg.Wait()
+	results := make(map[*fetch]fetchResult, len(fetches))
+	for i, ft := range fetches {
+		results[ft] = slots[i]
+	}
 	return results
 }
