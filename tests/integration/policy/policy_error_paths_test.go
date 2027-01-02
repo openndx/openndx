@@ -28,13 +28,13 @@ func TestPolicy_CreateFieldPolicies_TransactionRollback(t *testing.T) {
 			{
 				FieldName:         "field1",
 				Source:            "primary",
-				RequiresAllowlist: flag(true),
-				RequiresConsent:   flag(false),
+				RequiresAllowlist: new(true),
+				RequiresConsent:   new(false),
 			},
 			{
 				FieldName:         "field2",
 				Source:            "primary",
-				RequiresAllowlist: flag(false),
+				RequiresAllowlist: new(false),
 			},
 		},
 	}
@@ -84,7 +84,7 @@ func TestPolicy_CreateFieldPolicies_UniqueConstraintViolation(t *testing.T) {
 			{
 				FieldName:         fieldName,
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(false),
+				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 		},
 	}
@@ -112,7 +112,7 @@ func TestPolicy_CreateFieldPolicies_UniqueConstraintViolation(t *testing.T) {
 				FieldName:         fieldName,
 				DisplayName:       &displayName,
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(true), // Changed
+				RequiresAllowlist: new(true), RequiresConsent: new(true), // Changed
 			},
 		},
 	}
@@ -217,7 +217,7 @@ func TestPolicy_CreateAccessGrants_InvalidGrantDuration(t *testing.T) {
 			{
 				FieldName:         "field1",
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(false),
+				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 		},
 	}
@@ -272,7 +272,7 @@ func TestPolicy_GetPolicyDecision_ExpiredAccess(t *testing.T) {
 			{
 				FieldName:         fieldName,
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(false),
+				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 		},
 	}

@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/OpenNSW/core/cors"
-	"github.com/openndx/openndx/internal/authn"
 	"github.com/openndx/openndx/internal/logging"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -133,13 +132,11 @@ database:
 		MaxAge:           600,
 	}, cfg.CORS, "lists in the file replace the defaults")
 	assert.Equal(t, IDPConfig{
-		Config: authn.Config{
-			JWKSURL:               "https://idp.example/oauth2/jwks",
-			Issuer:                "https://idp.example",
-			Audience:              "CONSENT_PORTAL",
-			InsecureSkipTLSVerify: true,
-		},
-		SubjectClaim: "nic",
+		JWKSURL:               "https://idp.example/oauth2/jwks",
+		Issuer:                "https://idp.example",
+		Audience:              "CONSENT_PORTAL",
+		InsecureSkipTLSVerify: true,
+		SubjectClaim:          "nic",
 	}, cfg.IDP)
 	assert.Equal(t, 5*time.Minute, cfg.Database.IdleTimeout)
 

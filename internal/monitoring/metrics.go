@@ -202,7 +202,7 @@ func matchesTemplate(path, template string, pathParts []string) bool {
 		return false
 	}
 
-	for i := 0; i < len(pathParts); i++ {
+	for i := range pathParts {
 		// Support both :id and {id} syntax (normalized to :id during registration)
 		if templateParts[i] == ":id" || templateParts[i] == "{id}" {
 			continue // Placeholder - skip validation

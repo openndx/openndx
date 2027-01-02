@@ -73,8 +73,8 @@ func TestCreateConsent_Success(t *testing.T) {
 				{
 					FieldName:   "name",
 					SchemaID:    "schema-1",
-					DisplayName: stringPtr("Full Name"),
-					Description: stringPtr("User's full name"),
+					DisplayName: new("Full Name"),
+					Description: new("User's full name"),
 					Owner:       OwnerCitizen,
 				},
 			},
@@ -104,8 +104,8 @@ func TestCreateConsent_Success(t *testing.T) {
 				{
 					FieldName:   "name",
 					SchemaID:    "schema-1",
-					DisplayName: stringPtr("Full Name"),
-					Description: stringPtr("User's full name"),
+					DisplayName: new("Full Name"),
+					Description: new("User's full name"),
 					Owner:       OwnerCitizen,
 				},
 			},
@@ -412,9 +412,4 @@ func TestCreateConsent_WithMinimalFields(t *testing.T) {
 	if response.Status != StatusPending {
 		t.Errorf("Expected Status %s, got %s", StatusPending, response.Status)
 	}
-}
-
-// Helper function to create string pointers
-func stringPtr(s string) *string {
-	return &s
 }

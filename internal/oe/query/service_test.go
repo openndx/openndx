@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	stderrors "errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"sync"
@@ -638,9 +639,7 @@ func TestAnswer_ErrorResponses(t *testing.T) {
 				graphql.Request{Query: `query { personInfo(nic: "123") { fullName } }`})
 
 			extensions := map[string]any{"code": tt.code}
-			for key, value := range tt.extensions {
-				extensions[key] = value
-			}
+			maps.Copy(extensions, tt.extensions)
 			assert.Nil(t, resp.Data)
 			assert.Equal(t, []any{map[string]any{"message": tt.message, "extensions": extensions}}, resp.Errors)
 			assert.Equal(t, tt.policy.decision.ConsentRequired(), tt.consent.called, "consent is asked only when the decision requires it")

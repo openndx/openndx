@@ -215,9 +215,9 @@ func TestTokenExtractor_JWKSIsCached(t *testing.T) {
 		t.Fatalf("failed to generate rsa key: %v", err)
 	}
 
-	var fetchCount int32
+	var fetchCount atomic.Int32
 	jwksServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		atomic.AddInt32(&fetchCount, 1)
+		fetchCount.Add(1)
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"keys": []map[string]any{{
@@ -259,7 +259,7 @@ func TestTokenExtractor_JWKSIsCached(t *testing.T) {
 		t.Fatalf("second extract failed: %v", err)
 	}
 
-	if got := atomic.LoadInt32(&fetchCount); got != 1 {
+	if got := fetchCount.Load(); got != 1 {
 		t.Fatalf("expected JWKS to be fetched once, got %d", got)
 	}
 }
@@ -274,15 +274,15 @@ func TestTokenExtractor_RefreshesJWKSOnUnknownKid(t *testing.T) {
 		t.Fatalf("failed to generate second rsa key: %v", err)
 	}
 
-	var fetchCount int32
-	var serveNewKey int32
+	var fetchCount atomic.Int32
+	var serveNewKey atomic.Int32
 	jwksServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		atomic.AddInt32(&fetchCount, 1)
+		fetchCount.Add(1)
 		w.Header().Set("Content-Type", "application/json")
 
 		key := privateKeyA.PublicKey
 		kid := "old-kid"
-		if atomic.LoadInt32(&serveNewKey) == 1 {
+		if serveNewKey.Load() == 1 {
 			key = privateKeyB.PublicKey
 			kid = "new-kid"
 		}
@@ -338,12 +338,12 @@ func TestTokenExtractor_RefreshesJWKSOnUnknownKid(t *testing.T) {
 		t.Fatalf("old token extract failed: %v", err)
 	}
 
-	atomic.StoreInt32(&serveNewKey, 1)
+	serveNewKey.Store(1)
 	if _, err := extractor.ExtractPrincipalFromHeader("Bearer " + newSignedToken); err != nil {
 		t.Fatalf("new token extract failed after refresh: %v", err)
 	}
 
-	if got := atomic.LoadInt32(&fetchCount); got != 2 {
+	if got := fetchCount.Load(); got != 2 {
 		t.Fatalf("expected JWKS fetches to be 2 (initial + refresh on unknown kid), got %d", got)
 	}
 }

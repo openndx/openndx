@@ -9,6 +9,7 @@ import (
 	"crypto/rsa"
 	"encoding/base64"
 	"encoding/json"
+	"maps"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
@@ -65,9 +66,7 @@ func signToken(t *testing.T, key *rsa.PrivateKey, extra jwt.MapClaims) string {
 		"client_id": "CONSENT_PORTAL",
 		"exp":       time.Now().Add(10 * time.Minute).Unix(),
 	}
-	for k, v := range extra {
-		claims[k] = v
-	}
+	maps.Copy(claims, extra)
 	token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
 	token.Header["kid"] = testKid
 	signed, err := token.SignedString(key)

@@ -153,7 +153,7 @@ func TestLogin_RepeatedCallbacksDoNotBlock(t *testing.T) {
 		// these is a synchronous call, so a blocked handler here would hang
 		// this stub (and therefore Login, which is still inside its
 		// openBrowser call) forever rather than surfacing as a timeout.
-		for i := 0; i < 3; i++ {
+		for range 3 {
 			if err := simulateBrowserCallback(t, rawURL, nil, nil); err != nil {
 				return err
 			}

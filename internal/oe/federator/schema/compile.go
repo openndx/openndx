@@ -5,6 +5,7 @@ package schema
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 
 	"github.com/openndx/openndx/internal/oe/pkg/graphql"
@@ -112,12 +113,7 @@ func checkSourceInfoDeclaration(declaration *ast.DirectiveDefinition) error {
 }
 
 func containsLocation(locations []ast.DirectiveLocation, want ast.DirectiveLocation) bool {
-	for _, location := range locations {
-		if location == want {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(locations, want)
 }
 
 // indexSourceInfo returns the @sourceInfo of every field in schema that has one.

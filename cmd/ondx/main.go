@@ -157,11 +157,11 @@ func firstNonEmpty(vals ...string) string {
 // is built, since that set's other flags need the resolved profile's values
 // as their defaults, and flag defaults must be fixed before flag.Parse runs.
 func extractFlagValue(args []string, name string) string {
-	for i := 0; i < len(args); i++ {
+	for i := range args {
 		a := args[i]
 		for _, prefix := range []string{"--" + name + "=", "-" + name + "="} {
-			if strings.HasPrefix(a, prefix) {
-				return strings.TrimPrefix(a, prefix)
+			if after, ok := strings.CutPrefix(a, prefix); ok {
+				return after
 			}
 		}
 		if (a == "--"+name || a == "-"+name) && i+1 < len(args) {

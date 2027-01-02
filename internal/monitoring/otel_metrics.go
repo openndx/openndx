@@ -56,8 +56,8 @@ var (
 	externalCallDuration  metric.Float64Histogram
 	businessEventsCounter metric.Int64Counter
 	metricsHandler        http.Handler
-	initialized           int32     // Use atomic int32 for thread-safe reads/writes
-	otelInitOnce          sync.Once // Separate sync.Once for OpenTelemetry initialization
+	initialized           atomic.Int32 // Use atomic int32 for thread-safe reads/writes
+	otelInitOnce          sync.Once    // Separate sync.Once for OpenTelemetry initialization
 )
 
 // Config holds the configuration for OpenTelemetry metrics
@@ -113,7 +113,7 @@ func Initialize(config Config) error {
 		ctx := context.Background()
 		initErr = initializeInternal(ctx, config)
 		if initErr == nil {
-			atomic.StoreInt32(&initialized, 1)
+			initialized.Store(1)
 		}
 	})
 
@@ -320,7 +320,7 @@ func initializeInternal(ctx context.Context, config Config) error {
 // For Prometheus exporter, this returns the Prometheus metrics endpoint
 // For OTLP exporter, this returns a simple status endpoint
 func otelHandler() http.Handler {
-	if atomic.LoadInt32(&initialized) == 0 || metricsHandler == nil {
+	if initialized.Load() == 0 || metricsHandler == nil {
 		// Fallback if not initialized
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusServiceUnavailable)
@@ -333,7 +333,7 @@ func otelHandler() http.Handler {
 // otelHTTPMetricsMiddleware wraps an HTTP handler to record metrics using OpenTelemetry
 func otelHTTPMetricsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if atomic.LoadInt32(&initialized) == 0 {
+		if initialized.Load() == 0 {
 			// If metrics not initialized, just pass through
 			next.ServeHTTP(w, r)
 			return
@@ -376,7 +376,7 @@ func otelHTTPMetricsMiddleware(next http.Handler) http.Handler {
 
 // otelRecordExternalCall records an external service call using OpenTelemetry
 func otelRecordExternalCall(target, operation string, duration time.Duration, err error) {
-	if atomic.LoadInt32(&initialized) == 0 {
+	if initialized.Load() == 0 {
 		return
 	}
 
@@ -395,7 +395,7 @@ func otelRecordExternalCall(target, operation string, duration time.Duration, er
 
 // otelRecordBusinessEvent records a business event using OpenTelemetry
 func otelRecordBusinessEvent(action, outcome string) {
-	if atomic.LoadInt32(&initialized) == 0 {
+	if initialized.Load() == 0 {
 		return
 	}
 
@@ -422,8 +422,8 @@ func parseHeaders(headerStr string) map[string]string {
 	}
 
 	// Parse format: "key1=value1,key2=value2"
-	pairs := strings.Split(headerStr, ",")
-	for _, pair := range pairs {
+	pairs := strings.SplitSeq(headerStr, ",")
+	for pair := range pairs {
 		parts := strings.SplitN(strings.TrimSpace(pair), "=", 2)
 		if len(parts) == 2 {
 			headers[strings.TrimSpace(parts[0])] = strings.TrimSpace(parts[1])

@@ -56,8 +56,6 @@ func (a *recordingAuditor) ConsentCheck(_ context.Context, appID, ownerID string
 	a.appID, a.ownerID, a.req, a.resp, a.err = appID, ownerID, req, resp, err
 }
 
-func strPtr(s string) *string { return &s }
-
 func TestNewService(t *testing.T) {
 	t.Run("fails without a client", func(t *testing.T) {
 		_, err := NewService(nil, "nic", nil)
@@ -83,7 +81,7 @@ func TestNewService(t *testing.T) {
 
 func TestService_Obtain(t *testing.T) {
 	fields := []ConsentField{
-		{FieldName: "person.permanentAddress", SchemaID: "identity-registry", DisplayName: strPtr("Address"), Owner: OwnerCitizen},
+		{FieldName: "person.permanentAddress", SchemaID: "identity-registry", DisplayName: new("Address"), Owner: OwnerCitizen},
 	}
 	newService := func(t *testing.T, client *fakeClient) (*Service, *recordingAuditor) {
 		t.Helper()
@@ -122,7 +120,7 @@ func TestService_Obtain(t *testing.T) {
 	})
 
 	t.Run("returns a pending consent with its portal URL", func(t *testing.T) {
-		portal := strPtr("https://consent.example/consents/consent-2")
+		portal := new("https://consent.example/consents/consent-2")
 		s, _ := newService(t, &fakeClient{resp: &ConsentResponseInternalView{ConsentID: "consent-2", Status: StatusPending, ConsentPortalURL: portal}})
 
 		outcome, err := s.Obtain(context.Background(), "app-1", &fakeQuery{values: map[string]string{"nic": "FL-1"}}, fields)

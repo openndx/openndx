@@ -127,7 +127,7 @@ func TestListConsentsByOwner_FiltersByStatus(t *testing.T) {
 
 func TestListConsentsByOwner_Paginates(t *testing.T) {
 	svc, db := setupTestService(t)
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		insertConsent(t, db, "owner-1", uuid.NewString(), models.StatusRejected, time.Duration(i+1)*time.Minute)
 	}
 

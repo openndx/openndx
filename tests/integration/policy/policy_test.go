@@ -54,11 +54,6 @@ type FieldPolicyCreateRequestRecord struct {
 	Owner             *string `json:"owner,omitempty"`
 }
 
-// flag returns a pointer to a policy flag value.
-func flag(b bool) *bool {
-	return &b
-}
-
 type FieldPolicyCreateRequest struct {
 	SchemaID string                           `json:"schemaId"`
 	Records  []FieldPolicyCreateRequestRecord `json:"records"`
@@ -170,7 +165,7 @@ func TestPolicy_CreateFieldPolicies(t *testing.T) {
 				DisplayName:       &displayName,
 				Description:       &description,
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(false),
+				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 		},
 	}
@@ -218,7 +213,7 @@ func TestPolicy_CreateFieldPolicies_MissingSchemaID(t *testing.T) {
 			{
 				FieldName:         "person.fullName",
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(false),
+				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 		},
 	}
@@ -252,7 +247,7 @@ func TestPolicy_AccessGrants(t *testing.T) {
 			{
 				FieldName:         "person.fullName",
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(false),
+				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 		},
 	}
@@ -356,7 +351,7 @@ func TestPolicy_GetPolicyDecision(t *testing.T) {
 			{
 				FieldName:         "person.fullName",
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(false),
+				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 		},
 	}
@@ -435,7 +430,7 @@ func TestPolicy_GetPolicyDecision_Unauthorized(t *testing.T) {
 			{
 				FieldName:         "person.fullName",
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(false),
+				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 		},
 	}
@@ -530,7 +525,7 @@ func TestPolicy_UpdateFieldPolicies(t *testing.T) {
 				FieldName:         "person.fullName",
 				DisplayName:       &displayName1,
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(false),
+				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 		},
 	}
@@ -551,7 +546,7 @@ func TestPolicy_UpdateFieldPolicies(t *testing.T) {
 				FieldName:         "person.fullName",
 				DisplayName:       &displayName2,
 				Source:            "primary",
-				RequiresAllowlist: flag(true), RequiresConsent: flag(false),
+				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 		},
 	}

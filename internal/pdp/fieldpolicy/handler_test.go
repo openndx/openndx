@@ -11,7 +11,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/openndx/openndx/internal/pdp/pdptest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -64,8 +63,8 @@ func TestHandler_CreatePolicies(t *testing.T) {
 				Records: []PolicyCreateRequestRecord{
 					{
 						FieldName:         "person.fullName",
-						DisplayName:       pdptest.StringPtr("Full Name"),
-						Description:       pdptest.StringPtr("Complete name"),
+						DisplayName:       new("Full Name"),
+						Description:       new("Complete name"),
 						Source:            SourcePrimary,
 						RequiresAllowlist: new(true), RequiresConsent: new(false),
 					},
@@ -92,8 +91,8 @@ func TestHandler_CreatePolicies(t *testing.T) {
 				Records: []PolicyCreateRequestRecord{
 					{
 						FieldName:         "person.fullName",
-						DisplayName:       pdptest.StringPtr("Full Name Updated"),
-						Description:       pdptest.StringPtr("Updated description"),
+						DisplayName:       new("Full Name Updated"),
+						Description:       new("Updated description"),
 						Source:            SourcePrimary,
 						RequiresAllowlist: new(true), RequiresConsent: new(true),
 					},
@@ -145,13 +144,13 @@ func TestHandler_CreatePolicies(t *testing.T) {
 				Records: []PolicyCreateRequestRecord{
 					{
 						FieldName:         "person.fullName",
-						DisplayName:       pdptest.StringPtr("Full Name"),
+						DisplayName:       new("Full Name"),
 						Source:            SourcePrimary,
 						RequiresAllowlist: new(true), RequiresConsent: new(false),
 					},
 					{
 						FieldName:         "person.email",
-						DisplayName:       pdptest.StringPtr("Email"),
+						DisplayName:       new("Email"),
 						Source:            SourcePrimary,
 						RequiresAllowlist: new(true), RequiresConsent: new(false),
 					},
@@ -206,7 +205,7 @@ func TestHandler_CreatePolicies(t *testing.T) {
 					Records: []PolicyCreateRequestRecord{
 						{
 							FieldName:         "person.fullName",
-							DisplayName:       pdptest.StringPtr("Full Name"),
+							DisplayName:       new("Full Name"),
 							Source:            SourcePrimary,
 							RequiresAllowlist: new(true), RequiresConsent: new(false),
 						},
@@ -243,13 +242,13 @@ func TestHandler_ListPolicies(t *testing.T) {
 		Records: []PolicyCreateRequestRecord{
 			{
 				FieldName:         "person.name",
-				DisplayName:       pdptest.StringPtr("Name"),
+				DisplayName:       new("Name"),
 				Source:            SourcePrimary,
 				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 			{
 				FieldName:         "person.email",
-				DisplayName:       pdptest.StringPtr("Email"),
+				DisplayName:       new("Email"),
 				Source:            SourcePrimary,
 				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
@@ -315,13 +314,13 @@ func TestHandler_PatchPolicy(t *testing.T) {
 		Records: []PolicyCreateRequestRecord{
 			{
 				FieldName:         "person.name",
-				DisplayName:       pdptest.StringPtr("Name"),
+				DisplayName:       new("Name"),
 				Source:            SourcePrimary,
 				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 			{
 				FieldName:         "person.email",
-				DisplayName:       pdptest.StringPtr("Email"),
+				DisplayName:       new("Email"),
 				Source:            SourcePrimary,
 				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},

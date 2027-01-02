@@ -99,8 +99,7 @@ func respondWithError(w http.ResponseWriter, err error) {
 		return
 	}
 
-	var pdpErr *policy.Error
-	if errors.As(err, &pdpErr) {
+	if pdpErr, ok := errors.AsType[*policy.Error](err); ok {
 		switch pdpErr.StatusCode {
 		case http.StatusBadRequest, http.StatusNotFound:
 			utils.RespondWithError(w, pdpErr.StatusCode, pdpErr.Message)

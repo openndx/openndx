@@ -313,14 +313,12 @@ func TestFederate_SharedSchemaConcurrently(t *testing.T) {
 	require.NoError(t, err)
 
 	var wg sync.WaitGroup
-	for i := 0; i < 20; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 20 {
+		wg.Go(func() {
 			resp := federate(context.Background(), f, graphql.Request{Query: `query { personInfo(nic: "123") { fullName address } }`})
 			assert.Empty(t, resp.Errors)
 			assert.Equal(t, map[string]any{"fullName": "Jane Doe", "address": "Central City"}, resp.Data["personInfo"])
-		}()
+		})
 	}
 	wg.Wait()
 }

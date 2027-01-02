@@ -13,36 +13,15 @@ linters:
   enable:
     - gosec
     - modernize
+    - nilerr
+    - nolintlint
+    - rowserrcheck
+    - sqlclosecheck
   settings:
-    modernize:
-      # Limit modernize to the `any` check; other analyzers flag existing
-      # patterns outside the scope of issue #972.
-      disable:
-        - atomictypes
-        - embedlit
-        - errorsastype
-        - forvar
-        - importcomment
-        - mapsloop
-        - minmax
-        - newexpr
-        - omitzero
-        - plusbuild
-        - rangeint
-        - reflecttypeassert
-        - reflecttypefor
-        - slicesbackward
-        - slicesclip
-        - slicescontains
-        - slicessort
-        - stditerators
-        - stringscut
-        - stringscutprefix
-        - stringsseq
-        - stringsbuilder
-        - testingcontext
-        - unsafefuncs
-        - waitgroupgo
+    nolintlint:
+      # A //nolint must name its linter and say why.
+      require-explanation: true
+      require-specific: true
   exclusions:
     rules:
       # Tests use fake credentials, local test servers, temp files and

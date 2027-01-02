@@ -11,6 +11,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"io"
+	"maps"
 	"math/big"
 	"net/http"
 	"strings"
@@ -55,9 +56,7 @@ var fixture = sync.OnceValue(func() func(map[string]any) authn.Principal {
 			"exp": time.Now().Add(time.Hour).Unix(),
 			"sub": "test-subject", "client_id": "test-client",
 		}
-		for name, value := range values {
-			claims[name] = value
-		}
+		maps.Copy(claims, values)
 		token := jwt.NewWithClaims(jwt.SigningMethodRS256, claims)
 		token.Header["kid"] = "test"
 		signed, err := token.SignedString(key)

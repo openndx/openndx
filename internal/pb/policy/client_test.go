@@ -34,7 +34,7 @@ func TestClient_CreateFieldPolicies_Success(t *testing.T) {
 			ID:                "record-1",
 			SchemaID:          schemaID,
 			FieldName:         "personInfo.name",
-			DisplayName:       stringPtr("Name"),
+			DisplayName:       new("Name"),
 			Source:            SourcePrimary,
 			RequiresAllowlist: true,
 			RequiresConsent:   true,
@@ -381,11 +381,6 @@ func TestClient_CreateAccessGrants_MarshalError(t *testing.T) {
 	// We'll just verify the request is valid
 	_, err := json.Marshal(request)
 	assert.NoError(t, err, "Request should be marshallable")
-}
-
-// Helper function to create string pointers
-func stringPtr(s string) *string {
-	return &s
 }
 
 func TestClient_ListFieldPolicies_Success(t *testing.T) {

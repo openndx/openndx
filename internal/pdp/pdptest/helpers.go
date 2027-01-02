@@ -10,11 +10,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// StringPtr returns a pointer to the given string value.
-func StringPtr(s string) *string {
-	return &s
-}
-
 // SetupTestDB creates an in-memory SQLite database for unit testing.
 // It creates the field_policies table with SQLite-compatible schema.
 // SQLite doesn't support PostgreSQL-specific features like gen_random_uuid(), enums, jsonb.

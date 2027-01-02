@@ -60,13 +60,13 @@ func TestHandler_GetPolicyDecision(t *testing.T) {
 		Records: []fieldpolicy.PolicyCreateRequestRecord{
 			{
 				FieldName:         "person.fullName",
-				DisplayName:       pdptest.StringPtr("Full Name"),
+				DisplayName:       new("Full Name"),
 				Source:            fieldpolicy.SourcePrimary,
 				RequiresAllowlist: new(true), RequiresConsent: new(false),
 			},
 			{
 				FieldName:         "person.nic",
-				DisplayName:       pdptest.StringPtr("NIC"),
+				DisplayName:       new("NIC"),
 				Source:            fieldpolicy.SourcePrimary,
 				RequiresAllowlist: new(true), RequiresConsent: new(true),
 				Owner: new(fieldpolicy.OwnerCitizen),

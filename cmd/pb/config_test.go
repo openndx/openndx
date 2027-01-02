@@ -15,7 +15,6 @@ import (
 
 	"github.com/OpenNSW/core/cors"
 	"github.com/OpenNSW/core/telemetry"
-	"github.com/openndx/openndx/internal/authn"
 	"github.com/openndx/openndx/internal/logging"
 	"github.com/openndx/openndx/internal/pb/idp/thunderid"
 	"github.com/stretchr/testify/assert"
@@ -174,12 +173,10 @@ otel:
 		MaxAge:           600,
 	}, cfg.CORS, "lists in the file replace the defaults")
 	assert.Equal(t, IDPConfig{
-		Config: authn.Config{
-			JWKSURL:               "https://idp.example/oauth2/jwks",
-			Issuer:                "https://idp.example",
-			Audience:              "http://pb.example",
-			InsecureSkipTLSVerify: true,
-		},
+		JWKSURL:               "https://idp.example/oauth2/jwks",
+		Issuer:                "https://idp.example",
+		Audience:              "http://pb.example",
+		InsecureSkipTLSVerify: true,
 		Management: thunderid.Config{
 			BaseURL:            "https://idp.example",
 			ClientID:           "PORTAL_BACKEND",

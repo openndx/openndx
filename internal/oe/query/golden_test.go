@@ -126,14 +126,12 @@ type goldenCase struct {
 	providerBody map[string]string
 }
 
-func strPtr(s string) *string { return &s }
-
 func consentRequired() *policy.PdpResponse {
 	return &policy.PdpResponse{
 		AppAuthorized:           true,
 		AppRequiresOwnerConsent: true,
 		ConsentRequiredFields: []policy.ConsentRequiredField{
-			{FieldName: "person.permanentAddress", SchemaID: "identity-registry-v1", DisplayName: strPtr("Address")},
+			{FieldName: "person.permanentAddress", SchemaID: "identity-registry-v1", DisplayName: new("Address")},
 		},
 	}
 }
@@ -222,7 +220,7 @@ var goldenCases = []goldenCase{
 		ceResponse: &consent.ConsentResponseInternalView{
 			ConsentID:        "consent-2",
 			Status:           consent.StatusPending,
-			ConsentPortalURL: strPtr("https://consent.example/consents/consent-2"),
+			ConsentPortalURL: new("https://consent.example/consents/consent-2"),
 		},
 	},
 	{
@@ -271,7 +269,7 @@ var goldenCases = []goldenCase{
 			AppAuthorized:           true,
 			AppRequiresOwnerConsent: true,
 			ConsentRequiredFields: []policy.ConsentRequiredField{
-				{FieldName: "vehicle.getVehicleByRegNo.ownerName", SchemaID: "vehicle-registry-v1", DisplayName: strPtr("Owner name")},
+				{FieldName: "vehicle.getVehicleByRegNo.ownerName", SchemaID: "vehicle-registry-v1", DisplayName: new("Owner name")},
 			},
 		},
 	},
@@ -285,7 +283,7 @@ var goldenCases = []goldenCase{
 			AppAuthorized:           true,
 			AppRequiresOwnerConsent: true,
 			ConsentRequiredFields: []policy.ConsentRequiredField{
-				{FieldName: "vehicle.getVehicleByRegNo.ownerName", SchemaID: "vehicle-registry-v1", DisplayName: strPtr("Owner name")},
+				{FieldName: "vehicle.getVehicleByRegNo.ownerName", SchemaID: "vehicle-registry-v1", DisplayName: new("Owner name")},
 			},
 		},
 	},

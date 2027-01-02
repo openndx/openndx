@@ -53,7 +53,7 @@ func (p *Policy) ToResponse() PolicyResponse {
 // toFieldPolicy converts Policy to the policy a decision reads.
 func (p *Policy) toFieldPolicy() decision.FieldPolicy {
 	return decision.FieldPolicy{
-		FieldKey: decision.FieldKey{SchemaID: p.SchemaID, FieldName: p.FieldName},
+		SchemaID: p.SchemaID, FieldName: p.FieldName,
 		Policy: decision.Field{
 			RequiresAllowlist: p.RequiresAllowlist,
 			RequiresConsent:   p.RequiresConsent,

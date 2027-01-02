@@ -5,6 +5,7 @@ package authn
 
 import (
 	"encoding/json"
+	"maps"
 	"reflect"
 	"testing"
 
@@ -68,13 +69,11 @@ func TestClaims_PresenceAndTypes(t *testing.T) {
 	extractor, key, cleanup := newTokenExtractor(t)
 	defer cleanup()
 	values := newBaseClaims()
-	for name, value := range map[string]any{
+	maps.Copy(values, map[string]any{
 		"null": nil, "blank": " \t ", "number": 42, "false": false,
 		"empty": []any{}, "list": []any{" a ", "b "}, "mixed": []any{"a", 1},
 		"object": map[string]any{"nested": "  untouched  "}, "free_text": "Customs Officer",
-	} {
-		values[name] = value
-	}
+	})
 	p, err := extractor.ExtractPrincipalFromHeader("Bearer " + signToken(t, key, values))
 	if err != nil {
 		t.Fatal(err)

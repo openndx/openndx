@@ -78,8 +78,8 @@ func (AccessGrant) TableName() string {
 // toFieldGrant converts AccessGrant to the grant a decision reads.
 func (g *AccessGrant) toFieldGrant() decision.FieldGrant {
 	return decision.FieldGrant{
-		FieldKey: decision.FieldKey{SchemaID: g.SchemaID, FieldName: g.FieldName},
-		Grant:    decision.Grant{ExpiresAt: g.ExpiresAt, ConsentBypass: g.ConsentBypass},
+		SchemaID: g.SchemaID, FieldName: g.FieldName,
+		Grant: decision.Grant{ExpiresAt: g.ExpiresAt, ConsentBypass: g.ConsentBypass},
 	}
 }
 

@@ -274,7 +274,7 @@ func (f *fetch) addField(path string) {
 	}
 	f.fields = append(f.fields, path)
 	node := f.root
-	for _, name := range strings.Split(path, ".") {
+	for name := range strings.SplitSeq(path, ".") {
 		node = node.child(name)
 	}
 }
